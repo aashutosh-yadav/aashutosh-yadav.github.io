@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Building “Infinity”: What a URL Shortener Taught Me About Real Backend Systems</title>
+<title>Building &ldquo;Infinity&rdquo;: What a URL Shortener Taught Me About Real Backend Systems</title>
 <style>
     * {
         box-sizing: border-box;
@@ -154,20 +154,784 @@
 <article>
 
 <header>
-<h1>Building a high performance backend system</h1>
+<h1>Building &ldquo;Infinity&rdquo;: What a URL Shortener Taught Me About Real Backend Systems</h1>
 
-<p>
-Here I will be documenting how I built this project and what decisions I took
-while building it.
-</p>
+<p>Every URL shortener tutorial ends in the same place. A long URL goes in, a short code comes out, and a redirect happens on lookup. You can build that in an afternoon.</p>
 
-<p>
-The project is
-(<a href="https://github.com/aashutosh-yadav/Infinity"
->Infinity, a high-performance backend system</a
->). The code and benchmarks are on GitHub.
-</p>
+<p>I wanted to know what comes after &ldquo;it works.&rdquo; So I built one called Infinity, first with FastAPI, PostgreSQL, and Redis, then again in Go. Writing the endpoints was the easy part. Most of my time went into measuring them, breaking them, and finding out which of my conclusions were wrong.</p>
+
+<p>(One thing about the order of events. I built this before I knew any system design. There was no architecture diagram on day one. I added things because the next feature needed them, and then a problem would show up and I would go looking for how other people solved it. The cache layers, the connection pool sizing, the benchmark methodology in this post all arrived that way: build first, hit the problem, search for the reason, learn the design behind it afterward. This post follows the same order.)</p>
+
+<p>The code is on <a href="https://github.com/aashutosh-yadav/Infinity">GitHub</a>. This post is the log: the numbers, the dead ends, and the bugs that only appeared on paths I had not tested.</p>
 </header>
+
+<blockquote>
+<p>Everything from &ldquo;The starting point&rdquo; through &ldquo;Deploying, and the free-tier reality check&rdquo; describes the Python version. I left it in place because the bugs and measurements are the point. The Go port is near the end. It has the same endpoints, the same cache layers, and the same behavior. All Go numbers in this post are local.</p>
+</blockquote>
+
+<section>
+<h2>The starting point</h2>
+<p>The core is deliberately small:</p>
+<ul>
+<li><code>POST /shorten</code> takes a long URL and returns a short code.</li>
+<li><code>GET /{short_code}</code> redirects to the original URL.</li>
+<li><code>GET /stats</code> shows live hit counts for L1, L2, and the database.</li>
+<li><code>POST /seed_cold</code> inserts brand-new codes straight into PostgreSQL for cold-path tests.</li>
+</ul>
+<p>PostgreSQL stores the mappings. Redis sits in front of it as an L2 cache. An in-process LRU cache (least recently used) with a TTL (time to live) sits in front of Redis as L1. A small browser frontend fires real concurrent requests at the app.</p>
+<pre><code>                               client
+                               │  HTTP
+                               ▼
+┌─────────────────────────────────────────────────────────────┐
+│  FastAPI · async · uvicorn workers                          │
+│  each worker owns its own L1 and /stats counters            │
+└──────────────────────────────┬──────────────────────────────┘
+                               │
+                               ▼
+┌─────────────────────────────────────────────────────────────┐
+│  L1 cache · in-process LRU · per worker · TTL 60 s          │
+└──────────────────────────────┬──────────────────────────────┘
+                               │  miss
+                               ▼
+┌─────────────────────────────────────────────────────────────┐
+│  L2 cache · Redis · shared across all workers · TTL 3600 s  │
+└──────────────────────────────┬──────────────────────────────┘
+                               │  miss
+                               ▼
+┌─────────────────────────────────────────────────────────────┐
+│  PostgreSQL · source of truth                               │
+└─────────────────────────────────────────────────────────────┘</code></pre>
+<p>The Python version used async SQLAlchemy with <code>asyncpg</code> and <code>redis.asyncio</code>. The Go version uses <code>pgx</code> and <code>go-redis</code>. The endpoints, status codes, schema, cache TTLs (60 seconds for L1, 3600 seconds for L2), and frontend are the same.</p>
+<p>I picked a URL shortener because the domain is easy. That left me free to spend my time on the parts I actually wanted to learn: caching correctness, concurrency, connection pools, and whether a benchmark is measuring what its name says it is.</p>
+</section>
+
+<section>
+<h2>The first benchmark, and the conclusion I got wrong</h2>
+<p>Before any debugging, I ran <code>hey</code> and wrote down the results. The command was <code>hey -n 5000 -c 100 -disable-redirects</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Req/sec</th>
+<th>Avg latency</th>
+<th>p99</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single worker</td>
+<td>~317</td>
+<td>~305 ms</td>
+<td>~657 ms</td>
+</tr>
+<tr>
+<td>4 workers</td>
+<td>~1,919</td>
+<td>~49 ms</td>
+<td>~115 ms</td>
+</tr>
+<tr>
+<td>Redis (warm)</td>
+<td>~1,500</td>
+<td>~58 ms</td>
+<td>~130 ms</td>
+</tr>
+</tbody>
+</table>
+<p>The p99 column is the latency that 99% of requests were at or below. From that table I concluded four things:</p>
+<ul>
+<li>Worker scaling mattered most. Going from 1 to 4 workers raised throughput about 6x.</li>
+<li>Redis did not help. It added overhead without a benefit.</li>
+<li>Caching depends on context. It pays when the database is remote, under heavy load, or spread across multiple instances.</li>
+<li>Optimize measured bottlenecks, not assumptions.</li>
+</ul>
+<p>Those conclusions were reasonable from the numbers. The problem was the numbers.</p>
+</section>
+
+<section>
+<h2>Bug 1: the cache that was never read</h2>
+<p>The redirect handler looked correct at a glance. Check Redis, then fall back to PostgreSQL:</p>
+<pre><code>try:
+    cached_url = redis_client.get(short_code)
+except:
+    cached_url = None
+
+db_url = db.query(models.URL).filter(models.URL.short_code == short_code).first()</code></pre>
+<p>Read it again. <code>cached_url</code> is fetched from Redis, and then nothing checks it. The code falls through to the PostgreSQL query whether the cache had the answer or not.</p>
+<p>This is easy to write because it does not crash. It is syntactically valid. It just does extra work on every request, forever, until something makes you look.</p>
+<p>The fix was one branch:</p>
+<pre><code>if cached_url:
+    return RedirectResponse(cached_url)</code></pre>
+<p>That branch goes right after the cache read, before the database is touched.</p>
+<p>Now the first table makes more sense. The <code>Redis (warm)</code> row was not a cache hit. Every request still queried PostgreSQL, and paid for a Redis round trip on top. That is a good explanation for why it came in at ~1,500 req/sec, slower than the no-cache 4-worker run at ~1,919 req/sec. The cache was doing its job. The handler just never checked the result.</p>
+<p>After the fix, the same general setup reached ~6,300 to 6,500 req/sec. The conclusion in my README had been built on a broken measurement. The benchmark ran cleanly and produced real numbers. It was measuring the wrong thing.</p>
+</section>
+
+<section>
+<h2>Bug 2: the dependency that only existed on my machine</h2>
+<p><code>redis_client.py</code> did <code>import redis</code>, but <code>redis</code> was not in <code>requirements.txt</code>. My original machine had it installed globally, so nothing failed there. A fresh virtual environment did:</p>
+<pre><code>ModuleNotFoundError: No module named 'redis'</code></pre>
+<p>The fix was to add the package to <code>requirements.txt</code>. This one is boring, which is the point. If a fresh environment cannot install everything the project imports, the project only runs on your machine.</p>
+</section>
+
+<section>
+<h2>The benchmark that tested nothing</h2>
+<p>With the cache fixed, I wanted to know if it mattered. I ran:</p>
+<pre><code>hey -n 5000 -c 100 -disable-redirects http://127.0.0.1:8000/{short_code}</code></pre>
+<p>Every request came back 404. That was not a performance problem. I had left <code>{short_code}</code> in the URL as a literal placeholder. The request was asking for a code named <code>{short_code}</code>, which did not exist.</p>
+<p>I created a real code with <code>curl</code> and ran it again. The result was ~6,300 to 6,400 req/sec with a median latency of ~15 ms, using 4 uvicorn workers.</p>
+<p>Then I tried to compare cold and warm cache. I ran <code>redis-cli FLUSHALL</code>, benchmarked, and benchmarked again. The two runs came back almost identical: 6,303 and 6,421 req/sec.</p>
+<p>My first thought was that the cache fix had done nothing. The real explanation is simpler. <code>FLUSHALL</code> empties Redis before the test starts. Then 100 concurrent requests start firing. The first request repopulates the cache almost immediately, so by request two the &ldquo;cold&rdquo; run is almost entirely warm. I was comparing warm with warm.</p>
+<p>That test still taught me something. On localhost, with an indexed PostgreSQL lookup, the database is fast enough that Redis does not buy much for this workload. The cache becomes more valuable when the database is across a network or under sustained load. That part of my original conclusion survived.</p>
+</section>
+
+<section>
+<h2>Where the 6,300 ceiling comes from</h2>
+<p>So why did throughput stop around 6,300? The database was keeping up, and so was Redis. The limit was how the app was allowed to wait.</p>
+<p>At that point the routes were plain <code>def</code> functions, not <code>async def</code>. FastAPI runs plain <code>def</code> routes in a thread pool. The default is 40 threads per worker. With 4 workers, the app could have 160 requests in flight. Request 161 waited for a free thread.</p>
+<p>Three terms are easy to mix up:</p>
+<ul>
+<li>A <strong>worker</strong> is a separate OS process with its own Python interpreter and memory. Python's GIL lets only one thread per process execute bytecode at a time, so multiple workers are how you use multiple CPU cores.</li>
+<li>An <strong>event loop</strong> is a single thread that switches between async tasks whenever one is waiting on I/O. It does not run two things at once, but it can keep many connections moving because most of the time is spent waiting.</li>
+<li>A <strong>thread pool</strong> is the set of threads that run blocking <code>def</code> routes. Each thread blocks while it waits on Redis or PostgreSQL.</li>
+</ul>
+<p>With 4 workers and 40 threads each, the old app had 160 places to wait. Anything beyond that queued. At <code>c=500</code>, it collapsed to ~983 req/sec with p99 at ~881 ms. No crash. No error. Just a long line.</p>
+<p>In short: the coordination layer between the app and the database had a fixed capacity, and the queue showed up as latency.</p>
+</section>
+
+<section>
+<h2>Testing the thread-pool theory, and getting it wrong</h2>
+<p>The theory made a specific prediction. If 160 was the limit, throughput should stay flat and latency should stay tight up to <code>c=160</code>, then jump. I ran the sweep:</p>
+<table>
+<thead>
+<tr>
+<th>c</th>
+<th>Req/sec</th>
+<th>Avg ms</th>
+<th>p99 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100</td>
+<td>6,562</td>
+<td>14.5</td>
+<td>21.9</td>
+</tr>
+<tr>
+<td>150</td>
+<td>6,331</td>
+<td>23.1</td>
+<td>39.9</td>
+</tr>
+<tr>
+<td>160</td>
+<td>6,316</td>
+<td>24.2</td>
+<td>48.6</td>
+</tr>
+<tr>
+<td>250</td>
+<td>6,294</td>
+<td>37.4</td>
+<td>113.7</td>
+</tr>
+</tbody>
+</table>
+<p>That is not what happened. There was no cliff at 160. Throughput stayed around 6,300 to 6,500 from <code>c=100</code> to <code>c=250</code>. Latency climbed the whole time.</p>
+<p>That shape means the app was already saturated near <code>c=100</code>. Once throughput is pinned, extra concurrency cannot be served in parallel. It waits, and the wait shows up as latency. Little's Law is the formal version: concurrency is roughly throughput times latency. If throughput stops moving and concurrency rises, latency has to absorb the difference.</p>
+<p>The thread-pool math explains why a ceiling exists. It did not predict where this particular ceiling sat. I had a clean mechanical story, and the data did not fit it. I left the story in the post anyway, because the wrong prediction is more useful than a tidy one invented afterward.</p>
+<p>Two loose ends came out of that sweep. At <code>c=150</code> and <code>c=160</code>, only 4,950 and 4,960 of 5,000 requests completed. And the sharp collapse at <code>c=500</code> was much worse than anything between <code>c=100</code> and <code>c=250</code>. I had not found where that cliff starts. The first loose end gets resolved later, and the answer is not a server bug.</p>
+</section>
+
+<section>
+<h2>Half the machine was idle</h2>
+<p>After the sweep, I checked <code>nproc</code>. The machine had 8 CPU cores. The app had only ever run with <code>--workers 4</code>.</p>
+<p>I bumped it to 8 and ran the same baseline:</p>
+<table>
+<thead>
+<tr>
+<th>Workers</th>
+<th>Req/sec</th>
+<th>Avg latency</th>
+<th>p99</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>6,562</td>
+<td>14.5 ms</td>
+<td>21.9 ms</td>
+</tr>
+<tr>
+<td>8</td>
+<td>~8,300</td>
+<td>~11.2 ms</td>
+<td>~22.8 ms</td>
+</tr>
+</tbody>
+</table>
+<p>The result was repeatable: 8,321 and 8,250 req/sec on two separate runs, about 27% more throughput and lower average latency, with no code change.</p>
+<p>That also answered a question from the sweep. At <code>c=100</code>, the app was partly CPU or worker bound. If it had been purely limited by the 160-thread pool, adding workers would not have moved a number that was already under 160. It moved, so there was more than one limit in play.</p>
+</section>
+
+<section>
+<h2>The 200 requests that were never sent</h2>
+<p>The more important test was the missing requests. At <code>c=300</code> and <code>c=400</code>, exactly 4,800 of 5,000 completed, regardless of worker count:</p>
+<table>
+<thead>
+<tr>
+<th>c (workers)</th>
+<th>Req/sec</th>
+<th>Avg ms</th>
+<th>p99 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>300 (4)</td>
+<td>5,832</td>
+<td>46.8</td>
+<td>178.7</td>
+</tr>
+<tr>
+<td>300 (8)</td>
+<td>7,108</td>
+<td>38.7</td>
+<td>117.4</td>
+</tr>
+<tr>
+<td>400 (4)</td>
+<td>5,905</td>
+<td>59.0</td>
+<td>234.0</td>
+</tr>
+<tr>
+<td>400 (8)</td>
+<td>6,330</td>
+<td>50.5</td>
+<td>137.1</td>
+</tr>
+</tbody>
+</table>
+<p>Doubling the workers improved throughput and latency, but the missing count did not move by a single request. That zero effect was informative. If threads were the cause, more threads should have helped at least a little. They did not. So I went back to the benchmark tool's own output.</p>
+<p><code>hey</code> prints an error distribution when it captures failures. There was no error section. If the server had refused or timed out connections, the tool would have logged something. It logged nothing, because those requests were never sent.</p>
+<p><code>hey -n 5000 -c 300</code> divides 5,000 requests across 300 workers and rounds down to a clean multiple. 300 times 16 is 4,800. The remaining 200 are never issued. I reran with the math aligned:</p>
+<pre><code>hey -n 4800 -c 300 -disable-redirects http://127.0.0.1:8000/ly1G6y
+# 4800 / 4800 completed</code></pre>
+<p>100% completion. The server had never dropped a request at any concurrency I tested. The same rounding explains the 4,950 and 4,960 totals from the sweep. The output had been there the whole time.</p>
+</section>
+
+<section>
+<h2>The async rewrite and a cache in the process</h2>
+<p>Two changes went in together. Both aimed at the same two problems: the thread-pool ceiling and the network round trip to Redis.</p>
+<p>The first change was the async rewrite. Every route moved from <code>def</code> to <code>async def</code>, backed by <code>asyncpg</code> for PostgreSQL and <code>redis.asyncio</code> for Redis. Instead of 40 threads per worker blocking on I/O, one event loop can keep thousands of requests in flight and only run the code that is ready.</p>
+<p>The second change was an L1 cache. It is a hand-built LRU with a TTL that lives in the app's own memory, in front of Redis. The lookup order became:</p>
+<pre><code>L1 (in-process, no network) -&gt; L2 (Redis) -&gt; PostgreSQL</code></pre>
+<p>A Redis call on localhost is fast, but it is still a network round trip. If the hottest keys are already in process memory, skipping that round trip is close to free.</p>
+<p>The benchmark hits one short code, <code>ly1G6y</code>, over and over. That is deliberate. A redirect service is read-heavy and skewed: a small number of links get most of the clicks. Hammering one code is a stand-in for that hot set.</p>
+<h3>Results</h3>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Req/sec</th>
+<th>Avg latency</th>
+<th>p99</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pre-fix (buggy cache)</td>
+<td>~1,550</td>
+<td>~58 ms</td>
+<td>~130 ms</td>
+</tr>
+<tr>
+<td>Sync, cache fixed, 4 workers</td>
+<td>~6,400</td>
+<td>~15.2 ms</td>
+<td>~25 ms</td>
+</tr>
+<tr>
+<td>Sync, cache fixed, 8 workers</td>
+<td>~8,300</td>
+<td>~11.2 ms</td>
+<td>~22.8 ms</td>
+</tr>
+<tr>
+<td>Async + L1 cache, 8 workers</td>
+<td>~17,139</td>
+<td>~5.4 ms</td>
+<td>~15.0 ms</td>
+</tr>
+</tbody>
+</table>
+<p>That is roughly 11x over the original buggy version and ~2.1x over the best sync result. The p99 came in at ~15 ms, barely above the average, which was the tightest distribution I had seen in the project.</p>
+<blockquote>
+<p>With <code>--workers 8</code>, there are 8 separate OS processes. Each one has its own L1 cache and its own copy of the <code>/stats</code> counters. The 17,139 req/sec result is async and L1 working together, with L1 doing a lot of the work once each worker's cache warms up. To separate the two, I would need to run async with L1 disabled. I have not done that, so I am not going to split the credit.</p>
+</blockquote>
+</section>
+
+<section>
+<h2>What is the cache actually doing?</h2>
+<p>The single-key number was real, but it was also the best case for an in-process cache. I needed two things: visibility into hit rates, and a benchmark that spreads traffic across many keys.</p>
+<p>I added a small <code>stats.py</code> module with four counters: <code>l1_hits</code>, <code>l2_hits</code>, <code>db_hits</code>, and <code>misses</code>. Each one increments at the matching branch in the redirect handler and is exposed through <code>GET /stats</code>. The same per-worker limit applies here too: with 8 workers, <code>/stats</code> shows whichever worker answered that request, not a true sum across all 8.</p>
+<pre><code>GET /{short_code}
+          │
+          ▼
+┌─────────────────────────────────┐            ┌────────────────────────┐
+│  1 · L1 — in-process LRU        │── hit ───► │  307 redirect          │
+│  per worker · TTL 60 s          │            │  stats: l1_hits        │
+└─────────────────┬───────────────┘            └────────────────────────┘
+                  │  miss
+                  ▼
+┌─────────────────────────────────┐            ┌────────────────────────┐
+│  2 · L2 — Redis                 │── hit ───► │  promote into L1       │
+│  shared across workers · 3600 s │            │  307 · stats: l2_hits  │
+└─────────────────┬───────────────┘            └────────────────────────┘
+                  │  miss
+                  ▼
+┌─────────────────────────────────┐            ┌────────────────────────┐
+│  3 · PostgreSQL                 │── found ─► │  populate L1 + L2      │
+│  source of truth · indexed      │            │  307 · stats: db_hits  │
+└─────────────────┬───────────────┘            └────────────────────────┘
+                  │  not found
+                  ▼
+        ┌────────────────────────┐
+        │  404 Not Found         │
+        │  stats: not_found      │
+        └────────────────────────┘</code></pre>
+<p>For multi-key load I wrote <code>loadtest.py</code>. It seeds 20 short codes, assigns each a weight from a Zipf distribution with skew 1.2 (a few codes get most of the requests, a long tail gets little), and fires concurrent requests weighted toward the hot codes.</p>
+<p>The first result was strange:</p>
+<pre><code>Requests/sec: 720
+Avg latency:  130ms
+L1 hit rate:  98%</code></pre>
+<p>A 98% L1 hit rate should be fast. 720 req/sec was slower than the original pre-fix version. I tested four explanations in order.</p>
+<ol>
+<li>Shared <code>httpx</code> connection-pool limits. I raised <code>max_connections</code> and <code>max_keepalive_connections</code>. No change.</li>
+<li>Uvicorn access logging blocking the event loop. I disabled it with <code>--no-access-log</code>. No meaningful change.</li>
+<li>CPU contention between the client and the 8 server workers. I checked <code>htop</code> during a run. The cores were not pegged.</li>
+<li>A shared connection-pool lock under 100-way concurrency. The clue was high latency with idle CPU, which looks like waiting on a lock. I gave each of the 100 concurrent workers its own <code>httpx.AsyncClient</code>. Throughput went from 720 to 1,536 req/sec, about 2x.</li>
+</ol>
+<p>That was a real improvement, but 1,536 was still far below the ~17,000 the server had already shown. What was left was Python itself. <code>loadtest.py</code> runs as one interpreter process. Generating load at 100-way concurrency has real overhead. This is why purpose-built load generators are written in compiled languages.</p>
+<p>The hit rate measurement stayed valid. It reflects what the server did. The throughput number from that script was the client's ceiling, not the server's.</p>
+</section>
+
+<section>
+<h2>vegeta, redirects, and a 100% failure rate</h2>
+<p>To get a multi-key number without the Python client in the way, I switched to <code>vegeta</code>. It is written in Go like <code>hey</code>, and it can cycle through a weighted list of URLs instead of one target.</p>
+<p>A small script, <code>gen_vegeta_targets.py</code>, seeds N codes and writes a Zipf-weighted target file. Each code appears a number of times proportional to its weight, then the file is shuffled.</p>
+<p>The first run failed completely. Every request came back 404.</p>
+<p>I went through the same process as before:</p>
+<ol>
+<li>Checked the target file for corruption with <code>cat -A</code> and <code>xxd</code>. Clean. No stray characters, no CRLF issue.</li>
+<li>Tested a single hardcoded target, bypassing the file. Still 404. So the file was not the cause.</li>
+<li>Ran the same URL through <code>curl</code>. It returned a clean 307 to the correct destination. The server and the data were fine.</li>
+<li>Checked for snap sandboxing. <code>vegeta</code> was installed with <code>go install</code>, not snap.</li>
+<li>Checked proxy environment variables. None were set.</li>
+<li>Decoded the raw response with <code>vegeta encode</code>.</li>
+</ol>
+<p>The headers said <code>Server: cloudflare</code>, <code>Cf-Ray</code>, and <code>Cf-Cache-Status: HIT</code>. The body was the &ldquo;Example Domain&rdquo; page from example.com.</p>
+<p>That was the answer. <code>vegeta</code> follows redirects by default. Every seeded code in the project points at a fake path under <code>https://example.com/...</code>, which I had been using as filler test data. The server returned the correct 307. Then <code>vegeta</code> followed it to the real example.com, requested a path that does not exist there, and reported that site's 404 as if my server had failed.</p>
+<p><code>hey</code> never hit this because every <code>hey</code> run in the project had <code>-disable-redirects</code>. The equivalent <code>vegeta</code> flag, <code>-redirects=-1</code>, was missing.</p>
+<pre><code>vegeta attack -targets=targets.txt -rate=0 -max-workers=100 -redirects=-1 -duration=10s | vegeta report</code></pre>
+<h3>The real multi-key number</h3>
+<pre><code>Requests: 204,819 over 10s
+Requests/sec: 20,480
+Success ratio: 100%
+Avg latency: 4.5ms
+p99: 11.6ms</code></pre>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Req/sec</th>
+<th>Avg ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single key (<code>hey</code>)</td>
+<td>17,139</td>
+<td>5.4</td>
+</tr>
+<tr>
+<td>20 keys (<code>loadtest.py</code>)</td>
+<td>~1,536</td>
+<td>59</td>
+</tr>
+<tr>
+<td>20 keys (<code>vegeta</code>)</td>
+<td>20,480</td>
+<td>4.5</td>
+</tr>
+</tbody>
+</table>
+<p>The multi-key number came back higher than the single-key number, not lower. I am not going to invent a mechanism for that. The L1 cache uses one lock no matter how many keys it holds, so &ldquo;less lock contention&rdquo; does not explain it. The more likely answer is that <code>vegeta</code> is a slightly more efficient generator for this workload, or the difference is normal run-to-run variance. The useful finding is that realistic key spread did not hurt throughput.</p>
+<p>I pulled <code>/stats</code> right after the 20,480 req/sec run:</p>
+<pre><code>{"total_requests":30655,"l1_hits":30601,"l2_hits":45,"db_hits":9,
+ "l1_hit_rate":0.9982,"l2_hit_rate":0.0015,"db_hit_rate":0.0003}</code></pre>
+<p>99.82% L1, slightly higher than the 98% from the slower run. More requests against the same 20 keys probably gave the cache more chances to stay warm relative to the cold start. I did not measure that separately.</p>
+</section>
+
+<section>
+<h2>Before blaming the database</h2>
+<p>Before chasing anything database-related, I checked the basics. <code>\d url_shortener</code> showed unique B-tree indexes on both <code>short_code</code> and <code>long_url</code>. <code>EXPLAIN ANALYZE</code> on the redirect query showed an <code>Index Scan using ix_url_shortener_short_code</code>, 0.035 ms execution time, two buffer hits, and no sequential scan.</p>
+<p>The database was not the problem. That is a useful result too, because it removed a whole category of suspicion before I spent time on it.</p>
+</section>
+
+<section>
+<h2>The cold path: what happens on the first click</h2>
+<p>Every number up to this point measured hot traffic: codes that had already been requested, sitting in L1 or L2, answered without touching PostgreSQL. That is a real traffic pattern, but it is the best case.</p>
+<p>The question I had not tested was simple. What does the app do the first time a link is clicked?</p>
+<p>To guarantee a real miss, I wrote <code>seed_cold_data.py</code>. It bulk-inserts thousands of short codes directly into PostgreSQL, bypassing the API and both caches. The running app has never seen those codes, so every request is a genuine L1 and L2 miss.</p>
+<h3>The first cold run</h3>
+<pre><code>Requests/sec: ~1,510-1,693
+Avg latency: 59ms
+Success rate: 91.6% (712 requests failed with HTTP 500)</code></pre>
+<p>A 500 on a cold miss should not happen. A slower successful request, sure. Not a server error. And this was a failure mode the hot path could never find, because a cache hit never asks the database pool for a connection.</p>
+<p>The traceback gave the answer:</p>
+<pre><code>asyncpg.exceptions.TooManyConnectionsError: remaining connection slots are
+reserved for roles with the SUPERUSER attribute</code></pre>
+<p>PostgreSQL's <code>max_connections</code> was at the default of 100. The app's pool was set to <code>pool_size=20, max_overflow=20</code>, which allows up to 40 connections per worker. With 8 workers, the app could ask for 320 connections, more than three times the limit.</p>
+<h3>The fix, and a skipped check</h3>
+<p>I changed the pool to <code>pool_size=8, max_overflow=4</code>, which gives 12 connections per worker and 96 across 8 workers, under the 100 limit. I also raised PostgreSQL's limit to 200 with <code>ALTER SYSTEM SET max_connections = 200;</code> and a restart.</p>
+<p>I had planned to run <code>pg_stat_activity</code> first, to see which connections were actually open. I restarted PostgreSQL before that check, which cleared the state I wanted to look at. The fix worked, but I skipped the evidence. That is the kind of step that is easy to drop when the diagnosis feels obvious.</p>
+<h3>The contaminated rerun</h3>
+<p>The first retest looked great: ~7,400 req/sec and errors down to 3.4%. Then I looked at the request count. The run sent 36,990 requests against 20,000 seeded codes. <code>vegeta</code> had cycled through the target list almost twice, so a large part of the &ldquo;cold&rdquo; run was hitting codes that had already been warmed earlier in the same run. I threw that result away.</p>
+<p>I reseeded with 50,000 codes and capped the duration so the total stayed under the seed count:</p>
+<pre><code>Requests/sec: 2,415
+Avg latency: 41ms
+Success rate: 99.89% (8 errors)</code></pre>
+<p>Success went from 91.6% to 99.89%. Throughput came in at 2,415 req/sec, lower than the contaminated 7,400, which is what should happen once the cache stops inflating the result. Eight errors remained.</p>
+<h3>A clean rerun</h3>
+<p>In a later session, with the same pool fix, a fresh 50,000-code reseed and a tightly capped run of 10,608 requests produced:</p>
+<pre><code>Requests/sec: 3,508-3,537
+Avg latency: 28.264ms
+p50: 23.2ms
+p99: 136.9ms
+Success rate: 100.00% (zero errors)</code></pre>
+<p>Zero errors, and higher throughput than the earlier clean run. My guess is that the earlier eight failures were near-miss connection pressure: requests briefly queuing for a pool slot without technically failing. That would add latency even to requests that succeeded, which fits the 41 ms average in that run. I did not measure it directly, so it stays a guess.</p>
+<h3>Hot vs cold</h3>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Req/sec</th>
+<th>Avg ms</th>
+<th>Success</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hot (cache hit)</td>
+<td>~20,480</td>
+<td>~4.5</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>Cold (cache miss)</td>
+<td>~3,500</td>
+<td>~28</td>
+<td>100%</td>
+</tr>
+</tbody>
+</table>
+<pre><code>┌─ HOT PATH ─────────────────────────────────────────────────────────────┐
+│                                                                        │
+│  client ──► L1 hit ──► 307 redirect                                    │
+│                                                                        │
+│  ~4.5 ms avg · ~20,400 req/s · no Redis hop, no DB query               │
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘
+
+┌─ COLD PATH ────────────────────────────────────────────────────────────┐
+│                                                                        │
+│  client ──► L1 miss ──► L2 miss ──► Postgres ──► warm L1+L2 ──► 307    │
+│                                                                        │
+│  ~28 ms avg · ~3,500 req/s · one DB round-trip per request             │
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘</code></pre>
+<p>That is roughly a 6x gap between the hot and cold paths. It is the number the project had been missing since the first time I asked whether it behaved like a real URL shortener.</p>
+</section>
+
+<section>
+<h2>A cold path in the browser</h2>
+<p>The hot and cold split existed for <code>vegeta</code>, but the browser frontend only had a hot path. Every browser benchmark hit the same warm demo link, so a visitor could never see a first click.</p>
+<p>I added <code>POST /seed_cold?n=...</code>. It bulk-inserts N new codes into PostgreSQL with <code>ON CONFLICT DO NOTHING</code>, skipping the API and the caches so <code>/stats</code> stays meaningful. The frontend fetches exactly as many codes as the benchmark will send, splits them into disjoint slices per worker, and fires every request at a code that has never been seen. Every request is an L1 miss, an L2 miss, and a database hit.</p>
+<p>Now a visitor can watch the two paths diverge: L1 near 100% on the hot path, database near 100% on the cold path, and the same ~6x gap between them.</p>
+</section>
+
+<section>
+<h2>Deploying, and the free-tier reality check</h2>
+<p>Shipping the project meant choosing where it lives. The stack needs three services, and there is a free option for each:</p>
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>Service</th>
+<th>Free tier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>App</td>
+<td>Render (Docker web service)</td>
+<td>Free, sleeps after ~15 min idle</td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td>Neon</td>
+<td>Free, no card required</td>
+</tr>
+<tr>
+<td>Redis</td>
+<td>Upstash</td>
+<td>Free, TLS required</td>
+</tr>
+</tbody>
+</table>
+<p>Three changes were needed before it would run outside localhost:</p>
+<pre><code>browser · curl · hey · vegeta
+            │  HTTPS
+            ▼
+┌───────────────────────────┐       ┌──────────────────────────┐
+│  Render · uvicorn × 2     │──────►│  Neon PostgreSQL         │
+│  FastAPI + L1 per worker  │       │  source of truth · TLS   │
+└───────────────────────────┘       └──────────────────────────┘
+            │
+            ▼
+┌───────────────────────────┐
+│  Upstash Redis · L2       │
+│  rediss:// (TLS) · shared │
+└───────────────────────────┘
+all three services co-located in AWS us-east-2 (Ohio)</code></pre>
+<ol>
+<li><code>redis_client.py</code> had a hardcoded <code>host="localhost"</code>. It now reads <code>REDIS_URL</code> and falls back to localhost. That also made Upstash's <code>rediss://</code> TLS connection string drop-in compatible.</li>
+<li><code>database.py</code> needed to strip <code>sslmode</code> and <code>channel_binding</code> from Neon's connection string, because <code>asyncpg</code> does not understand them, and pass <code>ssl=True</code> for remote hosts.</li>
+<li>There was no <code>Dockerfile</code>, even though the README mentioned one. I added one that installs <code>requirements.txt</code> and runs <code>uvicorn --workers 2</code> on <code>$PORT</code>.</li>
+</ol>
+<p>The deploy found two bugs that only exist with multiple processes.</p>
+<p>The first was a startup race. Both uvicorn workers booted at the same time and both ran <code>Base.metadata.create_all</code>. One won. The other died with:</p>
+<pre><code>UniqueViolationError: duplicate key value violates unique constraint "pg_type_typname_nsp_index"</code></pre>
+<p>The app recovered on a later boot, but one worker dying on every cold start is not something to leave alone. I caught the &ldquo;already exists&rdquo; error in the lifespan handler and treated it as success. The table exists either way, so the loser can continue.</p>
+<p>The second was in the documentation. The README said Redis host and port were configurable through environment variables, and that a Dockerfile and docker-compose setup existed. The client hardcoded <code>localhost:6379</code>, and there was no Dockerfile. The deploy forced those claims to become true. The article records the correction: env-driven config, a real Dockerfile, and an SSL-aware database URL builder.</p>
+<p>The free tier is limited, and the numbers do not carry over:</p>
+<ul>
+<li>Render's free tier gives 0.1 CPU and 512 MB, and the service sleeps after about 15 minutes idle. The first request after sleep takes about 30 seconds.</li>
+<li>On the same code, deployed for free, I expect the hot path in the hundreds to low thousands of req/sec, and the cold path in the low hundreds with p99 in the tens of ms. Those are expectations, not measurements. The network hops between the app, Neon, and Upstash eat most of what local CPU gave back.</li>
+<li>The browser-driven benchmark is capped by the browser itself. The frontend says so on the page.</li>
+</ul>
+<p>The deploy gave me the same code in a worse environment, and a way to show the difference.</p>
+<p>That's it for the Python version.</p>
+</section>
+
+<section>
+<h2>The Go port: one process, all the cores</h2>
+<p>The Python version was the starting point, not the destination. Once the architecture was settled, I rewrote it in Go: <code>net/http</code> instead of FastAPI and Starlette, <code>pgx</code> and <code>pgxpool</code> instead of SQLAlchemy and asyncpg, <code>go-redis</code> instead of redis-py, and goroutines instead of uvicorn workers. The endpoints, status codes, cache TTLs, schema, and frontend stayed the same. It was a behavior-preserving port, not a redesign.</p>
+<p>That made a clean comparison possible: same laptop, same PostgreSQL and Redis instances, same request path, same <code>hey</code> and <code>vegeta</code> flags, same day. The only variable was the implementation.</p>
+<h3>Hot path</h3>
+<p>One warm short code, <code>hey -n 20000 -c 100 -disable-redirects</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Python (8 workers)</th>
+<th>Go (1 process)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Req/sec</td>
+<td>~16,000</td>
+<td>~85,000</td>
+</tr>
+<tr>
+<td>Avg latency</td>
+<td>5.4-6.0 ms</td>
+<td>1.1 ms</td>
+</tr>
+<tr>
+<td>p50</td>
+<td>4.6-5.3 ms</td>
+<td>0.7-0.8 ms</td>
+</tr>
+<tr>
+<td>p95</td>
+<td>11.4-12.5 ms</td>
+<td>3.3 ms</td>
+</tr>
+<tr>
+<td>p99</td>
+<td>16.2-18.4 ms</td>
+<td>5.1-5.3 ms</td>
+</tr>
+</tbody>
+</table>
+<p>Three consecutive rounds:</p>
+<table>
+<thead>
+<tr>
+<th>Round</th>
+<th>Python</th>
+<th>Go</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>17,481 req/sec</td>
+<td>85,138 req/sec</td>
+</tr>
+<tr>
+<td>2</td>
+<td>15,678 req/sec</td>
+<td>82,487 req/sec</td>
+</tr>
+<tr>
+<td>3</td>
+<td>16,228 req/sec</td>
+<td>85,183 req/sec</td>
+</tr>
+</tbody>
+</table>
+<p>Roughly 5.2x the throughput and about 6x lower p50 latency, from one process instead of eight.</p>
+<h3>Cold path</h3>
+<p>60,000 freshly seeded, disjoint codes, so every request is a real L1 and L2 miss. The command was <code>vegeta attack -rate=0 -max-workers=100 -redirects=-1 -duration=4s</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Python (8 workers)</th>
+<th>Go (1 process)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Req/sec</td>
+<td>~3,016</td>
+<td>~32,100</td>
+</tr>
+<tr>
+<td>Mean latency</td>
+<td>32.9 ms</td>
+<td>2.7 ms</td>
+</tr>
+<tr>
+<td>p50</td>
+<td>29.2 ms</td>
+<td>2.2 ms</td>
+</tr>
+<tr>
+<td>p95</td>
+<td>54.7 ms</td>
+<td>6.4 ms</td>
+</tr>
+<tr>
+<td>p99</td>
+<td>133.8 ms</td>
+<td>9.0 ms</td>
+</tr>
+</tbody>
+</table>
+<p>Roughly 10.7x the throughput. Both runs were 100% successful. The contamination rule still applies: the attack total stayed under the 60,000 seeded codes, so the client never cycled back onto warmed codes. An earlier run that did cycle was discarded.</p>
+<blockquote>
+<p>The Python numbers in this section are fresh side-by-side reruns, not the 20,480 req/sec and 3,500 req/sec results earlier in the post. Those came from a different traffic shape and a different session. I reran both implementations with the same tool and flags because mixing runs would make the comparison look cleaner than it is.</p>
+</blockquote>
+</section>
+
+<section>
+<h2>Why the Go version is faster</h2>
+<ol>
+<li><strong>No interpreter and no GIL.</strong> Python pays bytecode dispatch, object allocation, and reference counting on every request. The Go handler is compiled machine code, and the runtime schedules goroutines across all cores without a global lock.</li>
+<li><strong>Goroutines instead of a process per worker.</strong> 100 concurrent connections are about 100 goroutines of a few KB each inside one process. The Python setup needs eight OS processes, each with its own interpreter, event loop, and L1 cache.</li>
+<li><strong>Less framework per request.</strong> The Python request goes through Starlette's middleware stack, Pydantic response validation, and SQLAlchemy's ORM machinery. The Go path is a <code>ServeMux</code> lookup, a mutex-guarded map read, and a 307 write. Most of Python's ~4.5 ms p50 was overhead, not work. Go's p50 was ~0.7 ms.</li>
+<li><strong>Cheaper database round trips.</strong> <code>pgx</code> speaks the PostgreSQL wire protocol directly and reuses prepared statements over a small pool. <code>asyncpg</code> behind SQLAlchemy adds a translation layer per query. This shows up most on the cold path: 33 ms to 2.7 ms mean.</li>
+<li><strong>Cheaper Redis calls and less allocation pressure.</strong> <code>go-redis</code> reuses pooled connections without asyncio task and await overhead on every call. Go also allocates little per request and collects in parallel, while CPython builds and tears down an object graph per request under the GIL.</li>
+</ol>
+</section>
+
+<section>
+<h2>Do you need multiple Go processes?</h2>
+<p>The Python deployment ran <code>uvicorn --workers 8</code>, so the obvious first instinct is to carry that shape over. In Go it does not buy what it bought in Python, and the benchmarks show it.</p>
+<p>Python needs one OS process per core because the GIL allows only one thread at a time to run bytecode. Go does not. Goroutines are multiplexed onto <code>GOMAXPROCS</code> OS threads, 8 here, one per logical CPU, all inside one process. A single Go process already uses the whole machine. Adding processes does not add CPU capacity to the hot path. It mostly duplicates the L1 cache, the <code>/stats</code> counters, and the database pool.</p>
+<p>To test multiple processes, I used a benchmark-only <code>SO_REUSEPORT</code> patch so they could share one port. The shipped app binds a single port and runs one process.</p>
+<table>
+<thead>
+<tr>
+<th>Setup</th>
+<th>Hot path</th>
+<th>Cold path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 process, default GOMAXPROCS (8)</td>
+<td>~78,000-81,000 req/sec</td>
+<td>~20,000 req/sec</td>
+</tr>
+<tr>
+<td>4 processes, default GOMAXPROCS</td>
+<td>~81,000-83,000 req/sec</td>
+<td>not measured</td>
+</tr>
+<tr>
+<td>1 process, GOMAXPROCS=1</td>
+<td>~76,000-79,000 req/sec</td>
+<td>~20,000 req/sec</td>
+</tr>
+<tr>
+<td>4 processes, GOMAXPROCS=1</td>
+<td>~84,000-91,000 req/sec</td>
+<td>~41,000 req/sec</td>
+</tr>
+<tr>
+<td>Python, 8 workers</td>
+<td>~16,000 req/sec</td>
+<td>~3,000 req/sec</td>
+</tr>
+</tbody>
+</table>
+<p>What the table shows:</p>
+<ul>
+<li>The hot path is not CPU-bound at these rates. One process restricted to a single core with <code>GOMAXPROCS=1</code> still reached ~77,000 req/sec. During a four-process run the server processes sat at roughly 7% CPU, and two parallel <code>hey</code> clients totalled ~83,000, the same as one. Treat ~80,000 to ~90,000 as the ceiling of the test setup, not of the server. <code>hey</code> is a single-threaded Go client, and the loopback network is doing the limiting.</li>
+<li>The cold path does scale with processes. Each miss blocks waiting on PostgreSQL, so more independent pools mean more requests in flight: ~20,000 to ~41,000 req/sec with four processes. This is the one case where copying the multi-process shape pays off.</li>
+<li>Processes cost database connections. Every process gets its own pool, and <code>MaxConns</code> is 12 in the Go port. Four processes can open 48 connections against PostgreSQL's 200 limit. Eight would be 96. That is the same class of bug the Python project found on the cold path, where <code>pool_size</code> times workers exceeded <code>max_connections</code>. Do that arithmetic before scaling processes.</li>
+<li>Each process also gets its own L1 and its own <code>/stats</code>. More processes mean a lower effective L1 hit rate for the same traffic, and a <code>/stats</code> endpoint that reports one replica instead of the whole service. Redis stays the shared L2, so correctness is unaffected. Only cache efficiency and observability change.</li>
+</ul>
+<p>My recommendation:</p>
+<ul>
+<li>Run one Go process by default. It uses all available cores.</li>
+<li>Add processes only for cold-heavy or database-latency-bound traffic, and divide the connection-pool budget accordingly.</li>
+<li>Do not copy <code>--workers 8</code> from the Python deployment. In Go it duplicates state without adding hot-path throughput.</li>
+<li>If you scale out to separate containers, Redis becomes the shared cache layer and <code>/stats</code> becomes per-replica again.</li>
+</ul>
+<p>One container detail matters. At the time, Go read the host's CPU count, not the cgroup quota. A container limited to 1 CPU on an 8-core host could still default to <code>GOMAXPROCS=8</code> and thrash. Set <code>GOMAXPROCS</code> to the limit, for example <code>ENV GOMAXPROCS=1</code>. Co-located processes should split the cores: four processes on eight cores means <code>GOMAXPROCS=2</code> each.</p>
+<blockquote>
+<p>The multi-process runs used a throwaway database and a slightly different cold-path configuration, so their ~20,000 cold baseline is lower than the ~32,000 headline. Compare rows within the scaling table, not across tables.</p>
+</blockquote>
+</section>
+
+<section>
+<h2>Caveats on the Go numbers</h2>
+<ul>
+<li>Loopback, local database. Client and server share a machine, and PostgreSQL and Redis are local. A real deployment adds network latency to every miss and every Redis call, so the relative gaps will shrink.</li>
+<li>The hot path is client-limited. The ~80,000 to ~90,000 plateau appears with both <code>hey</code> and <code>vegeta</code>, and with multiple parallel clients. That is why I attribute it to the test setup rather than the server.</li>
+<li>The Go port has not been deployed or re-benchmarked remotely. The older deployed Python figures (~20,000 hot, ~3,500 cold) are not directly comparable to these local runs.</li>
+<li>Cold runs must not cycle back onto warmed codes. Keep the total requests under the number of seeded codes, or the measurement silently becomes a hot-path measurement.</li>
+<li>The machine was not idle. A full desktop session was running throughout, the same as every other benchmark in this project.</li>
+</ul>
+<p><code>BENCHMARK.md</code> in the Go repository has the full methodology, the three-round tables, the scaling runs, and the reproduction commands.</p>
+</section>
+
+<section>
+<h2>What I took away</h2>
+<p>The URL shortener was easy to build. Trusting the numbers was the hard part. Twice I had a clean table and a confident conclusion, and twice the table was measuring something else: a cache that was never read, and a client that followed a redirect to a completely different website.</p>
+<p>The bugs that mattered most were on paths I had not tested. A hot cache can hide a database connection pool that falls over on the first real cold traffic. A load generator can report a 100% failure rate and be wrong. Neither problem shows up if every test exercises the same narrow path.</p>
+<p>The endpoints were the easy part. Everything underneath them is what I wanted to learn: the cache that was not being read, the pool that was too large for the database, the redirect that the load tester followed on its own. That is the part I am still learning.</p>
+</section>
 
 </article>
 </main>
