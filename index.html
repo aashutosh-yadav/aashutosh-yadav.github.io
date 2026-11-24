@@ -8,21 +8,135 @@
         <title>Ashutosh Yadav</title>
 
         <style>
+            * {
+                box-sizing: border-box;
+            }
+
             body {
-                max-width: 1000px;
-                margin: 60px auto;
-                padding: 0 20px;
+                max-width: 760px;
+                margin: 0 auto;
+                padding: 3.5rem 1.25rem 4rem;
+                font-family: "Lato", system-ui, -apple-system, BlinkMacSystemFont,
+                    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+                font-size: 17px;
                 line-height: 1.7;
+                color: #1a1a1a;
+                background: #fdfdfd;
+                -webkit-text-size-adjust: 100%;
+            }
+
+            header {
+                margin-bottom: 2rem;
+                padding-bottom: 1.5rem;
+                border-bottom: 1px solid #e5e5e5;
+            }
+
+            h1 {
+                margin: 0 0 0.5rem;
+                font-size: clamp(2rem, 5vw, 2.5rem);
+                line-height: 1.2;
+                letter-spacing: -0.02em;
+            }
+
+            h2 {
+                margin: 2.5rem 0 0.75rem;
+                font-size: 1.5rem;
+                line-height: 1.3;
+                letter-spacing: -0.01em;
+            }
+
+            h3 {
+                margin: 1.75rem 0 0.4rem;
+                font-size: 1.25rem;
+                line-height: 1.4;
+            }
+
+            h1,
+            h2,
+            h3 {
+                text-wrap: balance;
+            }
+
+            h3 a {
+                white-space: nowrap;
+            }
+
+            p {
+                margin: 0 0 1.15rem;
+            }
+
+            ul {
+                margin: 0 0 1.25rem;
+                padding-left: 1.5rem;
+            }
+
+            li {
+                margin: 0.25rem 0;
+            }
+
+            a {
+                font-family: "JetBrains Mono", "JetBrainsMono NF", ui-monospace,
+                    SFMono-Regular, Menlo, Consolas, monospace;
+                font-size: 0.9rem;
+                font-weight: 400;
+                color: #0b5cad;
+                text-decoration: none;
+                text-underline-offset: 2px;
+            }
+
+            a::before {
+                content: "[";
+                color: #666;
+            }
+
+            a::after {
+                content: "]";
+                color: #666;
+            }
+
+            a:hover {
+                text-decoration: underline;
+            }
+
+            a:focus-visible {
+                outline: 2px solid #0b5cad;
+                outline-offset: 2px;
+                border-radius: 2px;
+            }
+
+            header p {
+                margin-bottom: 0;
+            }
+
+            article h3 + p {
+                color: #555;
+                font-size: 0.95rem;
             }
 
             figure {
-                margin: 24px 0;
+                margin: 2rem 0;
             }
 
             img {
                 display: block;
                 max-width: 100%;
                 height: auto;
+            }
+
+            figure img {
+                border-radius: 6px;
+            }
+
+            footer {
+                margin-top: 4rem;
+                padding-top: 1.5rem;
+                border-top: 1px solid #e5e5e5;
+                color: #666;
+                font-size: 0.9rem;
+            }
+
+            footer p {
+                margin: 0;
             }
         </style>
     </head>
@@ -33,8 +147,8 @@
 
             <p>
                 Links/Contact:
-                <a href="mailto:yadavashutoshwork@gmail.com">[Email]</a>
-                <a href="https://github.com/aashutosh-yadav">[GitHub]</a>
+                <a href="mailto:yadavashutoshwork@gmail.com">Email</a>
+                <a href="https://github.com/aashutosh-yadav">GitHub</a>
             </p>
         </header>
 
