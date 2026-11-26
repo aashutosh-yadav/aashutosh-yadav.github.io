@@ -935,21 +935,7 @@ all three services co-located in AWS us-east-2 (Ohio)</code></pre>
 <blockquote>
 <p>The multi-process runs used a throwaway database and a slightly different cold-path configuration, so their ~20,000 cold baseline is lower than the ~32,000 headline. Compare rows within the scaling table, not across tables.</p>
 </blockquote>
-</section>
 
-<section>
-<h2>Caveats on the Go numbers</h2>
-<ul>
-<li>Loopback, local database. Client and server share a machine, and PostgreSQL and Redis are local. A real deployment adds network latency to every miss and every Redis call, so the relative gaps will shrink.</li>
-<li>The hot path is client-limited. The ~80,000 to ~90,000 plateau appears with both <code>hey</code> and <code>vegeta</code>, and with multiple parallel clients. That is why I attribute it to the test setup rather than the server.</li>
-<li>The Go port has not been deployed or re-benchmarked remotely. The older deployed Python figures (~20,000 hot, ~3,500 cold) are not directly comparable to these local runs.</li>
-<li>Cold runs must not cycle back onto warmed codes. Keep the total requests under the number of seeded codes, or the measurement silently becomes a hot-path measurement.</li>
-<li>The machine was not idle. A full desktop session was running throughout, the same as every other benchmark in this project.</li>
-</ul>
-<p><code>BENCHMARK.md</code> in the Go repository has the full methodology, the three-round tables, the scaling runs, and the reproduction commands.</p>
-</section>
-
-<section>
 <h2>What I took away</h2>
 <p>The URL shortener was easy to build. Trusting the numbers was the hard part. Twice I had a clean table and a confident conclusion, and twice the table was measuring something else: a cache that was never read, and a client that followed a redirect to a completely different website.</p>
 <p>The bugs that mattered most were on paths I had not tested. A hot cache can hide a database connection pool that falls over on the first real cold traffic. A load generator can report a 100% failure rate and be wrong. Neither problem shows up if every test exercises the same narrow path.</p>
