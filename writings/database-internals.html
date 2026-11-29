@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Internals Part 1: Learning How Databases Store Data</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 3.5rem 1.25rem 6rem;
+        font-family: "Lato", system-ui, -apple-system, BlinkMacSystemFont,
+            "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 17px;
+        line-height: 1.7;
+        color: #1a1a1a;
+        background: #fdfdfd;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    header {
+        margin-bottom: 2.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+    h1 {
+        margin: 0 0 1.25rem;
+        font-size: clamp(2rem, 5vw, 2.75rem);
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+    }
+
+    h2 {
+        margin: 2.75rem 0 0.9rem;
+        font-size: 1.55rem;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+    }
+
+    h3 {
+        margin: 2rem 0 0.6rem;
+        font-size: 1.2rem;
+        line-height: 1.4;
+    }
+
+    h4 {
+        margin: 1.6rem 0 0.5rem;
+        font-size: 1.05rem;
+    }
+
+    p {
+        margin: 0 0 1.15rem;
+    }
+
+    ul,
+    ol {
+        margin: 0 0 1.25rem;
+        padding-left: 1.5rem;
+    }
+
+    li {
+        margin: 0.25rem 0;
+    }
+
+    a {
+        font-family: "JetBrains Mono", "JetBrainsMono NF", ui-monospace,
+            SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.9rem;
+        font-weight: 400;
+        color: #0b5cad;
+        text-decoration: none;
+        text-underline-offset: 2px;
+    }
+
+    a::before {
+        content: "[";
+        color: #666;
+    }
+
+    a::after {
+        content: "]";
+        color: #666;
+    }
+
+    a:hover {
+        text-decoration: underline;
+    }
+
+    a:focus-visible {
+        outline: 2px solid #0b5cad;
+        outline-offset: 2px;
+        border-radius: 2px;
+    }
+
+    blockquote {
+        margin: 1.75rem 0;
+        padding-left: 1.25rem;
+        border-left: 3px solid #e5e5e5;
+        color: #555;
+        font-style: italic;
+    }
+
+    blockquote p {
+        margin: 0;
+    }
+
+    code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.9em;
+        padding: 0.15em 0.35em;
+        background: #f2f2f2;
+        border-radius: 4px;
+    }
+
+    pre {
+        margin: 1.5rem 0;
+        padding: 1rem 1.1rem;
+        overflow-x: auto;
+        background: #f6f6f6;
+        border: 1px solid #e5e5e5;
+        border-radius: 6px;
+        line-height: 1.5;
+    }
+
+    pre code {
+        padding: 0;
+        background: none;
+        border-radius: 0;
+        font-size: 0.875rem;
+    }
+
+    figure {
+        margin: 2rem 0;
+    }
+
+    img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 0 auto;
+    }
+
+    figure img {
+        border: 1px solid #e5e5e5;
+        border-radius: 6px;
+    }
+
+    figcaption {
+        margin-top: 0.6rem;
+        color: #666;
+        font-size: 0.9rem;
+        text-align: center;
+    }
+
+    table {
+        margin: 1.5rem 0;
+        border: 0;
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 0.95rem;
+    }
+
+    th,
+    td {
+        padding: 0.45rem 0.8rem;
+        border: 1px solid #e5e5e5;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    th {
+        background: #f7f7f7;
+        font-weight: 600;
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e5e5e5;
+    }
+
+    /* ---------- Animated figures ---------- */
+    figure.anim {
+        padding: 1.1rem 1.1rem 0.9rem;
+        background: #fafafa;
+        border: 1px solid #e5e5e5;
+        border-radius: 6px;
+    }
+
+    .lbl {
+        margin: 0 0 0.35rem;
+        font-size: 0.85rem;
+        color: #555;
+    }
+
+    .row {
+        display: flex;
+        gap: 4px;
+        margin: 0 0 0.6rem;
+    }
+
+    .blk {
+        flex: 1;
+        padding: 0.7rem 0.2rem;
+        text-align: center;
+        font-size: 0.8rem;
+        color: #fff;
+        background: #0b5cad;
+        border: 1.5px dashed #0b5cad;
+        border-radius: 4px;
+    }
+
+    .msg {
+        margin: 0.3rem 0 0;
+        text-align: center;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #a33;
+        opacity: 0;
+        animation: torn 8s infinite;
+    }
+
+    /* Storage hierarchy */
+    .lv {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin: 0 auto 4px;
+        padding: 0.55rem 0.7rem;
+        font-size: 0.85rem;
+        white-space: nowrap;
+        background: #e6e6e6;
+        border-radius: 4px;
+        animation: glow 12s infinite;
+        animation-delay: var(--d);
+    }
+
+    @keyframes glow {
+        0%, 6% { background: #0b5cad; color: #fff; }
+        10%, 100% { background: #e6e6e6; color: inherit; }
+    }
+
+    /* Disk head: sequential vs random */
+    .track {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 4px;
+        margin: 0 0 1rem;
+    }
+
+    .track i {
+        height: 26px;
+        border-radius: 4px;
+        background: #e6e6e6;
+        animation: lit 4s infinite;
+        animation-delay: var(--d);
+    }
+
+    .track.rand i {
+        animation-duration: 8s;
+    }
+
+    @keyframes lit {
+        0%, 12% { background: #0b5cad; }
+        13%, 100% { background: #e6e6e6; }
+    }
+
+    /* Page offsets */
+    .pages {
+        display: flex;
+        gap: 6px;
+    }
+
+    .pg {
+        flex: 1;
+        padding: 0.8rem 0.2rem;
+        text-align: center;
+        font-size: 0.85rem;
+        background: #f2f2f2;
+        border: 1px solid #e5e5e5;
+        border-radius: 6px;
+        animation: pick 8s infinite;
+    }
+
+    .pg small {
+        display: block;
+        color: #666;
+    }
+
+    .pg:nth-child(2) { animation-delay: 2s; }
+    .pg:nth-child(3) { animation-delay: 4s; }
+    .pg:nth-child(4) { animation-delay: 6s; }
+
+    @keyframes pick {
+        0%, 22% { background: #0b5cad; color: #fff; transform: translateY(-4px); }
+        25%, 100% { background: #f2f2f2; color: inherit; transform: none; }
+    }
+
+    /* Variable-sized vs fixed-size pages */
+    .vb { animation: vdel 10s infinite; }
+    .fb { animation: fdel 10s infinite; }
+
+    @keyframes vdel {
+        0%, 25% { background: #0b5cad; color: #fff; border-color: #0b5cad; }
+        32%, 100% { background: transparent; color: #777; border-color: #bbb; }
+    }
+
+    @keyframes fdel {
+        0%, 25% { background: #0b5cad; color: #fff; border-color: #0b5cad; }
+        32%, 50% { background: transparent; color: #777; border-color: #bbb; }
+        58%, 92% { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+        100% { background: #0b5cad; color: #fff; border-color: #0b5cad; }
+    }
+
+    .msg.vm { animation: vmsg 10s infinite; }
+    .msg.fm { color: #2e7d32; animation: fmsg 10s infinite; }
+
+    @keyframes vmsg {
+        0%, 50% { opacity: 0; }
+        58%, 92% { opacity: 1; }
+        100% { opacity: 0; }
+    }
+
+    @keyframes fmsg {
+        0%, 55% { opacity: 0; }
+        62%, 92% { opacity: 1; }
+        100% { opacity: 0; }
+    }
+
+    /* 8 KB page: header, records, free space */
+    .hd {
+        flex: 0 0 16%;
+        padding: 1.1rem 0.2rem;
+        text-align: center;
+        font-size: 0.8rem;
+        color: #fff;
+        background: #555;
+        border-radius: 4px;
+    }
+
+    .rec {
+        flex: 1;
+        border: 1.5px dashed #bbb;
+        border-radius: 4px;
+        animation: ins 10s infinite;
+        animation-delay: var(--d);
+    }
+
+    @keyframes ins {
+        0%, 8% { background: transparent; border-color: #bbb; }
+        14%, 86% { background: #0b5cad; border-color: #0b5cad; }
+        92%, 100% { background: transparent; border-color: #bbb; }
+    }
+
+    .sw {
+        display: inline-block;
+        width: 0.8em;
+        height: 0.8em;
+        margin: 0 0.3em 0 0.8em;
+        border-radius: 2px;
+        vertical-align: -1px;
+    }
+
+    .sw:first-child { margin-left: 0; }
+
+    /* Atomic write + torn page */
+    .at1 { animation: wr 8s infinite; }
+    .old { color: #555; background: #e6e6e6; border-color: #e6e6e6; }
+    .never {
+        color: #555;
+        background: linear-gradient(90deg, #0b5cad 50%, #e6e6e6 50%);
+        border-color: #a33;
+        opacity: 0.55;
+    }
+
+    .page8 {
+        display: flex;
+        gap: 4px;
+    }
+
+    .half {
+        flex: 1;
+        padding: 1rem 0.3rem;
+        text-align: center;
+        font-size: 0.85rem;
+        background: #e6e6e6;
+        border-radius: 4px;
+    }
+
+    .half.a {
+        animation: wr 8s infinite;
+    }
+
+    @keyframes wr {
+        0%, 15% { background: #e6e6e6; color: #555; }
+        20%, 90% { background: #0b5cad; color: #fff; }
+        100% { background: #e6e6e6; color: #555; }
+    }
+
+    .bolt {
+        height: 1.7rem;
+        line-height: 1.7rem;
+        text-align: center;
+        font-size: 0.85rem;
+        color: #a33;
+        opacity: 0;
+        animation: cut 8s infinite;
+    }
+
+    @keyframes cut {
+        0%, 38% { opacity: 0; }
+        42%, 52% { opacity: 1; }
+        56%, 100% { opacity: 0; }
+    }
+
+    @keyframes torn {
+        0%, 58% { opacity: 0; }
+        65%, 90% { opacity: 1; }
+        97%, 100% { opacity: 0; }
+    }
+
+
+    /* ---------- More figures ---------- */
+    .cells{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 .6rem}
+    .c{display:inline-block;min-width:2rem;height:2rem;line-height:2rem;padding:0 .3rem;text-align:center;font-size:.75rem;border:0;border-radius:3px;background:#e6e6e6;color:#444;font-family:inherit}
+    .c.f{min-width:3.6rem}.c.on{background:#0b5cad;color:#fff}.c.hd2{background:#555;color:#fff}.c.pt{background:#2e7d32;color:#fff}
+    .c.nul{background:transparent;border:1px dashed #bbb;color:#999}
+    .btn{cursor:pointer}.btn:hover{background:#cfd8e3}
+    .two{display:flex;gap:.8rem;flex-wrap:wrap;margin-bottom:.4rem}
+    .box{flex:1;min-width:210px;padding:.6rem;background:#fff;border:1px solid #e5e5e5;border-radius:6px}
+    .box h5{margin:0 0 .4rem;font-size:.85rem}
+    .pwl{position:relative;height:1.4em;font-weight:600}
+    .pwl span{position:absolute;left:0}
+    .son{color:#2e7d32;animation:son 8s infinite}
+    .soff{color:#a33;opacity:0;animation:soff 8s infinite}
+    @keyframes son{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
+    @keyframes soff{0%,45%{opacity:0}50%,95%{opacity:1}100%{opacity:0}}
+    .ram{animation:pw 8s infinite}
+    .dk{background:#0b5cad;color:#fff}
+    @keyframes pw{0%,45%{background:#0b5cad;color:#fff}55%,92%{background:#e6e6e6;color:#e6e6e6}100%{background:#0b5cad;color:#fff}}
+    .m.want{animation:ptlit 6s infinite}
+    .d{animation:ptpage 6s infinite}
+    .d.want{animation-name:ptdark}
+    @keyframes ptlit{0%,30%{background:#0b5cad;color:#fff}38%,100%{background:#e6e6e6;color:#444}}
+    @keyframes ptpage{0%,30%{background:#8db4dd;color:#1a1a1a}38%,100%{background:#e6e6e6;color:#444}}
+    @keyframes ptdark{0%,30%{background:#06305c;color:#fff}38%,100%{background:#e6e6e6;color:#444}}
+    .cl{padding:.55rem .7rem;margin:0 0 4px;font-size:.85rem;background:#e6e6e6;border-radius:4px;animation:chainlit 10s infinite;animation-delay:var(--d)}
+    .cl small{display:block;font-size:.75rem;opacity:.8}
+    @keyframes chainlit{0%,12%{background:#0b5cad;color:#fff}16%,100%{background:#e6e6e6;color:inherit}}
+    .chain{display:flex;gap:4px;align-items:stretch}
+    .chain .cl{flex:1;margin:0;text-align:center}
+    .chain .ar{align-self:center;color:#888}
+    .rw{display:grid;grid-template-columns:1fr 1.4fr 1.2fr;gap:.5rem;padding:.4rem .7rem;margin:0 0 3px;font-size:.85rem;background:#e6e6e6;border-radius:4px;animation:rowlit 9s infinite;animation-delay:var(--d)}
+    .rw.h{background:transparent;font-weight:600;animation:none}
+    @keyframes rowlit{0%,30%{background:#0b5cad;color:#fff}34%,100%{background:#e6e6e6;color:inherit}}
+    .dp{margin:0 0 3px;padding:.4rem .5rem;font-size:.8rem;background:#fff;border:2px solid #e5e5e5;border-radius:4px;animation:bdlit 9s infinite;animation-delay:var(--d)}
+    .fill{display:block;height:6px;margin-top:3px;background:#8db4dd;border-radius:3px}
+    @keyframes bdlit{0%,30%{border-color:#0b5cad}34%,100%{border-color:#e5e5e5}}
+    .tp{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:.5rem}
+    .tpd,.tpo{padding:.7rem;text-align:center;font-size:.85rem;background:#e6e6e6;border-radius:4px;animation:rowlit 9s infinite;animation-delay:var(--d)}
+    .tpd{grid-column:1/3}
+    .spage{position:relative;height:3.4rem;margin:0 0 .6rem;background:#fff;border:1.5px dashed #bbb;border-radius:4px;overflow:hidden}
+    .spage>div{position:absolute;top:3px;bottom:3px;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#fff;background:#0b5cad;border-radius:3px;overflow:hidden}
+    .spage .sh{background:#555}.spage .sl{background:#2e7d32}
+    .spage .gone,.spage .sl.empty{background:transparent;border:1px dashed #a33;color:#a33}
+    .spage .tup{cursor:pointer}
+    .act{margin:0 .4rem .4rem 0;padding:.35rem .8rem;font:inherit;color:#fff;background:#0b5cad;border:1px solid #0b5cad;border-radius:4px;cursor:pointer}
+    input,select{font:inherit;padding:.3rem .5rem;background:#fff;border:1px solid #ccc;border-radius:4px}
+    input[type=text]{width:100%;max-width:22rem}
+    .bar{height:10px;min-width:4px;margin:.2rem 0 .8rem;background:#0b5cad;border-radius:5px;transition:width .3s}
+    .out{margin:.4rem 0;font-size:.9rem}
+    @media (prefers-reduced-motion: reduce) {
+        .ram,.m.want,.d,.cl,.rw,.dp,.tpd,.tpo,.son,.soff{animation:none}
+        .son{opacity:1}.soff{opacity:0}
+        .rw:first-of-type,.tpd{background:#0b5cad;color:#fff}
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .lv, .track i, .pg, .vb, .fb, .rec, .at1, .half.a, .bolt, .msg { animation: none; }
+        .pg:first-child { background: #0b5cad; color: #fff; }
+        .pg:first-child small { color: #fff; }
+        .vb { background: transparent; color: #777; border-color: #bbb; }
+        .fb { background: #2e7d32; border-color: #2e7d32; }
+        .rec { background: #0b5cad; border-color: #0b5cad; }
+        .at1, .half.a { background: #0b5cad; color: #fff; }
+        .bolt, .msg { opacity: 1; }
+    }
+
+    /* ---------- Static diagrams ---------- */
+    .sf .lv,.sf .cl,.sf .rw:not(.h),.sf .tpo{animation:none;background:#dbe7f3;color:#1a1a1a}
+    .sf .tpd{animation:none;background:#0b5cad;color:#fff}
+    .sf .pg{animation:none;background:#dbe7f3;transform:none}
+    .sf .pg small{color:#555}
+    .sf .dp{animation:none;border-color:#0b5cad}
+    .sf .rec{animation:none}
+    .sf .blk.at1{animation:none}
+    .rec.fl{background:#0b5cad;border-color:#0b5cad}
+    .c.lt{background:#8db4dd;color:#1a1a1a}
+    .c.dk2{background:#06305c;color:#fff}
+    .hole{background:transparent;color:#777;border-color:#bbb}
+    .dn{margin:-1px 0 3px;text-align:center;color:#888;line-height:1}
+</style>
+</head>
+<body>
+<main>
+<article>
+
+<header>
+<h1>Database Internals Part 1: Learning How Databases Store Data</h1>
+</header>
+
+<p>Here I am going to write about db internals. Why am I writing this? Because I like to explain things, it makes me understand things better.</p>
+
+<p>so there are two types of devices for storage mainly volatile and non volatile .</p>
+
+<p>volatile are ram and non volatile is HDD</p>
+
+<p>The further you get away from the CPU, the larger but slower the storage devices get . This line demonstrates the performance of the db .</p>
+
+<figure class="anim sf" role="img" aria-label="Diagram: storage levels from CPU registers to HDD, each wider, larger and slower than the one above">
+<p class="lbl">Closer to the CPU: faster, smaller, more expensive</p>
+<div aria-hidden="true">
+<div class="lv" style="--d:0s;width:55%"><span>CPU registers</span><span>&lt; 1 ns</span></div>
+<div class="lv" style="--d:.5s;width:67%"><span>CPU cache</span><span>~1-10 ns</span></div>
+<div class="lv" style="--d:1.5s;width:78%"><span>DRAM (memory)</span><span>~100 ns</span></div>
+<div class="lv" style="--d:3.5s;width:89%"><span>SSD</span><span>~100 µs</span></div>
+<div class="lv" style="--d:7s;width:100%"><span>HDD</span><span>~10 ms</span></div>
+</div>
+<p class="lbl" style="margin-top:.5rem">Further from the CPU: slower, larger, cheaper</p>
+<figcaption>Storage device hierarchy (latencies are rough orders of magnitude). The top three levels are volatile; SSD and HDD are non-volatile</figcaption>
+</figure>
+
+
+<h2>The two main types of device categories</h2>
+
+<h3>Volatile Devices</h3>
+<ul>
+<li>Volatile means that the device does not retain its state after power loss. Therefore, the data that is stored in such devices can be lost.</li>
+<li>Volatile storage supports fast random access with byte-addressable locations. This means that the program can jump to any byte address and get the data that is there (e.g. in DRAM).</li>
+<li>For our purposes, we will always refer to this volatile storage class as “memory.”</li>
+</ul>
+
+<h3>Non-Volatile Devices</h3>
+<ul>
+<li>Non-volatile devices do retain their state even when the machine/computer is off or power loss occurs. Therefore, the data that these devices store can be retrieved even after the machine/computer shuts down and restarts (e.g. disk).</li>
+<li>Non-Volatile devices are block/page addressable. This means that in order to read a value at a particular offset (byte), the program first has to load the 4 KB page into memory that holds the value that the program wants to read.</li>
+<li>Non-volatile storage is traditionally better at sequential access (reading contiguous blocks of data because of its architecture e.g. magnetic hard drive).</li>
+<li>We will refer to this as “disk.” We will not make a (major) distinction between solid-state storage (SSD) and spinning hard drives (HDD).</li>
+</ul>
+
+<figure class="anim sf" role="img" aria-label="Diagram: with power on, RAM and disk both hold A B C D. After power off, RAM is empty and the disk still holds A B C D">
+<div class="two" aria-hidden="true">
+<div class="box"><h5>Power ON</h5><p class="lbl">RAM</p><div class="cells"><i class="c on">A</i><i class="c on">B</i><i class="c on">C</i><i class="c on">D</i></div><p class="lbl">Disk</p><div class="cells"><i class="c on">A</i><i class="c on">B</i><i class="c on">C</i><i class="c on">D</i></div></div>
+<div class="box"><h5>Power OFF</h5><p class="lbl">RAM (volatile): data lost</p><div class="cells"><i class="c nul">&nbsp;</i><i class="c nul">&nbsp;</i><i class="c nul">&nbsp;</i><i class="c nul">&nbsp;</i></div><p class="lbl">Disk (non-volatile): data kept</p><div class="cells"><i class="c on">A</i><i class="c on">B</i><i class="c on">C</i><i class="c on">D</i></div></div>
+</div>
+<figcaption>Volatile vs non-volatile: after the power goes off, only the disk still has the data</figcaption>
+</figure>
+
+<p>RAM (random access memory) → It means that the computer can access <strong>any memory location directly, without having to go through the previous locations first</strong></p>
+
+<figure class="anim sf" role="img" aria-label="Diagram: to read byte 5, RAM fetches only that byte, while a disk loads the whole page that contains it">
+<div class="two" aria-hidden="true">
+<div class="box"><h5>RAM: byte-addressable</h5><div class="cells"><i class="c ">0</i><i class="c ">1</i><i class="c ">2</i><i class="c ">3</i><i class="c ">4</i><i class="c on">5</i><i class="c ">6</i><i class="c ">7</i></div></div>
+<div class="box"><h5>Disk: page-addressable</h5><div class="cells"><i class="c lt">0</i><i class="c lt">1</i><i class="c lt">2</i><i class="c lt">3</i><i class="c lt">4</i><i class="c dk2">5</i><i class="c lt">6</i><i class="c lt">7</i></div></div>
+</div>
+<figcaption>Reading byte 5: RAM fetches just that byte, the disk loads the whole page that holds it</figcaption>
+</figure>
+
+<h2>access time vs access patterns</h2>
+
+<p>There is a large contrast between latencies accessing volatile vs. non-volatile devices.</p>
+
+<p>volatile and non volatile memories have different access patterns , this differentiation does not contribute to latency when accessing volatile memory , but plays a significant role in non - volatile memory accesses.</p>
+
+<ul>
+<li><strong>Sequential access:</strong> If data is stored in consecutive locations, the head can read it continuously with relatively little movement.</li>
+<li><strong>Random access:</strong> If data is scattered across different locations, the head must repeatedly move to different positions, and the disk may need to rotate to the appropriate location.</li>
+</ul>
+
+<p>This introduces additional time called seek time and rotational latency.</p>
+
+<p>Consequently, random access is considerably slower than sequential access on HDDs.</p>
+
+<figure class="anim" role="img" aria-label="Animation: a sequential read lights up eight neighbouring blocks one after another, while a random read jumps between blocks and takes twice as long">
+<p class="lbl">Sequential access: neighbouring blocks, no jumping</p>
+<div class="track" aria-hidden="true">
+<i style="--d:0s"></i><i style="--d:.5s"></i><i style="--d:1s"></i><i style="--d:1.5s"></i><i style="--d:2s"></i><i style="--d:2.5s"></i><i style="--d:3s"></i><i style="--d:3.5s"></i>
+</div>
+<p class="lbl">Random access: the head has to jump, and every jump costs seek time</p>
+<div class="track rand" aria-hidden="true">
+<i style="--d:0s"></i><i style="--d:4s"></i><i style="--d:2s"></i><i style="--d:6s"></i><i style="--d:5s"></i><i style="--d:1s"></i><i style="--d:7s"></i><i style="--d:3s"></i>
+</div>
+<figcaption>Reading the same 8 blocks: sequential finishes in half the time (illustrative timing, not a benchmark)</figcaption>
+</figure>
+
+<h2>Where is the database stored ?</h2>
+
+<p>The database is stored on disk, and the data within the database files are organized into pages, with the first page being the directory page.</p>
+
+<p>(pages -> Page in memory is a fixed-size block of data)</p>
+
+<p>To use the data stored on the disk, the DBMS needs to bring the data into memory. It does this by having a buffer pool that manages the data movement back and forth between disk and memory.</p>
+
+<p>for executing queries in db there is execution engine but we are not going to discuss it in this blog .</p>
+
+<p>Buffer pool -> this is the dedicated area of ram that the database storage engine uses to cache pages loaded from disk.</p>
+
+<figure class="anim" role="img" aria-label="Interactive buffer pool: click a page on disk to request it. If it is already in the buffer pool it is a hit, otherwise it is read from disk into a free frame, evicting the oldest page when the pool is full">
+<p class="lbl">Try it: click a page on disk to request it (the buffer pool has 3 frames)</p>
+<div class="cells" id="bp-disk"></div>
+<p class="lbl">Buffer pool (RAM)</p>
+<div class="cells" id="bp-pool"></div>
+<p class="out" id="bp-msg" aria-live="polite">Hits: 0, misses: 0</p>
+<figcaption>Buffer pool: a hit avoids the disk read. This demo evicts the oldest page (real systems use smarter policies such as LRU)</figcaption>
+</figure>
+
+<p>so the dbms stores the data in the form of files and some may use file hierarchy and others may store it in single file (eg. sqlite)</p>
+
+<figure class="anim sf" role="img" aria-label="Diagram: a request for Page 2 goes from the execution engine to the buffer pool, the storage manager, the OS file system and the disk">
+<div aria-hidden="true">
+<div class="cl">Execution engine<small>asks for Page 2</small></div><div class="dn">↓</div>
+<div class="cl">Buffer pool<small>is Page 2 already in memory? If yes, stop here</small></div><div class="dn">↓</div>
+<div class="cl">Storage manager<small>maps Page 2 to a file and an offset</small></div><div class="dn">↓</div>
+<div class="cl">OS file system<small>reads that part of the file</small></div><div class="dn">↓</div>
+<div class="cl">Disk<small>returns the 4 KB page</small></div>
+</div>
+<figcaption>The path of a page request when the page is not in the buffer pool</figcaption>
+</figure>
+
+<h2>File Storage</h2>
+
+<p>File Format. The DBMS traditionally stores files in a proprietary format that is specific to the DBMS, therefore only the specific DBMS knows how to decipher their contents. More recently there are also portable file formats that are open specs which allow all DBMSs to read and write from them. For either approach, the OS does not know anything about the contents of these files.</p>
+
+<p>File System. The DBMS typically runs on off-the-shelf file system provided by the OS. There are some high-end enterprise systems that could inject a custom file system into the OS specific for the DBMS (e.g. Oracle ASM)</p>
+
+<p>File Storage Manager. The DBMS’s storage manager is responsible for managing a database’s files. It represents the files as a collection of pages. It also keeps track of what data has been read and written to pages as well how much free space there is in these pages.</p>
+
+<p>A DBMS typically does not maintain multiple copies of a page on disk. Replication is not handled on storage manager level. Typically they are handled either in the file system below the storage manager (e.g.RAID), or above the storage manager where there could be logical copies of tuples.</p>
+
+<h2>Database pages</h2>
+
+<p>the data is stored on the disk by the dbms and the disk stores the data in the form of pages. Page is a block of memory.</p>
+
+<p>Pages have unique identifier which is called page ID.</p>
+
+<p>(I will discuss about page layout in detail below in this article.)</p>
+
+<h3>what is a page ID ?</h3>
+
+<p>A Page ID is simply a unique number used to identify a particular page in the database.</p>
+
+<h3>How does the DBMS know where Page ID 2 is physically stored on the disk?</h3>
+
+<p>That's where the indirection layer comes in.</p>
+
+<h3>What is an indirection layer?</h3>
+
+<p>An indirection layer is a mapping mechanism that translates a logical Page ID into its actual physical storage location.</p>
+
+<p>Think of it like a contact list on your phone.</p>
+
+<ul>
+<li>You search for a person's name.</li>
+<li>Your phone looks up their phone number.</li>
+<li>It uses that number to contact them.</li>
+</ul>
+
+<p>Similarly:</p>
+
+<ul>
+<li>The DBMS requests Page ID 2.</li>
+<li>The storage manager looks up Page ID 2 in its mapping structure.</li>
+<li>It finds the file path and offset where that page is stored.</li>
+<li>It reads the page from that location.</li>
+</ul>
+
+<figure class="anim sf" role="img" aria-label="Diagram: a mapping table from Page ID to file and offset">
+<p class="lbl">Mapping table kept by the storage manager (illustrative values)</p>
+<div aria-hidden="true">
+<div class="rw h"><span>Page ID</span><span>File</span><span>Offset in file</span></div>
+<div class="rw" style="--d:0s"><span>Page 2</span><span>database1.db</span><span>8192</span></div>
+<div class="rw" style="--d:3s"><span>Page 3</span><span>database1.db</span><span>12288</span></div>
+<div class="rw" style="--d:6s"><span>Page 500</span><span>database3.db</span><span>4096</span></div>
+</div>
+<figcaption>The indirection layer: the DBMS asks for a Page ID, the table answers with where it lives</figcaption>
+</figure>
+
+<p>Now there is an offset that is used to know from where to where we need to access the data/pages. Like from which page to which page we need to go to access some kind of data.</p>
+
+<h3>What is a file offset?</h3>
+
+<p>An offset tells us the exact position of a page inside a file.</p>
+
+<p>Suppose:</p>
+
+<ul>
+<li>Each page is 4096 bytes (4 KB).</li>
+<li>Page 0 starts at byte 0.</li>
+<li>Page 1 starts at byte 4096.</li>
+<li>Page 2 starts at byte 8192.</li>
+</ul>
+
+<p>Therefore, if the DBMS wants Page 2, it can access the file starting at byte offset 8192.</p>
+
+<p>The formula :</p>
+
+<pre><code>Offset = Page ID * Page Size</code></pre>
+
+<figure class="anim sf" role="img" aria-label="Diagram: pages 0 to 3 of a file with their starting byte offsets 0, 4096, 8192 and 12288">
+<div class="pages" aria-hidden="true">
+<div class="pg">Page 0<small>byte 0</small></div>
+<div class="pg">Page 1<small>byte 4096</small></div>
+<div class="pg">Page 2<small>byte 8192</small></div>
+<div class="pg">Page 3<small>byte 12288</small></div>
+</div>
+<figcaption>Each page starts at Page ID × 4096 bytes</figcaption>
+</figure>
+
+<figure class="anim" role="img" aria-label="Interactive offset calculator: choose a page size and a page ID to see its byte offset in the file">
+<p class="lbl">Try it: pick a page size and a Page ID (0 to 9)</p>
+<p><label>Page size <select id="oc-size"><option value="4096">4 KB</option><option value="8192">8 KB</option><option value="16384">16 KB</option></select></label> &nbsp; <label>Page ID <input id="oc-id" type="number" min="0" max="9" value="2" style="width:4.5rem"></label></p>
+<div class="cells" id="oc-bar"></div>
+<p class="out" id="oc-out" aria-live="polite"></p>
+<figcaption>Offset = Page ID × Page Size</figcaption>
+</figure>
+
+<p>the indirection layer is very important and is like an optimization for searching.</p>
+
+<p>Imagine a database has multiple files:</p>
+
+<ul>
+<li>database1.db</li>
+<li>database2.db</li>
+<li>database3.db</li>
+</ul>
+
+<p>Page ID 2 might be in database1.db, while Page ID 500 might be in database3.db.</p>
+
+<p>The upper levels of the DBMS shouldn't need to know these physical storage details.</p>
+
+<p>Instead, they simply request a Page ID.</p>
+
+<p>The storage manager handles the translation.</p>
+
+<p>Most DBMSs use fixed-size pages to avoid the engineering overhead needed to support variable-sized pages. why ?</p>
+
+<p>First, understand that a page is a fixed-size block of storage used to organize and manage data.</p>
+
+<p>For example, suppose a DBMS uses pages of 4 KB each.</p>
+
+<p>It divides its database storage into equal-sized blocks:</p>
+
+<p>Every page has the same size, making storage management easier.</p>
+
+<h3>What problem occurs with variable-sized pages?</h3>
+
+<p>Imagine that pages have different sizes:</p>
+
+<ul>
+<li>Page A = 4 KB</li>
+<li>Page B = 8 KB</li>
+<li>Page C = 4 KB</li>
+</ul>
+
+<p>They are stored consecutively in a file.</p>
+
+<figure class="anim" role="img" aria-label="Animation: three variable-sized pages A, B and C are stored side by side. Page B is deleted, leaving an 8 KB hole, and a new 12 KB page does not fit in it">
+<p class="lbl">Variable-sized pages: delete page B, then try to insert a 12 KB page</p>
+<div class="row" aria-hidden="true">
+<div class="blk" style="flex:1">A 4 KB</div>
+<div class="blk vb" style="flex:2">B 8 KB</div>
+<div class="blk" style="flex:1">C 4 KB</div>
+</div>
+<p class="msg vm" aria-hidden="true">The 12 KB page does not fit in the 8 KB hole</p>
+<figcaption>Variable-sized pages stored consecutively in a file</figcaption>
+</figure>
+
+<p>Now the problem is:</p>
+
+<p>Suppose the DBMS wants to insert a new page of 4 KB.</p>
+
+<ul>
+<li>The empty space is 8 KB.</li>
+<li>The new page requires only 4 KB.</li>
+<li>The DBMS must decide how to manage the remaining 4 KB.</li>
+<li>It may create fragmentation or need additional bookkeeping.</li>
+</ul>
+
+<p>If it wants to insert a page of 12 KB, the 8 KB hole is insufficient.</p>
+
+<p>This makes memory and storage management more complicated.</p>
+
+<h3>Solution: Fixed-size pages.</h3>
+
+<p>If every page is 4 KB, deleting one page creates exactly one 4 KB empty slot. Another 4 KB page can occupy that slot easily.</p>
+
+<p>This simplifies allocation, deallocation and page management.</p>
+
+<figure class="anim" role="img" aria-label="Animation: four equal 4 KB pages. One is deleted, and a new 4 KB page fits exactly into the freed slot">
+<p class="lbl">Fixed-size pages: delete one page, then insert a new one</p>
+<div class="row" aria-hidden="true">
+<div class="blk">4 KB</div>
+<div class="blk fb">4 KB</div>
+<div class="blk">4 KB</div>
+<div class="blk">4 KB</div>
+</div>
+<p class="msg fm" aria-hidden="true">The new 4 KB page fits exactly in the freed slot</p>
+<figcaption>Fixed-size pages: every freed slot can be reused</figcaption>
+</figure>
+
+<p>Note: Variable-sized storage can be managed using sophisticated allocation techniques, but it introduces additional complexity.</p>
+
+<h2>Three main concepts of pages DBMS.</h2>
+
+<h3>1. Hardware page</h3>
+
+<p>A hardware page is a block of memory used by the processor's memory-management hardware.</p>
+
+<p>For example, when a program accesses memory, the processor translates virtual addresses into physical addresses.</p>
+
+<p>This translation generally happens at page granularity.</p>
+
+<p>A common hardware page size is 4 KB, although modern processors also support larger page sizes.</p>
+
+<h3>2. OS page</h3>
+
+<p>The operating system manages memory using pages.</p>
+
+<p>For example, suppose your computer has 8 GB of RAM.</p>
+
+<p>The OS divides physical memory into fixed-size units called frames and manages virtual memory in pages.</p>
+
+<p>If the OS uses 4 KB pages:</p>
+
+<pre><code>8 GB = 8 × 1024 × 1024 KB = 8,388,608 KB
+
+8,388,608 KB ÷ 4 KB = 2,097,152 frames</code></pre>
+
+<p>So, 8 GB of RAM contains 2,097,152 physical 4 KB frames (assuming all RAM is available and using binary units).</p>
+
+<p>The OS uses these units to manage memory allocation, virtual memory and page swapping.</p>
+
+<h3>3. Database page</h3>
+
+<p>This is the page that matters most from the DBMS perspective.</p>
+
+<p>A database page is the basic unit in which a DBMS organizes and transfers database data between disk storage and memory.</p>
+
+<p>For example, suppose a database uses 8 KB pages.</p>
+
+<figure class="anim sf" role="img" aria-label="Diagram: an 8 KB database page with a header, three records and two areas of free space">
+<div class="row" style="margin-bottom:.5rem" aria-hidden="true">
+<div class="hd">Header</div><div class="rec fl"></div><div class="rec fl"></div><div class="rec fl"></div><div class="rec"></div><div class="rec"></div>
+</div>
+<p class="lbl" aria-hidden="true"><span class="sw" style="background:#555"></span>Header and metadata<span class="sw" style="background:#0b5cad"></span>Records<span class="sw" style="border:1.5px dashed #bbb"></span>Free space</p>
+<figcaption>Layout of an 8 KB database page</figcaption>
+</figure>
+
+<p>The database page contains:</p>
+
+<ul>
+<li>Page header and metadata.</li>
+<li>Database records.</li>
+<li>Free space for inserting new records.</li>
+</ul>
+
+<p>The DBMS reads and writes these pages as units.</p>
+
+<h3>How are these three pages related?</h3>
+
+<p>Let's take an example:</p>
+
+<p>Suppose:</p>
+
+<ul>
+<li>Hardware page size = 4 KB.</li>
+<li>OS page size = 4 KB.</li>
+<li>Database page size = 8 KB.</li>
+</ul>
+
+<p>the DBMS wants to read one 8 KB database page.</p>
+
+<p>The operating system and hardware may handle this using two 4 KB memory pages/frames.</p>
+
+<figure class="anim sf" role="img" aria-label="Diagram: one 8 KB database page served by two 4 KB OS pages">
+<div class="tp" aria-hidden="true">
+<div class="tpd" style="--d:0s">Database page: 8 KB</div>
+<div class="tpo" style="--d:3s">OS / hardware page: 4 KB</div>
+<div class="tpo" style="--d:6s">OS / hardware page: 4 KB</div>
+</div>
+<figcaption>One 8 KB database page is served by two 4 KB OS pages</figcaption>
+</figure>
+
+<h2>Why different database operations need different page layout.</h2>
+
+<p>First, remember:</p>
+
+<p>A database page is the unit of data that the DBMS reads from or writes to storage.</p>
+
+<p>The size of this page affects how efficiently the database performs read and write operations.</p>
+
+<p>There are two major types of workloads.</p>
+
+<h3>A. Read-heavy workload</h3>
+
+<p>A read-heavy workload means the database performs more read operations than write operations.</p>
+
+<p>For example:</p>
+
+<ul>
+<li>A news website where millions of users read articles.</li>
+<li>A search engine retrieving information.</li>
+<li>An analytics database reading large amounts of historical data.</li>
+</ul>
+
+<p>Such databases may benefit from larger pages.</p>
+
+<p>Why?</p>
+
+<p>Imagine you want to read 100 KB of data.</p>
+
+<p>Option 1: Page size = 4 KB.</p>
+
+<p>You need to read:</p>
+
+<pre><code>100 KB ÷ 4 KB = 25 page reads</code></pre>
+
+<p>Option 2: Page size = 1 MB.</p>
+
+<p>You need only one page read to obtain the 100 KB of data (assuming the relevant data is in that page).</p>
+
+<p>Larger pages can reduce the number of page accesses and help sequential reads.</p>
+
+<p>However, larger pages can also waste memory and I/O bandwidth when only a small amount of data is needed.</p>
+
+<h3>B. Write-heavy workload</h3>
+
+<p>A write-heavy workload means the database performs more write operations than read operations.</p>
+
+<p>For example:</p>
+
+<ul>
+<li>Banking transaction systems.</li>
+<li>Online shopping order systems.</li>
+<li>Inventory management systems.</li>
+</ul>
+
+<p>Such databases often benefit from smaller pages.</p>
+
+<p>Why?</p>
+
+<p>Imagine a database page contains 1 MB of data.</p>
+
+<p>You want to update just one small record of 100 bytes.</p>
+
+<p>Depending on the DBMS and its storage architecture, a larger page can mean:</p>
+
+<ul>
+<li>More data potentially needs to be written or managed.</li>
+<li>More unrelated records may be affected by page-level locking or latching.</li>
+<li>More work may be needed to maintain page consistency.</li>
+</ul>
+
+<p>Smaller pages can reduce the amount of unrelated data involved in an update.</p>
+
+<figure class="anim" role="img" aria-label="Interactive page size trade-off: choose a page size to see how many page reads are needed for 100 KB and how much is rewritten for a 100-byte update">
+<p class="lbl">Try it: choose a page size</p>
+<p><select id="ps-size"><option value="4">4 KB</option><option value="16">16 KB</option><option value="64">64 KB</option><option value="1024">1 MB</option></select></p>
+<p class="out" id="ps-r"></p><div class="bar" id="ps-rb"></div>
+<p class="out" id="ps-w"></p><div class="bar" id="ps-wb" style="background:#a33"></div>
+<figcaption>Bigger pages mean fewer reads for big scans, but every small update rewrites more</figcaption>
+</figure>
+
+<h2>The storage device guarantees an atomic write of the size of the hardware page. (now what does this mean)</h2>
+
+<p>First, understand the word atomic.</p>
+
+<p>Atomic means an operation happens completely or does not happen at all.</p>
+
+<p>There is no partially completed operation.</p>
+
+<p>Let's take the example given in your textbook.</p>
+
+<p>Suppose the hardware page size is 4 KB. Here, "hardware page" means the unit the storage device itself can write atomically.</p>
+
+<p>The storage device guarantees atomic writes of 4 KB.</p>
+
+<p>This means:</p>
+
+<p>When the system writes 4 KB to the disk, only two outcomes are possible:</p>
+
+<ul>
+<li>The whole 4 KB is written to the disk.</li>
+<li>None of it is written, and the old data stays exactly as it was.</li>
+</ul>
+
+<figure class="anim sf" role="img" aria-label="Diagram: a 4 KB write either completes fully or leaves the old data untouched; a half-written block is not possible">
+<p class="lbl">Outcome 1: the whole 4 KB is written</p>
+<div class="row" aria-hidden="true"><div class="blk at1">4 KB block</div></div>
+<p class="lbl">Outcome 2: none of it is written, the old data stays</p>
+<div class="row" aria-hidden="true"><div class="blk old">4 KB block (old data)</div></div>
+<p class="lbl" style="color:#a33">Not possible: half of it written</p>
+<div class="row" style="margin-bottom:0" aria-hidden="true"><div class="blk never">half new, half old</div></div>
+<figcaption>The two possible outcomes of a 4 KB atomic write</figcaption>
+</figure>
+
+<p>Why does this matter for a database? Remember the example above: the database page is 8 KB, but the device only guarantees atomicity for 4 KB. So writing one database page means two separate 4 KB writes.</p>
+
+<p>If the power fails after the first 4 KB is written but before the second, the page on disk is half new and half old. This is called a torn page. The device did nothing wrong, because each 4 KB write was atomic on its own, but the 8 KB database page is now corrupted. This is why databases need their own protection against torn pages, for example a doublewrite buffer or full-page writes.</p>
+
+<figure class="anim" role="img" aria-label="Animation: an 8 KB page is written as two 4 KB halves. The first half is written, the power fails, and the second half is never written, leaving a torn page">
+<div class="page8" aria-hidden="true">
+<div class="half a">first 4 KB</div>
+<div class="half">second 4 KB</div>
+</div>
+<div class="bolt" aria-hidden="true">power fails before the second write</div>
+<p class="msg" aria-hidden="true">Torn page: half new, half old</p>
+<figcaption>Writing one 8 KB database page as two 4 KB writes</figcaption>
+</figure>
+
+<h2>Heap File Organization in Database</h2>
+
+<p>There are a couple of ways to manage pages in files on the disk (e.g., Tree, Sequential/Sorted (ISAM), and Hashing File Organization), and Heap File Organization is one of those ways.</p>
+
+<p>Heap File Organization is a method used by a Database Management System (DBMS) to store records (tuples) in a file.</p>
+
+<ul>
+<li>A heap file is an unordered collection of database pages.</li>
+<li>Records are stored in no particular order.</li>
+<li>Records are inserted wherever free space is available.</li>
+<li>It does not arrange records in ascending or descending order.</li>
+<li>When a new record is inserted, the DBMS searches for a page with enough free space and stores the record there.</li>
+<li>Insertion is simple and fast because there is no need to sort the records.</li>
+<li>Searching for a particular record can be slow because the DBMS may need to scan multiple pages.</li>
+</ul>
+
+<h3>Example</h3>
+
+<p>Suppose a student database contains records of Rahul, Amit, Priya, Sneha, Karan and Rohan.</p>
+
+<p>In Heap File Organization, records may be stored in the following order:</p>
+
+<figure class="anim sf" role="img" aria-label="Diagram: a heap file with two pages. Page 1 holds Rahul, Priya and Amit, and Page 2 holds Sneha, Karan and Rohan">
+<div class="two" aria-hidden="true">
+<div class="box"><h5>Page 1</h5><div class="cells"><i class="c f on">Rahul</i><i class="c f on">Priya</i><i class="c f on">Amit</i></div></div>
+<div class="box"><h5>Page 2</h5><div class="cells"><i class="c f on">Sneha</i><i class="c f on">Karan</i><i class="c f on">Rohan</i></div></div>
+</div>
+<figcaption>Records sit wherever there was free space, not in alphabetical or any other order</figcaption>
+</figure>
+
+<p>There is no fixed order for storing records. They are stored wherever space is available.</p>
+
+<p>A common architecture for the DBMS to locate a page on disk given a page id is a page directory, which are special pages that contain one location entry for each logical database objects (e.g. data pages, index pages). The page directory has to be synchronized with the actual pages. The DBMS also tracks metadata about pages’ contents, including the amount of free space on each page, a list of free/empty pages, and the page types.</p>
+
+<figure class="anim sf" role="img" aria-label="Diagram: a page directory with one entry per data page, and the heap file pages with different amounts of free space">
+<div class="two" aria-hidden="true">
+<div class="box"><h5>Page directory</h5>
+<div class="rw" style="--d:0s;grid-template-columns:1fr 1fr"><span>Page 1</span><span>30% free</span></div>
+<div class="rw" style="--d:3s;grid-template-columns:1fr 1fr"><span>Page 2</span><span>60% free</span></div>
+<div class="rw" style="--d:6s;grid-template-columns:1fr 1fr"><span>Page 3</span><span>10% free</span></div></div>
+<div class="box"><h5>Heap file (data pages)</h5>
+<div class="dp" style="--d:0s">Page 1<span class="fill" style="width:70%"></span></div>
+<div class="dp" style="--d:3s">Page 2<span class="fill" style="width:40%"></span></div>
+<div class="dp" style="--d:6s">Page 3<span class="fill" style="width:90%"></span></div></div>
+</div>
+<figcaption>The directory tracks where each page is and how much free space it has</figcaption>
+</figure>
+
+<h2>structure of pages in storage .</h2>
+
+<p>The page contains something called a header that records the metadata about the page's contents.</p>
+
+<p>It contains:</p>
+
+<ul>
+<li>page size</li>
+<li>checksum</li>
+<li>dbms version</li>
+<li>transaction visibility</li>
+</ul>
+
+<h3>Three approaches to laying out data in pages</h3>
+
+<p>The three main approaches to laying out data in pages are:</p>
+
+<ul>
+<li>tuple-oriented</li>
+<li>log-structured</li>
+<li>index-oriented</li>
+</ul>
+
+<h3>Tuple-oriented storage</h3>
+
+<p>Tuple-oriented storage is a method in which the entire tuple (row) is stored together in a database page.</p>
+
+<p>A database page is a fixed-size block of memory or disk used to store records.</p>
+
+<h4>1. Strawman Approach</h4>
+
+<ul>
+<li>In this approach, the DBMS keeps track of the number of tuples stored in a page.</li>
+<li>Whenever a new tuple is added, it is simply appended to the end of the page.</li>
+<li>However, it creates problems when tuples are deleted or when attributes have variable lengths.</li>
+</ul>
+
+<p>Problems:</p>
+
+<ol>
+<li><strong>Deletion Problem:</strong> Deleting a tuple creates empty space in the page.</li>
+<li><strong>Variable-Length Problem:</strong> Records of different sizes make it difficult to manage storage space.</li>
+</ol>
+
+<figure class="anim sf" role="img" aria-label="Diagram: in the strawman approach tuple 2 was deleted, leaving a hole that a longer new tuple cannot use">
+<p class="lbl">Strawman: tuple 2 was deleted, and now a longer tuple arrives</p>
+<div class="row" aria-hidden="true"><div class="blk" style="flex:2">tuple 1</div><div class="blk hole" style="flex:1">hole</div><div class="blk" style="flex:2">tuple 3</div><div class="blk hole" style="flex:0 0 30%">free</div></div>
+<p class="lbl" style="color:#a33">The new tuple is longer than the hole, so it cannot reuse it.</p>
+<figcaption>Deletions leave holes, and variable-length tuples may not fit in them</figcaption>
+</figure>
+
+<h4>2. Slotted Page Structure</h4>
+
+<p>Slotted pages are a common storage technique used to solve these problems.</p>
+
+<ul>
+<li>A page contains a header, a slot directory and the actual tuples.</li>
+<li>The header stores information such as the number of tuples.</li>
+<li>The slot directory stores pointers to the locations of tuples.</li>
+<li>Actual tuples are stored in the remaining page space.</li>
+<li>When a tuple is deleted, its slot can be marked as empty.</li>
+<li>Variable-length tuples can be stored at different locations without disturbing the slot directory.</li>
+</ul>
+
+<figure class="anim" role="img" aria-label="Interactive slotted page: insert tuples and delete them. The slot array grows from the front of the page and the tuples grow from the back">
+<div class="spage" id="sp-page"></div>
+<p><button class="act" id="sp-add">Insert tuple</button><button class="act" id="sp-reset">Reset</button></p>
+<p class="out" id="sp-msg" aria-live="polite"></p>
+<figcaption>Slotted page: slots (green) grow from the front, tuples (blue) from the back. Click a tuple to delete it</figcaption>
+</figure>
+
+<p>(I will explain log-structured and index-oriented in upcoming articles.)</p>
+
+<h3>Record IDs</h3>
+
+<p>The DBMS assigns each logical tuple a unique record identifier that represents its physical location in the database (e.g. file id, page id, slot number). Most DBMSs do not store ids in the tuple. Common record id size varies from 4 bytes to 10 bytes. Since these are physical locations within the DBMS, the application cannot rely on these IDs.</p>
+
+<figure class="anim sf" role="img" aria-label="Diagram: a record ID is a file id, a page id and a slot number, which locate one tuple">
+<div class="chain" aria-hidden="true">
+<div class="cl" style="--d:0s">file id<small>1</small></div><span class="ar">→</span>
+<div class="cl" style="--d:2s">page id<small>4</small></div><span class="ar">→</span>
+<div class="cl" style="--d:4s">slot number<small>2</small></div><span class="ar">→</span>
+<div class="cl" style="--d:6s">the tuple</div>
+</div>
+<figcaption>Record ID = (file id, page id, slot number)</figcaption>
+</figure>
+
+<p>Data representation: the way data is organized, stored, and displayed in a database so that it can be easily understood, accessed, and managed.</p>
+
+<h3>Data Representation in Database:</h3>
+
+<ol>
+<li>INTEGER / BIGINT / SMALLINT / TINYINT: Stored using native C/C++ integer formats.</li>
+<li>FLOAT / REAL: Stored using IEEE-754 format; fast but may have small precision errors.</li>
+<li>NUMERIC / DECIMAL: Uses fixed precision to store exact decimal values.</li>
+<li>VARCHAR / VARBINARY / TEXT / BLOB: Stored as a length header followed by data bytes or a pointer to the data.</li>
+<li>Overflow Pages: Store large values separately when they cannot fit into a single database page.</li>
+<li>German Strings: Store short strings inline and long strings using a prefix and pointer to reduce unnecessary data retrieval.</li>
+<li>External Value Storage: Stores large values in external files, but the DBMS cannot guarantee their transaction safety or durability.</li>
+<li>TIME / DATE / TIMESTAMP / INTERVAL: Stored as 32-bit or 64-bit integers representing time units since the Unix epoch.</li>
+<li>Null Column Bitmap Header: Uses a bitmap to identify NULL values in columns.</li>
+<li>Special Values: Uses reserved values (e.g., INT32 MIN) to represent NULL.</li>
+<li>Per-Attribute Null Flag: Uses a separate flag for each attribute to indicate NULL values.</li>
+</ol>
+
+<h4>Try it: VARCHAR and German strings</h4>
+<figure class="anim" role="img" aria-label="Interactive: type a string to see how a VARCHAR is stored as a length plus bytes, and how a German string stores short strings inline and long ones as prefix plus pointer">
+<p><input type="text" id="st-in" maxlength="40" value="database" aria-label="String to store"></p>
+<p class="lbl">VARCHAR: length header, then the bytes</p><div class="cells" id="st-v"></div>
+<p class="lbl">German string (16 bytes): 4-byte length, then 12 bytes inline or a 4-byte prefix + 8-byte pointer</p><div class="cells" id="st-g"></div>
+<figcaption>Strings of 12 bytes or fewer fit inline; longer ones keep only a prefix next to the length</figcaption>
+</figure>
+
+<h4>FLOAT vs DECIMAL</h4>
+<figure class="anim sf" role="img" aria-label="Diagram: adding 0.1 and 0.2 gives 0.30000000000000004 as a FLOAT but exactly 0.3 as a DECIMAL">
+<div class="two" aria-hidden="true">
+<div class="box"><h5>FLOAT (IEEE-754)</h5><p class="out"><code>0.1 + 0.2 = 0.30000000000000004</code></p><p class="lbl">Fast, but many decimal fractions cannot be stored exactly</p></div>
+<div class="box"><h5>DECIMAL (fixed precision)</h5><p class="out"><code>0.1 + 0.2 = 0.3</code></p><p class="lbl">Slower, but the digits are stored exactly</p></div>
+</div>
+<figcaption>Use DECIMAL when exact results matter, for example for money</figcaption>
+</figure>
+
+<h4>Timestamps</h4>
+<figure class="anim sf" role="img" aria-label="Diagram: the stored integer 1700000000 stands for 14 November 2023, 22:13:20 UTC">
+<div class="chain" aria-hidden="true">
+<div class="cl">Stored integer<small>1700000000</small></div><span class="ar">→</span>
+<div class="cl">Seconds since<small>1970-01-01 00:00 UTC</small></div><span class="ar">→</span>
+<div class="cl">Date and time<small>14 Nov 2023, 22:13:20 UTC</small></div>
+</div>
+<figcaption>A timestamp is just an integer counting time units since the Unix epoch</figcaption>
+</figure>
+
+<h4>The NULL bitmap</h4>
+<figure class="anim sf" role="img" aria-label="Diagram: for the row id 7, name NULL, age 31, city Pune the bitmap is 0 1 0 0 and only the three non-NULL values are stored">
+<p class="lbl">Example row: id = 7, name = NULL, age = 31, city = Pune</p>
+<p class="lbl">Bitmap header (1 = NULL), one bit each for id, name, age, city</p>
+<div class="cells" aria-hidden="true"><i class="c">0</i><i class="c on">1</i><i class="c">0</i><i class="c">0</i></div>
+<p class="lbl">Values actually stored</p>
+<div class="cells" aria-hidden="true"><i class="c f">7</i><i class="c f">31</i><i class="c f">Pune</i></div>
+<figcaption>A NULL column sets a bit in the header and takes no space for a value</figcaption>
+</figure>
+
+<h4>Overflow pages</h4>
+<figure class="anim sf" role="img" aria-label="Diagram: a tuple holds a pointer to an overflow page where the large value is stored">
+<div class="chain" aria-hidden="true">
+<div class="cl" style="--d:0s">Tuple in the data page<small>id, title, pointer</small></div><span class="ar">→</span>
+<div class="cl" style="--d:3s">Overflow page<small>the large value (e.g. a long text)</small></div>
+</div>
+<figcaption>Values too big for one page are stored in separate overflow pages</figcaption>
+</figure>
+
+<nav aria-label="Blog navigation">
+<a href="../blog.html">All writings</a>
+</nav>
+
+</article>
+</main>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+/* buffer pool */
+var pool=[null,null,null],hits=0,miss=0,clk=0;
+function bpDraw(){var d=$('bp-disk');d.innerHTML='';
+ for(var p=1;p<=8;p++){(function(p){var b=document.createElement('button');b.className='c btn';b.textContent='P'+p;b.setAttribute('aria-label','Request page '+p);b.onclick=function(){bpReq(p)};d.appendChild(b)})(p)}
+ var o=$('bp-pool');o.innerHTML='';
+ pool.forEach(function(v){var i=document.createElement('i');i.className='c f'+(v?' on':'');i.textContent=v?'P'+v.p:'empty';o.appendChild(i)})}
+function bpReq(p){var m,k=-1,i;
+ for(i=0;i<3;i++){if(pool[i]&&pool[i].p===p)k=i}
+ if(k>=0){hits++;m='Hit: P'+p+' is already in memory, no disk read.'}
+ else{miss++;var f=-1;for(i=0;i<3;i++){if(!pool[i]){f=i;break}}
+  if(f<0){f=0;for(i=1;i<3;i++){if(pool[i].t<pool[f].t)f=i}m='Miss: read P'+p+' from disk, evicted P'+pool[f].p+' (the oldest).'}
+  else m='Miss: read P'+p+' from disk into an empty frame.';
+  pool[f]={p:p,t:++clk}}
+ bpDraw();$('bp-msg').textContent=m+' Hits: '+hits+', misses: '+miss}
+bpDraw();
+/* offset calculator */
+var ob=$('oc-bar');for(var q=0;q<10;q++){var c=document.createElement('i');c.className='c f';c.textContent='Page '+q;ob.appendChild(c)}
+function ocCalc(){var ps=+$('oc-size').value,id=Math.max(0,Math.min(9,Math.floor(+$('oc-id').value||0)));
+ Array.prototype.forEach.call(ob.children,function(c,i){c.className='c f'+(i===id?' on':'')});
+ $('oc-out').textContent='Offset = '+id+' × '+ps+' = '+(id*ps).toLocaleString('en-US')+' bytes'}
+$('oc-size').onchange=ocCalc;$('oc-id').oninput=ocCalc;ocCalc();
+/* page size */
+function psCalc(){var kb=+$('ps-size').value,n=Math.ceil(100/kb),rd=n*kb,lbl=kb>=1024?'1 MB':kb+' KB';
+ $('ps-r').textContent='Read 100 KB of data: '+n+' page read'+(n>1?'s':'')+', '+rd.toLocaleString('en-US')+' KB transferred';
+ $('ps-rb').style.width=Math.max(1,rd/1024*100)+'%';
+ $('ps-w').textContent='Update one 100-byte record: the whole '+lbl+' page is rewritten';
+ $('ps-wb').style.width=Math.max(1,kb/1024*100)+'%'}
+$('ps-size').onchange=psCalc;psCalc();
+/* slotted page */
+var SH=8,SW=3,CAP=100,tups=[],slots=[],used=0;
+function spDraw(){var p=$('sp-page');p.innerHTML='';
+ function mk(cls,l,w,txt,side){var d=document.createElement('div');d.className=cls;d.style[side]=l+'%';d.style.width=w+'%';d.textContent=txt;p.appendChild(d);return d}
+ mk('sh',0,SH,'Header','left');
+ slots.forEach(function(t,i){mk('sl'+(t===null?' empty':''),SH+SW*i,SW-0.4,t===null?'∅':(i+1),'left')});
+ tups.forEach(function(t,i){var d=mk('tup'+(t.gone?' gone':''),t.off,t.len-0.4,t.gone?'free':'t'+(t.slot+1),'right');
+  if(!t.gone){d.title='Click to delete';d.onclick=function(){t.gone=true;slots[t.slot]=null;spDraw();$('sp-msg').textContent='Deleted t'+(t.slot+1)+': its slot is marked empty and its space becomes a hole.'}}})}
+function spAdd(){var len=8+Math.floor(Math.random()*11),si=slots.indexOf(null),n=si>=0?slots.length:slots.length+1;
+ if(SH+SW*n+used+len>CAP){$('sp-msg').textContent='Page full: not enough free space between the slot array and the tuples.';return}
+ if(si<0){si=slots.length;slots.push(null)}
+ tups.push({off:used,len:len,slot:si,gone:false});slots[si]=tups.length-1;used+=len;spDraw();
+ $('sp-msg').textContent='Inserted t'+(si+1)+' (length '+len+'). Slot '+(si+1)+' points to it.'}
+function spReset(){tups=[];slots=[];used=0;spDraw();$('sp-msg').textContent=''}
+$('sp-add').onclick=spAdd;$('sp-reset').onclick=spReset;spAdd();spAdd();spAdd();$('sp-msg').textContent='';
+/* strings */
+function cell(t,c){var i=document.createElement('i');i.className='c '+(c||'');i.textContent=t;return i}
+function stDraw(){var s=$('st-in').value,ch=Array.from(s),n=new TextEncoder().encode(s).length,v=$('st-v'),g=$('st-g');v.innerHTML='';g.innerHTML='';
+ v.appendChild(cell('len '+n,'hd2'));ch.forEach(function(x){v.appendChild(cell(x==' '?'␣':x))});
+ g.appendChild(cell('len '+n,'hd2'));
+ if(n<=12){ch.forEach(function(x){g.appendChild(cell(x==' '?'␣':x))});for(var i=n;i<12;i++)g.appendChild(cell('','nul'))}
+ else{ch.slice(0,4).forEach(function(x){g.appendChild(cell(x==' '?'␣':x,'on'))});g.appendChild(cell('pointer to the rest','pt'))}}
+$('st-in').oninput=stDraw;stDraw();
+})();
+</script>
+</body>
+</html>
