@@ -79,6 +79,9 @@
     li { margin: 0.25rem 0; }
     h3 a { white-space: nowrap; }
     article h3 + p { color: var(--muted); font-size: 0.9rem; }
+    .post-meta { margin: 0 0 0.2rem; color: var(--muted); font-size: 0.85rem; }
+    .post-meta + h4 { margin-top: 0; }
+    article + article { margin-top: 1.5rem; }
     figure { margin: 2rem 0; }
     img { display: block; max-width: 100%; height: auto; }
     footer {
@@ -101,6 +104,9 @@
                 </p>
 
                 <article>
+                    <p class="post-meta">
+                        <time datetime="2026-11-13">November 13, 2026</time>
+                    </p>
                     <h4>
                         <a href="writings/raft-leader-election-and-log-replication.html"
                             >Understanding Leader Election and Log Replication in
@@ -110,6 +116,9 @@
                 </article>
 
                 <article>
+                    <p class="post-meta">
+                        <time datetime="2026-11-19">November 19, 2026</time>
+                    </p>
                     <h4>
                         <a href="writings/building-infinity-url-shortener.html"
                             >Building &ldquo;Infinity&rdquo;: What a URL Shortener
@@ -119,6 +128,9 @@
                 </article>
 
                 <article>
+                    <p class="post-meta">
+                        <time datetime="2026-11-29">November 29, 2026</time>
+                    </p>
                     <h4>
                         <a href="writings/database-internals.html"
                             >Database Internals Part 1: Learning How Databases Store
