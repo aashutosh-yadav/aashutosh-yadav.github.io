@@ -5,173 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Building &ldquo;Infinity&rdquo;: What a URL Shortener Taught Me About Real Backend Systems</title>
 <style>
-    * {
-        box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
-    body {
-        max-width: 760px;
-        margin: 0 auto;
-        padding: 3.5rem 1.25rem 6rem;
-        font-family: "Lato", system-ui, -apple-system, BlinkMacSystemFont,
-            "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        font-size: 17px;
-        line-height: 1.7;
-        color: #1a1a1a;
-        background: #fdfdfd;
-        -webkit-text-size-adjust: 100%;
-    }
-
-    header {
-        margin-bottom: 2.5rem;
-        padding-bottom: 1.5rem;
-        border-bottom: 1px solid #e5e5e5;
-    }
-
-    h1 {
-        margin: 0 0 1.25rem;
-        font-size: clamp(2rem, 5vw, 2.75rem);
-        line-height: 1.2;
-        letter-spacing: -0.02em;
-    }
-
-    h2 {
-        margin: 2.75rem 0 0.9rem;
-        font-size: 1.55rem;
-        line-height: 1.3;
-        letter-spacing: -0.01em;
-    }
-
-    h3 {
-        margin: 2rem 0 0.6rem;
-        font-size: 1.2rem;
-        line-height: 1.4;
-    }
-
-    h4 {
-        margin: 1.6rem 0 0.5rem;
-        font-size: 1.05rem;
-    }
-
-    p {
-        margin: 0 0 1.15rem;
-    }
-
-    ul,
-    ol {
-        margin: 0 0 1.25rem;
-        padding-left: 1.5rem;
-    }
-
-    li {
-        margin: 0.25rem 0;
-    }
-
-    a {
-        font-family: "JetBrains Mono", "JetBrainsMono NF", ui-monospace,
-            SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 0.9rem;
-        font-weight: 400;
-        color: #0b5cad;
-        text-decoration: none;
-        text-underline-offset: 2px;
-    }
-
-    a::before {
-        content: "[";
-        color: #666;
-    }
-
-    a::after {
-        content: "]";
-        color: #666;
-    }
-
-    a:hover {
-        text-decoration: underline;
-    }
-
-    a:focus-visible {
-        outline: 2px solid #0b5cad;
-        outline-offset: 2px;
-        border-radius: 2px;
-    }
-
-    blockquote {
-        margin: 1.75rem 0;
-        padding-left: 1.25rem;
-        border-left: 3px solid #e5e5e5;
-        color: #555;
-        font-style: italic;
-    }
-
-    blockquote p {
-        margin: 0;
-    }
-
-    code {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 0.9em;
-        padding: 0.15em 0.35em;
-        background: #f2f2f2;
-        border-radius: 4px;
-    }
-
-    pre {
-        margin: 1.5rem 0;
-        padding: 1rem 1.1rem;
-        overflow-x: auto;
-        background: #f6f6f6;
-        border: 1px solid #e5e5e5;
-        border-radius: 6px;
-        line-height: 1.5;
-    }
-
-    pre code {
-        padding: 0;
-        background: none;
-        border-radius: 0;
-        font-size: 0.875rem;
-    }
-
-    figure {
-        margin: 2rem 0;
-    }
-
-    img {
-        display: block;
-        max-width: 100%;
-        height: auto;
-        margin: 0 auto;
-    }
-
-    figure img {
-        border: 1px solid #e5e5e5;
-        border-radius: 6px;
-    }
-
-    table {
-        margin: 1.5rem 0;
-        border: 0;
-        border-collapse: collapse;
-        width: 100%;
-        font-size: 0.95rem;
-    }
-
-    th,
-    td {
-        padding: 0.45rem 0.8rem;
-        border: 1px solid #e5e5e5;
-        text-align: left;
-        vertical-align: top;
-    }
-
-    th {
-        background: #f7f7f7;
-        font-weight: 600;
-    }
-
-    /* site-wide look */
     :root {
         --ink: #333;
         --muted: #777;
@@ -190,49 +25,105 @@
         line-height: 1.6;
         color: var(--ink);
         background: #fff;
+        -webkit-text-size-adjust: 100%;
     }
 
-    h1, h2, h3, h4 {
-        font-family: var(--mono);
-        font-weight: 700;
-        letter-spacing: 0;
-        text-wrap: balance;
-    }
+    header { margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
 
-    h1 { font-size: clamp(1.35rem, 4vw, 1.65rem); line-height: 1.25; }
+    h1, h2, h3, h4 { font-family: var(--mono); font-weight: 700; letter-spacing: 0; text-wrap: balance; }
+    h1 { margin: 0 0 1.25rem; font-size: clamp(1.35rem, 4vw, 1.65rem); line-height: 1.25; }
     h2 { font-size: 1.4rem; line-height: 1.3; margin: 2rem 0 0.7rem; }
     h3 { font-size: 1.1rem; line-height: 1.4; margin: 1.6rem 0 0.5rem; }
     h4 { font-size: 1rem; line-height: 1.45; margin: 1.4rem 0 0.4rem; }
 
-    a {
-        font-family: inherit;
-        font-size: inherit;
-        color: var(--link);
-        text-decoration: none;
-        text-underline-offset: 2px;
-    }
+    p { margin: 0 0 1.15rem; }
+    ul, ol { margin: 0 0 1.25rem; padding-left: 1.5rem; }
+    li { margin: 0.25rem 0; }
+
+    a { font-family: inherit; font-size: inherit; color: var(--link); text-decoration: none; text-underline-offset: 2px; }
     a::before { content: "["; color: #888; }
     a::after { content: "]"; color: #888; }
     a:hover { text-decoration: underline; }
-    a:focus-visible {
-        outline: 2px solid var(--link);
-        outline-offset: 2px;
-        border-radius: 2px;
-    }
+    a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
 
+    blockquote { margin: 1.75rem 0; padding-left: 1.25rem; border-left: 3px solid var(--rule); color: #555; font-style: italic; }
+    blockquote p { margin: 0; }
 
-    header { border-bottom-color: var(--rule); }
-    blockquote { border-left-color: var(--rule); color: #555; }
-    code { font-family: var(--mono); background: #f3f3f3; border-radius: 3px; }
-    pre { background: #f7f7f7; border-color: #e3e3e3; border-radius: 4px; }
-    pre code { background: none; }
-    figure img { border-color: var(--rule); border-radius: 4px; }
-    th, td { border-color: var(--rule); }
+    code { font-family: var(--mono); font-size: 0.9em; padding: 0.15em 0.35em; background: #f3f3f3; border-radius: 3px; }
+    pre { margin: 1.5rem 0; padding: 1rem 1.1rem; overflow-x: auto; background: #f7f7f7; border: 1px solid #e3e3e3; border-radius: 4px; line-height: 1.5; }
+    pre code { padding: 0; background: none; font-size: 0.875rem; }
+
+    table { margin: 1.5rem 0; border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+    th, td { padding: 0.45rem 0.8rem; border: 1px solid var(--rule); text-align: left; vertical-align: top; }
     th { background: #f6f6f6; font-weight: 700; }
-    footer { border-top-color: var(--rule); color: var(--muted); }
+
+    /* ---------- diagrams ---------- */
+    figure.dg { margin: 2rem 0; }
+    figure.dg figcaption { margin-top: 0.5rem; font-size: 12px; color: var(--muted); text-align: center; }
+    .dg svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .dg text { font-family: var(--mono); font-size: 12px; fill: #333; }
+    .dg .t-sm { font-size: 10.5px; fill: #777; }
+    .dg .t-b { font-weight: 700; }
+    .dg .t-c { text-anchor: middle; }
+    .dg .t-r { text-anchor: end; }
+    .dg .box { fill: #fff; stroke: #333; stroke-width: 1.2; }
+    .dg .c-l1 { fill: #fff6df; stroke: #f59e0b; stroke-width: 1.4; }
+    .dg .c-l2 { fill: #fdeceb; stroke: #d9534f; stroke-width: 1.4; }
+    .dg .c-db { fill: #e9effd; stroke: #2f5fe3; stroke-width: 1.4; }
+    .dg .c-ok { fill: #e6f5ec; stroke: #2e9d5b; stroke-width: 1.4; }
+    .dg .c-bad { fill: #f1f1f1; stroke: #888; stroke-width: 1.4; }
+    .dg .zone { fill: none; stroke: #bbb; stroke-width: 1.2; stroke-dasharray: 6 5; }
+    .dg .ar { stroke: #555; stroke-width: 1.5; fill: none; marker-end: url(#ah); }
+
+    .dg .flow { stroke-dasharray: 5 4; animation: dash 1s linear infinite; }
+    @keyframes dash { to { stroke-dashoffset: -18; } }
+
+    /* interactive lookup diagram */
+    .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 0.75rem; }
+    .seg button {
+        font: inherit; font-size: 12px; padding: 5px 10px; cursor: pointer;
+        color: var(--ink); background: #fff; border: 1px solid #999; border-radius: 3px;
+    }
+    .seg button:hover { background: #f6f6f6; }
+    .seg button[aria-pressed="true"] { background: #333; color: #fff; border-color: #333; }
+    .seg button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+    .look [data-s] { transition: opacity .25s; }
+    .look:not([data-mode="all"]) [data-s] { opacity: .15; }
+    .look[data-mode="hot"]  [data-s~="hot"],
+    .look[data-mode="warm"] [data-s~="warm"],
+    .look[data-mode="cold"] [data-s~="cold"],
+    .look[data-mode="nf"]   [data-s~="nf"] { opacity: 1; }
+    .look:not([data-mode="all"]) .ar { stroke-dasharray: 5 4; animation: dash 1s linear infinite; }
+    .readout { min-height: 3.2em; margin: 0.6rem 0 0; padding: 0.5rem 0.75rem; background: #f7f7f7; border-left: 3px solid var(--accent); font-size: 12.5px; }
+
+    /* hot vs cold lanes */
+    .puck { animation-timing-function: linear; animation-iteration-count: infinite; }
+    .puck.hot  { fill: #f59e0b; animation-name: runHot;  animation-duration: 1s; }
+    .puck.cold { fill: #2f5fe3; animation-name: runCold; animation-duration: 6s; }
+    @keyframes runHot  { from { transform: translateX(0); } to { transform: translateX(680px); } }
+    @keyframes runCold { from { transform: translateX(0); } to { transform: translateX(680px); } }
+
+    @media (prefers-reduced-motion: reduce) {
+        .dg .flow, .look:not([data-mode="all"]) .ar { animation: none; }
+        .puck { animation: none; }
+    }
+    @media (max-width: 520px) {
+        .dg text { font-size: 13px; }
+        .dg .t-sm { font-size: 11.5px; }
+    }
 </style>
 </head>
 <body>
+
+<!-- shared SVG defs (arrowhead) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#555"/>
+    </marker>
+  </defs>
+</svg>
+
 <main>
 <article>
 
@@ -262,28 +153,61 @@
 <li><code>POST /seed_cold</code> inserts brand-new codes straight into PostgreSQL for cold-path tests.</li>
 </ul>
 <p>PostgreSQL stores the mappings. Redis sits in front of it as an L2 cache. An in-process LRU cache (least recently used) with a TTL (time to live) sits in front of Redis as L1. A small browser frontend fires real concurrent requests at the app.</p>
-<pre><code>                               client
-                               │  HTTP
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│  FastAPI · async · uvicorn workers                          │
-│  each worker owns its own L1 and /stats counters            │
-└──────────────────────────────┬──────────────────────────────┘
-                               │
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│  L1 cache · in-process LRU · per worker · TTL 60 s          │
-└──────────────────────────────┬──────────────────────────────┘
-                               │  miss
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│  L2 cache · Redis · shared across all workers · TTL 3600 s  │
-└──────────────────────────────┬──────────────────────────────┘
-                               │  miss
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│  PostgreSQL · source of truth                               │
-└─────────────────────────────────────────────────────────────┘</code></pre>
+
+<figure class="dg">
+<svg viewBox="0 0 690 400" role="img" aria-label="Architecture: client sends HTTP to FastAPI workers, each with its own L1 cache; misses go to shared Redis L2, then PostgreSQL.">
+  <!-- client -->
+  <rect class="box" x="245" y="6" width="200" height="34" rx="4"/>
+  <text class="t-c t-b" x="345" y="28">client</text>
+  <line class="ar flow" x1="345" y1="40" x2="345" y2="74"/>
+  <text class="t-sm" x="355" y="62">HTTP</text>
+
+  <!-- app zone -->
+  <rect class="zone" x="20" y="76" width="650" height="136" rx="6"/>
+  <text class="t-sm" x="34" y="94">FastAPI &middot; async &middot; uvicorn workers</text>
+
+  <g>
+    <rect class="box" x="40" y="106" width="190" height="86" rx="4"/>
+    <text class="t-c t-b" x="135" y="126">worker 1</text>
+    <rect class="c-l1" x="55" y="138" width="160" height="42" rx="3"/>
+    <text class="t-c" x="135" y="156">L1 &middot; LRU</text>
+    <text class="t-c t-sm" x="135" y="171">TTL 60 s &middot; own /stats</text>
+  </g>
+  <g>
+    <rect class="box" x="250" y="106" width="190" height="86" rx="4"/>
+    <text class="t-c t-b" x="345" y="126">worker 2</text>
+    <rect class="c-l1" x="265" y="138" width="160" height="42" rx="3"/>
+    <text class="t-c" x="345" y="156">L1 &middot; LRU</text>
+    <text class="t-c t-sm" x="345" y="171">TTL 60 s &middot; own /stats</text>
+  </g>
+  <g>
+    <rect class="box" x="460" y="106" width="190" height="86" rx="4"/>
+    <text class="t-c t-b" x="555" y="126">worker N</text>
+    <rect class="c-l1" x="475" y="138" width="160" height="42" rx="3"/>
+    <text class="t-c" x="555" y="156">L1 &middot; LRU</text>
+    <text class="t-c t-sm" x="555" y="171">TTL 60 s &middot; own /stats</text>
+  </g>
+
+  <!-- misses to Redis -->
+  <path class="ar flow" d="M135 192 L135 232 L250 244"/>
+  <line class="ar flow" x1="345" y1="192" x2="345" y2="244"/>
+  <path class="ar flow" d="M555 192 L555 232 L440 244"/>
+  <text class="t-sm" x="60" y="224">L1 miss</text>
+
+  <rect class="c-l2" x="195" y="246" width="300" height="48" rx="4"/>
+  <text class="t-c t-b" x="345" y="267">L2 &middot; Redis</text>
+  <text class="t-c t-sm" x="345" y="283">shared across all workers &middot; TTL 3600 s</text>
+
+  <line class="ar flow" x1="345" y1="294" x2="345" y2="330"/>
+  <text class="t-sm" x="355" y="316">L2 miss</text>
+
+  <rect class="c-db" x="195" y="332" width="300" height="48" rx="4"/>
+  <text class="t-c t-b" x="345" y="353">PostgreSQL</text>
+  <text class="t-c t-sm" x="345" y="369">source of truth</text>
+</svg>
+<figcaption>Fig. 1 &mdash; Each worker keeps a private L1. Redis is the shared L2. PostgreSQL is only touched when both miss.</figcaption>
+</figure>
+
 <p>The Python version used async SQLAlchemy with <code>asyncpg</code> and <code>redis.asyncio</code>. The Go version uses <code>pgx</code> and <code>go-redis</code>. The endpoints, status codes, schema, cache TTLs (60 seconds for L1, 3600 seconds for L2), and frontend are the same.</p>
 <p>I picked a URL shortener because the domain is easy. That left me free to spend my time on the parts I actually wanted to learn: caching correctness, concurrency, connection pools, and whether a benchmark is measuring what its name says it is.</p>
 </section>
@@ -561,31 +485,87 @@ db_url = db.query(models.URL).filter(models.URL.short_code == short_code).first(
 <h2>What is the cache actually doing?</h2>
 <p>The single-key number was real, but it was also the best case for an in-process cache. I needed two things: visibility into hit rates, and a benchmark that spreads traffic across many keys.</p>
 <p>I added a small <code>stats.py</code> module with four counters: <code>l1_hits</code>, <code>l2_hits</code>, <code>db_hits</code>, and <code>misses</code>. Each one increments at the matching branch in the redirect handler and is exposed through <code>GET /stats</code>. The same per-worker limit applies here too: with 8 workers, <code>/stats</code> shows whichever worker answered that request, not a true sum across all 8.</p>
-<pre><code>GET /{short_code}
-          │
-          ▼
-┌─────────────────────────────────┐            ┌────────────────────────┐
-│  1 · L1 — in-process LRU        │── hit ───► │  307 redirect          │
-│  per worker · TTL 60 s          │            │  stats: l1_hits        │
-└─────────────────┬───────────────┘            └────────────────────────┘
-                  │  miss
-                  ▼
-┌─────────────────────────────────┐            ┌────────────────────────┐
-│  2 · L2 — Redis                 │── hit ───► │  promote into L1       │
-│  shared across workers · 3600 s │            │  307 · stats: l2_hits  │
-└─────────────────┬───────────────┘            └────────────────────────┘
-                  │  miss
-                  ▼
-┌─────────────────────────────────┐            ┌────────────────────────┐
-│  3 · PostgreSQL                 │── found ─► │  populate L1 + L2      │
-│  source of truth · indexed      │            │  307 · stats: db_hits  │
-└─────────────────┬───────────────┘            └────────────────────────┘
-                  │  not found
-                  ▼
-        ┌────────────────────────┐
-        │  404 Not Found         │
-        │  stats: not_found      │
-        └────────────────────────┘</code></pre>
+
+<figure class="dg">
+<div class="seg" role="group" aria-label="Choose a request scenario">
+  <button type="button" data-mode="all" aria-pressed="true">overview</button>
+  <button type="button" data-mode="hot" aria-pressed="false">hot &middot; L1 hit</button>
+  <button type="button" data-mode="warm" aria-pressed="false">warm &middot; L2 hit</button>
+  <button type="button" data-mode="cold" aria-pressed="false">cold &middot; DB hit</button>
+  <button type="button" data-mode="nf" aria-pressed="false">unknown code</button>
+</div>
+
+<svg class="look" id="look" data-mode="all" viewBox="0 0 690 410" role="img" aria-label="Redirect lookup flow: L1, then L2, then PostgreSQL, then 404, with the result and stats counter for each outcome.">
+  <!-- request -->
+  <g data-s="hot warm cold nf">
+    <rect class="box" x="30" y="6" width="230" height="36" rx="4"/>
+    <text class="t-c t-b" x="145" y="29">GET /{short_code}</text>
+  </g>
+  <line class="ar" data-s="hot warm cold nf" x1="145" y1="42" x2="145" y2="84"/>
+
+  <!-- L1 -->
+  <g data-s="hot warm cold nf">
+    <rect class="c-l1" x="30" y="86" width="230" height="48" rx="4"/>
+    <text class="t-c t-b" x="145" y="107">1 &middot; L1 in-process LRU</text>
+    <text class="t-c t-sm" x="145" y="123">per worker &middot; TTL 60 s</text>
+  </g>
+  <line class="ar" data-s="hot" x1="260" y1="110" x2="428" y2="110"/>
+  <text class="t-sm" data-s="hot" x="344" y="103" text-anchor="middle">hit</text>
+  <g data-s="hot">
+    <rect class="c-ok" x="430" y="86" width="230" height="48" rx="4"/>
+    <text class="t-c t-b" x="545" y="107">307 redirect</text>
+    <text class="t-c t-sm" x="545" y="123">stats: l1_hits++</text>
+  </g>
+
+  <!-- L1 -> L2 -->
+  <line class="ar" data-s="warm cold nf" x1="145" y1="134" x2="145" y2="176"/>
+  <text class="t-sm" data-s="warm cold nf" x="157" y="160">miss</text>
+
+  <!-- L2 -->
+  <g data-s="warm cold nf">
+    <rect class="c-l2" x="30" y="178" width="230" height="48" rx="4"/>
+    <text class="t-c t-b" x="145" y="199">2 &middot; L2 Redis</text>
+    <text class="t-c t-sm" x="145" y="215">shared &middot; TTL 3600 s</text>
+  </g>
+  <line class="ar" data-s="warm" x1="260" y1="202" x2="428" y2="202"/>
+  <text class="t-sm" data-s="warm" x="344" y="195" text-anchor="middle">hit</text>
+  <g data-s="warm">
+    <rect class="c-ok" x="430" y="178" width="230" height="48" rx="4"/>
+    <text class="t-c t-b" x="545" y="199">promote into L1 &middot; 307</text>
+    <text class="t-c t-sm" x="545" y="215">stats: l2_hits++</text>
+  </g>
+
+  <!-- L2 -> PG -->
+  <line class="ar" data-s="cold nf" x1="145" y1="226" x2="145" y2="268"/>
+  <text class="t-sm" data-s="cold nf" x="157" y="252">miss</text>
+
+  <!-- PG -->
+  <g data-s="cold nf">
+    <rect class="c-db" x="30" y="270" width="230" height="48" rx="4"/>
+    <text class="t-c t-b" x="145" y="291">3 &middot; PostgreSQL</text>
+    <text class="t-c t-sm" x="145" y="307">source of truth &middot; indexed</text>
+  </g>
+  <line class="ar" data-s="cold" x1="260" y1="294" x2="428" y2="294"/>
+  <text class="t-sm" data-s="cold" x="344" y="287" text-anchor="middle">found</text>
+  <g data-s="cold">
+    <rect class="c-ok" x="430" y="270" width="230" height="48" rx="4"/>
+    <text class="t-c t-b" x="545" y="291">populate L1 + L2 &middot; 307</text>
+    <text class="t-c t-sm" x="545" y="307">stats: db_hits++</text>
+  </g>
+
+  <!-- 404 -->
+  <line class="ar" data-s="nf" x1="145" y1="318" x2="145" y2="360"/>
+  <text class="t-sm" data-s="nf" x="157" y="344">not found</text>
+  <g data-s="nf">
+    <rect class="c-bad" x="30" y="362" width="230" height="40" rx="4"/>
+    <text class="t-c t-b" x="145" y="379">404 Not Found</text>
+    <text class="t-c t-sm" x="145" y="394">stats: not_found++</text>
+  </g>
+</svg>
+<p class="readout" id="readout" aria-live="polite">Pick a scenario to trace one request through the three layers.</p>
+<figcaption>Fig. 2 &mdash; Redirect lookup. Choose a scenario and the path that request takes lights up.</figcaption>
+</figure>
+
 <p>For multi-key load I wrote <code>loadtest.py</code>. It seeds 20 short codes, assigns each a weight from a Zipf distribution with skew 1.2 (a few codes get most of the requests, a long tail gets little), and fires concurrent requests weighted toward the hot codes.</p>
 <p>The first result was strange:</p>
 <pre><code>Requests/sec: 720
@@ -722,21 +702,51 @@ Success rate: 100.00% (zero errors)</code></pre>
 </tr>
 </tbody>
 </table>
-<pre><code>┌─ HOT PATH ─────────────────────────────────────────────────────────────┐
-│                                                                        │
-│  client ──► L1 hit ──► 307 redirect                                    │
-│                                                                        │
-│  ~4.5 ms avg · ~20,400 req/s · no Redis hop, no DB query               │
-│                                                                        │
-└────────────────────────────────────────────────────────────────────────┘
 
-┌─ COLD PATH ────────────────────────────────────────────────────────────┐
-│                                                                        │
-│  client ──► L1 miss ──► L2 miss ──► Postgres ──► warm L1+L2 ──► 307    │
-│                                                                        │
-│  ~28 ms avg · ~3,500 req/s · one DB round-trip per request             │
-│                                                                        │
-└────────────────────────────────────────────────────────────────────────┘</code></pre>
+<figure class="dg">
+<svg viewBox="0 0 700 270" role="img" aria-label="Hot path takes 4.5 ms through L1 only. Cold path takes 28 ms through L1, L2 and PostgreSQL. Animated markers move at relative speed.">
+  <!-- HOT LANE -->
+  <text class="t-b" x="10" y="18">HOT PATH</text>
+  <text class="t-sm" x="690" y="18" text-anchor="end">~4.5 ms avg &middot; ~20,400 req/s</text>
+  <line x1="10" y1="64" x2="690" y2="64" stroke="#e4e4e4" stroke-width="2"/>
+  <rect class="box" x="10" y="44" width="90" height="40" rx="4"/>
+  <text class="t-c" x="55" y="68">client</text>
+  <rect class="c-l1" x="270" y="44" width="150" height="40" rx="4"/>
+  <text class="t-c t-b" x="345" y="62">L1 hit</text>
+  <text class="t-c t-sm" x="345" y="76">no Redis, no DB</text>
+  <rect class="c-ok" x="560" y="44" width="130" height="40" rx="4"/>
+  <text class="t-c t-b" x="625" y="68">307 redirect</text>
+  <circle class="puck hot" cx="10" cy="64" r="5"/>
+
+  <!-- COLD LANE -->
+  <text class="t-b" x="10" y="130">COLD PATH</text>
+  <text class="t-sm" x="690" y="130" text-anchor="end">~28 ms avg &middot; ~3,500 req/s</text>
+  <line x1="10" y1="176" x2="690" y2="176" stroke="#e4e4e4" stroke-width="2"/>
+  <rect class="box" x="10" y="156" width="90" height="40" rx="4"/>
+  <text class="t-c" x="55" y="180">client</text>
+  <rect class="c-l1" x="125" y="156" width="95" height="40" rx="4"/>
+  <text class="t-c" x="172" y="180">L1 miss</text>
+  <rect class="c-l2" x="235" y="156" width="95" height="40" rx="4"/>
+  <text class="t-c" x="282" y="180">L2 miss</text>
+  <rect class="c-db" x="345" y="156" width="105" height="40" rx="4"/>
+  <text class="t-c t-b" x="397" y="180">Postgres</text>
+  <rect class="box" x="465" y="156" width="105" height="40" rx="4"/>
+  <text class="t-c t-sm" x="517" y="173">warm</text>
+  <text class="t-c t-sm" x="517" y="187">L1 + L2</text>
+  <rect class="c-ok" x="585" y="156" width="105" height="40" rx="4"/>
+  <text class="t-c t-b" x="637" y="180">307</text>
+  <circle class="puck cold" cx="10" cy="176" r="5"/>
+
+  <!-- latency bars -->
+  <text class="t-sm" x="10" y="236">latency, to scale</text>
+  <rect x="150" y="224" width="86" height="14" rx="2" fill="#f59e0b"/>
+  <text class="t-sm" x="244" y="235">4.5 ms</text>
+  <rect x="150" y="246" width="540" height="14" rx="2" fill="#2f5fe3"/>
+  <text class="t-sm t-r" x="682" y="257" style="fill:#fff">28 ms</text>
+</svg>
+<figcaption>Fig. 3 &mdash; Hot vs cold. The markers travel at relative speed: about 6x slower on the cold path. Bars are drawn to scale.</figcaption>
+</figure>
+
 <p>That is roughly a 6x gap between the hot and cold paths. It is the number the project had been missing since the first time I asked whether it behaved like a real URL shortener.</p>
 </section>
 
@@ -777,20 +787,39 @@ Success rate: 100.00% (zero errors)</code></pre>
 </tbody>
 </table>
 <p>Three changes were needed before it would run outside localhost:</p>
-<pre><code>browser · curl · hey · vegeta
-            │  HTTPS
-            ▼
-┌───────────────────────────┐       ┌──────────────────────────┐
-│  Render · uvicorn × 2     │──────►│  Neon PostgreSQL         │
-│  FastAPI + L1 per worker  │       │  source of truth · TLS   │
-└───────────────────────────┘       └──────────────────────────┘
-            │
-            ▼
-┌───────────────────────────┐
-│  Upstash Redis · L2       │
-│  rediss:// (TLS) · shared │
-└───────────────────────────┘
-all three services co-located in AWS us-east-2 (Ohio)</code></pre>
+
+<figure class="dg">
+<svg viewBox="0 0 690 300" role="img" aria-label="Deployment: browser and load tools connect over HTTPS to Render running uvicorn with two workers, which connects over TLS to Neon PostgreSQL and Upstash Redis, all in AWS us-east-2.">
+  <rect class="box" x="50" y="6" width="220" height="38" rx="4"/>
+  <text class="t-c t-b" x="160" y="22">clients</text>
+  <text class="t-c t-sm" x="160" y="36">browser &middot; curl &middot; hey &middot; vegeta</text>
+  <line class="ar flow" x1="160" y1="44" x2="160" y2="146"/>
+  <text class="t-sm" x="170" y="80">HTTPS</text>
+
+  <rect class="zone" x="20" y="90" width="650" height="196" rx="6"/>
+  <text class="t-sm" x="34" y="108">all three co-located &middot; AWS us-east-2 (Ohio)</text>
+
+  <rect class="c-l1" x="50" y="148" width="220" height="80" rx="4"/>
+  <text class="t-c t-b" x="160" y="170">Render</text>
+  <text class="t-c" x="160" y="188">uvicorn &times; 2</text>
+  <text class="t-c t-sm" x="160" y="206">FastAPI + L1 per worker</text>
+
+  <rect class="c-db" x="430" y="118" width="210" height="62" rx="4"/>
+  <text class="t-c t-b" x="535" y="144">Neon PostgreSQL</text>
+  <text class="t-c t-sm" x="535" y="162">source of truth &middot; TLS</text>
+
+  <rect class="c-l2" x="430" y="204" width="210" height="62" rx="4"/>
+  <text class="t-c t-b" x="535" y="230">Upstash Redis &middot; L2</text>
+  <text class="t-c t-sm" x="535" y="248">rediss:// (TLS) &middot; shared</text>
+
+  <line class="ar flow" x1="270" y1="176" x2="428" y2="150"/>
+  <text class="t-sm" x="300" y="152">asyncpg</text>
+  <line class="ar flow" x1="270" y1="202" x2="428" y2="234"/>
+  <text class="t-sm" x="300" y="236">REDIS_URL</text>
+</svg>
+<figcaption>Fig. 4 &mdash; Deployment. Every hop between app, database and cache is now a network call.</figcaption>
+</figure>
+
 <ol>
 <li><code>redis_client.py</code> had a hardcoded <code>host="localhost"</code>. It now reads <code>REDIS_URL</code> and falls back to localhost. That also made Upstash's <code>rediss://</code> TLS connection string drop-in compatible.</li>
 <li><code>database.py</code> needed to strip <code>sslmode</code> and <code>channel_binding</code> from Neon's connection string, because <code>asyncpg</code> does not understand them, and pass <code>ssl=True</code> for remote hosts.</li>
@@ -1004,5 +1033,29 @@ all three services co-located in AWS us-east-2 (Ohio)</code></pre>
 
 </article>
 </main>
+
+<script>
+(function () {
+  var svg = document.getElementById('look');
+  var out = document.getElementById('readout');
+  if (!svg) return;
+  var text = {
+    all:  'Pick a scenario to trace one request through the three layers.',
+    hot:  'Hot: answered from process memory. About 4.5 ms average, no network hop and no database query.',
+    warm: 'Warm: L1 missed but Redis had the code. The value is promoted into L1 so the next hit stays local.',
+    cold: 'Cold: both caches missed, so one indexed PostgreSQL lookup runs, then L1 and L2 are populated. About 28 ms average.',
+    nf:   'Unknown code: the request falls through all three layers and ends in a 404.'
+  };
+  var buttons = document.querySelectorAll('.seg button');
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var m = b.getAttribute('data-mode');
+      svg.setAttribute('data-mode', m);
+      out.textContent = text[m];
+      buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    });
+  });
+})();
+</script>
 </body>
 </html>
