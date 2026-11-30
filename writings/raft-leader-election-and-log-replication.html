@@ -5,234 +5,113 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Understanding Leader Election and Log Replication in Raft</title>
 <style>
-    * {
-        box-sizing: border-box;
-    }
-
-    body {
-        max-width: 760px;
-        margin: 0 auto;
-        padding: 3.5rem 1.25rem 6rem;
-        font-family: "Lato", system-ui, -apple-system, BlinkMacSystemFont,
-            "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        font-size: 17px;
-        line-height: 1.7;
-        color: #1a1a1a;
-        background: #fdfdfd;
-        -webkit-text-size-adjust: 100%;
-    }
-
-    header {
-        margin-bottom: 2.5rem;
-        padding-bottom: 1.5rem;
-        border-bottom: 1px solid #e5e5e5;
-    }
-
-    h1 {
-        margin: 0 0 1.25rem;
-        font-size: clamp(2rem, 5vw, 2.75rem);
-        line-height: 1.2;
-        letter-spacing: -0.02em;
-    }
-
-    h2 {
-        margin: 2.75rem 0 0.9rem;
-        font-size: 1.55rem;
-        line-height: 1.3;
-        letter-spacing: -0.01em;
-    }
-
-    h3 {
-        margin: 2rem 0 0.6rem;
-        font-size: 1.2rem;
-        line-height: 1.4;
-    }
-
-    h4 {
-        margin: 1.6rem 0 0.5rem;
-        font-size: 1.05rem;
-    }
-
-    p {
-        margin: 0 0 1.15rem;
-    }
-
-    ul,
-    ol {
-        margin: 0 0 1.25rem;
-        padding-left: 1.5rem;
-    }
-
-    li {
-        margin: 0.25rem 0;
-    }
-
-    a {
-        font-family: "JetBrains Mono", "JetBrainsMono NF", ui-monospace,
-            SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 0.9rem;
-        font-weight: 400;
-        color: #0b5cad;
-        text-decoration: none;
-        text-underline-offset: 2px;
-    }
-
-    a::before {
-        content: "[";
-        color: #666;
-    }
-
-    a::after {
-        content: "]";
-        color: #666;
-    }
-
-    a:hover {
-        text-decoration: underline;
-    }
-
-    a:focus-visible {
-        outline: 2px solid #0b5cad;
-        outline-offset: 2px;
-        border-radius: 2px;
-    }
-
-    blockquote {
-        margin: 1.75rem 0;
-        padding-left: 1.25rem;
-        border-left: 3px solid #e5e5e5;
-        color: #555;
-        font-style: italic;
-    }
-
-    blockquote p {
-        margin: 0;
-    }
-
-    code {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 0.9em;
-        padding: 0.15em 0.35em;
-        background: #f2f2f2;
-        border-radius: 4px;
-    }
-
-    pre {
-        margin: 1.5rem 0;
-        padding: 1rem 1.1rem;
-        overflow-x: auto;
-        background: #f6f6f6;
-        border: 1px solid #e5e5e5;
-        border-radius: 6px;
-        line-height: 1.5;
-    }
-
-    pre code {
-        padding: 0;
-        background: none;
-        border-radius: 0;
-        font-size: 0.875rem;
-    }
-
-    figure {
-        margin: 2rem 0;
-    }
-
-    img {
-        display: block;
-        max-width: 100%;
-        height: auto;
-        margin: 0 auto;
-    }
-
-    figure img {
-        border: 1px solid #e5e5e5;
-        border-radius: 6px;
-    }
-
-    table {
-        margin: 1.5rem 0;
-        border: 0;
-        border-collapse: collapse;
-        width: 100%;
-        font-size: 0.95rem;
-    }
-
-    th,
-    td {
-        padding: 0.45rem 0.8rem;
-        border: 1px solid #e5e5e5;
-        text-align: left;
-        vertical-align: top;
-    }
-
-    th {
-        background: #f7f7f7;
-        font-weight: 600;
-    }
-
-    /* site-wide look */
+    * { box-sizing: border-box; }
     :root {
-        --ink: #333;
-        --muted: #777;
-        --rule: #ddd;
-        --link: #2f5fe3;
-        --accent: #f59e0b;
+        --ink: #333; --muted: #777; --rule: #ddd; --link: #2f5fe3; --accent: #f59e0b;
         --mono: "Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace;
     }
-
-    body {
-        max-width: 690px;
-        margin: 0 auto;
-        padding: 2rem 1.25rem 4rem;
-        font-family: var(--mono);
-        font-size: 14px;
-        line-height: 1.6;
-        color: var(--ink);
-        background: #fff;
-    }
-
-    h1, h2, h3, h4 {
-        font-family: var(--mono);
-        font-weight: 700;
-        letter-spacing: 0;
-        text-wrap: balance;
-    }
-
-    h1 { font-size: clamp(1.35rem, 4vw, 1.65rem); line-height: 1.25; }
+    body { max-width: 690px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: var(--mono); font-size: 14px; line-height: 1.6; color: var(--ink); background: #fff; -webkit-text-size-adjust: 100%; }
+    header { margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
+    h1, h2, h3, h4 { font-family: var(--mono); font-weight: 700; letter-spacing: 0; text-wrap: balance; }
+    h1 { margin: 0 0 1.25rem; font-size: clamp(1.35rem, 4vw, 1.65rem); line-height: 1.25; }
     h2 { font-size: 1.4rem; line-height: 1.3; margin: 2rem 0 0.7rem; }
     h3 { font-size: 1.1rem; line-height: 1.4; margin: 1.6rem 0 0.5rem; }
     h4 { font-size: 1rem; line-height: 1.45; margin: 1.4rem 0 0.4rem; }
-
-    a {
-        font-family: inherit;
-        font-size: inherit;
-        color: var(--link);
-        text-decoration: none;
-        text-underline-offset: 2px;
-    }
+    p { margin: 0 0 1.15rem; }
+    ul, ol { margin: 0 0 1.25rem; padding-left: 1.5rem; }
+    li { margin: 0.25rem 0; }
+    a { font-family: inherit; font-size: inherit; color: var(--link); text-decoration: none; text-underline-offset: 2px; }
     a::before { content: "["; color: #888; }
     a::after { content: "]"; color: #888; }
     a:hover { text-decoration: underline; }
-    a:focus-visible {
-        outline: 2px solid var(--link);
-        outline-offset: 2px;
-        border-radius: 2px;
-    }
-
-
-    header { border-bottom-color: var(--rule); }
-    blockquote { border-left-color: var(--rule); color: #555; }
-    code { font-family: var(--mono); background: #f3f3f3; border-radius: 3px; }
-    pre { background: #f7f7f7; border-color: #e3e3e3; border-radius: 4px; }
-    pre code { background: none; }
-    figure img { border-color: var(--rule); border-radius: 4px; }
-    th, td { border-color: var(--rule); }
+    a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
+    blockquote { margin: 1.75rem 0; padding-left: 1.25rem; border-left: 3px solid var(--rule); color: #555; font-style: italic; }
+    blockquote p { margin: 0; }
+    code { font-family: var(--mono); font-size: 0.9em; padding: 0.15em 0.35em; background: #f3f3f3; border-radius: 3px; }
+    pre { margin: 1.5rem 0; padding: 1rem 1.1rem; overflow-x: auto; background: #f7f7f7; border: 1px solid #e3e3e3; border-radius: 4px; line-height: 1.5; }
+    pre code { padding: 0; background: none; font-size: 0.875rem; }
+    table { margin: 1.5rem 0; border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+    th, td { padding: 0.45rem 0.8rem; border: 1px solid var(--rule); text-align: left; vertical-align: top; }
     th { background: #f6f6f6; font-weight: 700; }
-    footer { border-top-color: var(--rule); color: var(--muted); }
+
+    /* ---------- diagrams ---------- */
+    figure.dg { margin: 2rem 0; }
+    figure.dg figcaption { margin-top: 0.5rem; font-size: 12px; color: var(--muted); text-align: center; }
+    .dg svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .dg text { font-family: var(--mono); font-size: 12px; fill: #333; }
+    .dg .t-sm { font-size: 10.5px; fill: #777; }
+    .dg .t-lg { font-size: 16px; }
+    .dg .t-b { font-weight: 700; }
+    .dg .t-c { text-anchor: middle; }
+    .dg .t-r { text-anchor: end; }
+    .dg .t-ok { fill: #2e9d5b; }
+    .dg .t-bad { fill: #d9534f; }
+    .dg .t-w { fill: #fff; }
+    .dg .box { fill: #fff; stroke: #333; stroke-width: 1.2; }
+    .dg .c-l1 { fill: #fff6df; stroke: #f59e0b; stroke-width: 1.4; }
+    .dg .c-l2 { fill: #fdeceb; stroke: #d9534f; stroke-width: 1.4; }
+    .dg .c-db { fill: #e9effd; stroke: #2f5fe3; stroke-width: 1.4; }
+    .dg .c-ok { fill: #e6f5ec; stroke: #2e9d5b; stroke-width: 1.4; }
+    .dg .c-bad { fill: #f1f1f1; stroke: #888; stroke-width: 1.4; }
+    .dg .c-el { fill: #555; stroke: #333; stroke-width: 1.2; }
+    .dg .zone { fill: none; stroke: #bbb; stroke-width: 1.2; stroke-dasharray: 6 5; }
+    .dg .ar { stroke: #555; stroke-width: 1.5; fill: none; marker-end: url(#ah); }
+    .dg .ar-ok { stroke: #2e9d5b; }
+    .dg .flow { stroke-dasharray: 5 4; animation: dash 1s linear infinite; }
+    @keyframes dash { to { stroke-dashoffset: -18; } }
+
+    /* log cells: colour = term */
+    .dg .lc { stroke: #333; stroke-width: 1.2; }
+    .dg .t1 { fill: #e9effd; } .dg .t2 { fill: #fff6df; } .dg .t3 { fill: #e6f5ec; } .dg .t4 { fill: #fdeceb; }
+    .dg .lc.g { fill: #fff; stroke: #aaa; stroke-dasharray: 4 3; }
+    .dg .lc.x { stroke: #d9534f; stroke-width: 2.6; }
+    .dg .lc.h { stroke: #2f5fe3; stroke-width: 2.8; }
+    .dg .cmbar { fill: #2e9d5b; }
+    .dg .dn { opacity: .38; }
+
+    /* controls */
+    .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 0.6rem; }
+    .ctl .lbl { font-size: 12px; color: var(--muted); margin-right: 2px; }
+    .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 0.75rem; }
+    .seg button, .ctl button {
+        font: inherit; font-size: 12px; padding: 5px 10px; cursor: pointer;
+        color: var(--ink); background: #fff; border: 1px solid #999; border-radius: 3px;
+    }
+    .seg button:hover, .ctl button:hover { background: #f6f6f6; }
+    .seg button[aria-pressed="true"], .ctl button[aria-pressed="true"] { background: #333; color: #fff; border-color: #333; }
+    .seg button:focus-visible, .ctl button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+    .seg button:disabled, .ctl button:disabled { opacity: .4; cursor: default; }
+    .readout .t-ok { color: #2e9d5b; } .readout .t-bad { color: #d9534f; } .readout .t-sm { color: #777; }
+    .readout { min-height: 3.2em; margin: 0.6rem 0 0; padding: 0.5rem 0.75rem; background: #f7f7f7; border-left: 3px solid var(--accent); font-size: 12.5px; }
+
+    /* server-state diagram */
+    .sm .node { fill: #fff; stroke: #333; stroke-width: 1.2; transition: fill .25s, stroke .25s; }
+    .sm[data-state="F"] .nF { fill: #e9effd; stroke: #2f5fe3; stroke-width: 3; }
+    .sm[data-state="C"] .nC { fill: #fff6df; stroke: #f59e0b; stroke-width: 3; }
+    .sm[data-state="L"] .nL { fill: #e6f5ec; stroke: #2e9d5b; stroke-width: 3; }
+    .sm .e, .sm .el { transition: opacity .25s; opacity: .22; }
+    .sm[data-state="F"] .from-F, .sm[data-state="C"] .from-C, .sm[data-state="L"] .from-L { opacity: 1; stroke-dasharray: 5 4; animation: dash 1s linear infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .dg .flow, .sm .e { animation: none !important; }
+    }
+    @media (max-width: 520px) {
+        .dg text { font-size: 13px; }
+        .dg .t-sm { font-size: 11.5px; }
+        .dg .t-lg { font-size: 17px; }
+    }
 </style>
 </head>
 <body>
+
+<!-- shared SVG defs (arrowhead) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#555"/>
+    </marker>
+  </defs>
+</svg>
 <main>
 <article>
 
@@ -268,9 +147,26 @@
 
 <h3>State machine</h3>
 <p>A state machine is simply a program that executes commands in the same order on all servers (nodes) so that every server maintains the same data. By &ldquo;simple program&rdquo; I just mean a piece of code that takes an instruction, performs an operation and updates stored data.</p>
-<figure>
-<img src="../images/raft-blog/image1.png" alt="Figure 7 from the Raft paper: possible log inconsistencies in followers" width="300">
-</figure>
+<figure class="dg"><svg viewBox="0 0 690 250" role="img" aria-label="A client sends SET x = 10 to the leader. The leader logs it, replicates it to followers with AppendEntries, and every server applies the same log to its own state machine.">
+  <rect class="box" x="10" y="105" width="90" height="40" rx="4"/><text class="t-c" x="55" y="129">client</text>
+  <line class="ar flow" x1="100" y1="125" x2="170" y2="125"/><text class="t-sm t-c" x="135" y="116">SET x = 10</text>
+  <rect class="c-db" x="170" y="10" width="190" height="230" rx="5"/>
+  <text class="t-c t-b" x="265" y="32">Leader (S1)</text>
+  <rect class="box" x="185" y="46" width="160" height="40" rx="3"/><text class="t-c" x="265" y="70">consensus module</text>
+  <line class="ar" x1="265" y1="86" x2="265" y2="112"/>
+  <rect class="box" x="185" y="114" width="160" height="40" rx="3"/><text class="t-c" x="265" y="138">log: SET x = 10</text>
+  <line class="ar" x1="265" y1="154" x2="265" y2="180"/>
+  <rect class="box" x="185" y="182" width="160" height="40" rx="3"/><text class="t-c" x="265" y="204">state machine</text>
+  <text class="t-sm t-c" x="265" y="236">x = 10</text>
+  <rect class="c-l1" x="450" y="10" width="230" height="108" rx="5"/><text class="t-c t-b" x="565" y="30">Follower (S2)</text>
+  <rect class="box" x="465" y="42" width="200" height="30" rx="3"/><text class="t-c" x="565" y="62">log: SET x = 10</text>
+  <rect class="box" x="465" y="80" width="200" height="30" rx="3"/><text class="t-c" x="565" y="100">state machine</text>
+  <rect class="c-l1" x="450" y="132" width="230" height="108" rx="5"/><text class="t-c t-b" x="565" y="152">Follower (S3)</text>
+  <rect class="box" x="465" y="164" width="200" height="30" rx="3"/><text class="t-c" x="565" y="184">log: SET x = 10</text>
+  <rect class="box" x="465" y="202" width="200" height="30" rx="3"/><text class="t-c" x="565" y="222">state machine</text>
+  <line class="ar flow" x1="360" y1="64" x2="450" y2="64"/><text class="t-sm t-c" x="405" y="56">AppendEntries</text>
+  <line class="ar flow" x1="360" y1="186" x2="450" y2="186"/><text class="t-sm t-c" x="405" y="178">AppendEntries</text>
+</svg><figcaption>Fig. 1 &mdash; Same commands, same order, same state on every server. The leader logs first, then replicates.</figcaption></figure>
 <h3>Log</h3>
 <p>A log is a list of commands stored on the local storage of each server.</p>
 
@@ -288,9 +184,17 @@
 
 <h3>Term</h3>
 <p>Think of a simple election. When a candidate is elected president, they serve a term, and if it is their first time as president, it is their first term. That&rsquo;s all a term is. In Raft, time is divided into terms, and each term begins with an election.</p>
-<figure>
-<img src="../images/raft-blog/image3.png" alt="Figure 5 term diagram" width="500">
-</figure>
+<figure class="dg"><svg viewBox="0 0 690 160" role="img" aria-label="Time is divided into terms. Each term starts with an election, followed by normal operation under one leader. Term 3 ends in a split vote with no leader.">
+  <text class="t-c t-b" x="100" y="22">Term 1</text><text class="t-c t-b" x="285" y="22">Term 2</text><text class="t-c t-b" x="430" y="22">Term 3</text><text class="t-c t-b" x="575" y="22">Term 4</text>
+  <rect class="c-db" x="10" y="32" width="180" height="34"/><rect class="c-el" x="10" y="32" width="30" height="34"/><text class="t-c" x="115" y="54">one leader serves</text>
+  <rect class="c-db" x="190" y="32" width="190" height="34"/><rect class="c-el" x="190" y="32" width="30" height="34"/><text class="t-c" x="300" y="54">one leader serves</text>
+  <rect class="c-el" x="380" y="32" width="100" height="34"/><text class="t-c t-w" x="430" y="54">split vote</text>
+  <rect class="c-db" x="480" y="32" width="190" height="34"/><rect class="c-el" x="480" y="32" width="30" height="34"/><text class="t-c" x="590" y="54">one leader serves</text>
+  <text class="t-sm t-c t-bad" x="430" y="84">no leader this term</text>
+  <line class="ar" x1="10" y1="108" x2="670" y2="108"/><text class="t-sm" x="640" y="124">time</text>
+  <rect class="c-el" x="10" y="130" width="14" height="12"/><text class="t-sm" x="30" y="140">election</text>
+  <rect class="c-db" x="100" y="130" width="14" height="12"/><text class="t-sm" x="120" y="140">normal operation</text>
+</svg><figcaption>Fig. 2 &mdash; Time is divided into terms, and every term begins with an election.</figcaption></figure>
 <h4>Why does every server maintain a current term number?</h4>
 <p>Imagine there are 5 servers (S1, S2, S3, S4, S5):</p>
 <ul>
@@ -311,9 +215,7 @@
   <li><strong>AppendEntries RPC:</strong> the leader sends a message to followers: &ldquo;Here are the log entries you need to store.&rdquo; It also sends periodic empty AppendEntries messages to say: &ldquo;I&rsquo;m still alive. I&rsquo;m still the leader. Don&rsquo;t start an election.&rdquo;</li>
 </ul>
 
-<figure>
-<img src="../images/raft-blog/image5.png" alt="RPC communication" width="500">
-</figure>
+<figure class="dg"><svg viewBox="0 0 690 262" role="img" aria-label="RequestVote: a candidate asks three servers for votes and they reply. AppendEntries: the leader sends entries or heartbeats and followers acknowledge."><text class="t-c t-b" x="175" y="16">RequestVote RPC</text><rect class="c-l1" x="10" y="40" width="56" height="170" rx="28"/><text class="t-c t-b" x="38" y="130">S2</text><circle class="box" cx="310" cy="75" r="22"/><text class="t-c" x="310" y="79">S3</text><line class="ar flow" x1="66" y1="68" x2="286" y2="68"/><line class="ar ar-ok" x1="286" y1="83" x2="68" y2="83"/><circle class="box" cx="310" cy="125" r="22"/><text class="t-c" x="310" y="129">S4</text><line class="ar flow" x1="66" y1="118" x2="286" y2="118"/><line class="ar ar-ok" x1="286" y1="133" x2="68" y2="133"/><circle class="box" cx="310" cy="175" r="22"/><text class="t-c" x="310" y="179">S5</text><line class="ar flow" x1="66" y1="168" x2="286" y2="168"/><line class="ar ar-ok" x1="286" y1="183" x2="68" y2="183"/><text class="t-sm t-c" x="175" y="234">animated: candidate asks &ldquo;vote for me&rdquo;</text><text class="t-sm t-c t-ok" x="175" y="250">green: servers reply with their vote</text><text class="t-c t-b" x="515" y="16">AppendEntries RPC</text><rect class="c-db" x="350" y="40" width="56" height="170" rx="28"/><text class="t-c t-b" x="378" y="130">S1</text><circle class="box" cx="650" cy="75" r="22"/><text class="t-c" x="650" y="79">S2</text><line class="ar flow" x1="406" y1="68" x2="626" y2="68"/><line class="ar ar-ok" x1="626" y1="83" x2="408" y2="83"/><circle class="box" cx="650" cy="125" r="22"/><text class="t-c" x="650" y="129">S3</text><line class="ar flow" x1="406" y1="118" x2="626" y2="118"/><line class="ar ar-ok" x1="626" y1="133" x2="408" y2="133"/><circle class="box" cx="650" cy="175" r="22"/><text class="t-c" x="650" y="179">S4</text><line class="ar flow" x1="406" y1="168" x2="626" y2="168"/><line class="ar ar-ok" x1="626" y1="183" x2="408" y2="183"/><text class="t-sm t-c" x="515" y="234">animated: leader sends entries or a heartbeat</text><text class="t-sm t-c t-ok" x="515" y="250">green: followers acknowledge</text></svg><figcaption>Fig. 3 &mdash; The two RPCs that hold Raft together. Requests are animated, replies are green.</figcaption></figure>
 
 <h3>Heartbeat mechanism</h3>
 <p>Imagine the leader sends a message every 100 milliseconds. Even if it has no new log entries, it sends an empty AppendEntries RPC. Followers keep receiving these messages and know the leader is alive. If a follower stops receiving them for long enough, it suspects the leader has failed and starts an election. This is called the <strong>heartbeat mechanism</strong>.</p>
@@ -324,9 +226,18 @@
 
 <section>
 <h2>Leader Election</h2>
-<figure>
-  <img src="../images/raft-blog/image2.png" alt="Figure 4 from the Raft paper" width="600">
-</figure>
+<figure class="dg"><div class="seg" id="smBtns" role="group" aria-label="Choose a state transition"></div>
+<svg class="sm" id="sm" data-state="F" viewBox="0 -18 690 250" role="img" aria-label="Server states: follower, candidate and leader, with the transitions between them.">
+  <path class="ar e from-C" d="M322 52 C296 -12 394 -12 368 52"/><text class="t-sm t-c" x="345" y="-10">timeout: new election</text>
+  <line class="ar e from-F" x1="136" y1="88" x2="297" y2="88"/><text class="t-sm t-c" x="217" y="78">election timeout</text>
+  <line class="ar e from-C" x1="393" y1="88" x2="554" y2="88"/><text class="t-sm t-c" x="473" y="78">majority votes</text>
+  <line class="ar e from-C" x1="312" y1="118" x2="132" y2="118"/><text class="t-sm t-c" x="222" y="134">leader or higher term</text>
+  <path class="ar e from-L" d="M600 136 Q345 250 90 136"/><text class="t-sm t-c" x="345" y="200">discovers higher term</text>
+  <circle class="node nF" cx="90" cy="90" r="46"/><text class="t-c t-b" x="90" y="94">Follower</text>
+  <circle class="node nC" cx="345" cy="90" r="46"/><text class="t-c t-b" x="345" y="94">Candidate</text>
+  <circle class="node nL" cx="600" cy="90" r="46"/><text class="t-c t-b" x="600" y="94">Leader</text>
+</svg>
+<p class="readout" id="smOut" aria-live="polite"></p><figcaption>Fig. 4 &mdash; Server states. Pick a transition and the highlighted state moves; the animated arrows show what can happen next.</figcaption></figure>
 <p>Now let&rsquo;s move to the most important mechanism of Raft: leader election.</p>
 <p>Imagine you have 5 servers: S1, S2, S3, S4 and S5. They need to agree on one thing: who is the leader?</p>
 
@@ -424,9 +335,7 @@ SET x = 20</code></pre>
   <li><strong>Applied</strong> = executed by the state machine.</li>
 </ul>
 
-<figure>
-<img src="../images/raft-blog/image4.png" alt="Figure 6 log replication" width="500">
-</figure>
+<figure class="dg"><div id="repl"></div><figcaption>Fig. 5 &mdash; Log replication. Add commands at the leader, replicate them, take followers down. Green bars mark committed entries.</figcaption></figure>
 
 <h3>The Log Matching Property</h3>
 <p>Now we will understand a very important concept, which is the central part of log replication.</p>
@@ -501,9 +410,7 @@ Log:    A   B   C</code></pre>
 <pre><code>Leader:    A  B  C  D
 Follower:  A  B  C  D</code></pre>
 
-<figure>
-<img src="../images/raft-blog/image6.png" alt="the follower's log matches" width="500">
-</figure>
+<figure class="dg"><svg viewBox="0 0 690 200" role="img" aria-label="AppendEntries consistency check with prevLogIndex 3 and prevLogTerm 2."><text class="t-b" x="0" y="39">Leader</text><g transform="translate(100 6)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">1</text><text class="t-c t-b t-lg" x="28" y="36">A</text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(164 6)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">2</text><text class="t-c t-b t-lg" x="28" y="36">B</text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(228 6)"><rect class="lc t2 h" width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">3</text><text class="t-c t-b t-lg" x="28" y="36">C</text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(292 6)"><rect class="lc t2 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">4</text><text class="t-c t-b t-lg" x="28" y="36">D</text><text class="t-sm t-c" x="28" y="50">T2</text></g><text class="t-b" x="0" y="131">Follower</text><g transform="translate(100 98)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">1</text><text class="t-c t-b t-lg" x="28" y="36">A</text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(164 98)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">2</text><text class="t-c t-b t-lg" x="28" y="36">B</text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(228 98)"><rect class="lc t2 h" width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">3</text><text class="t-c t-b t-lg" x="28" y="36">C</text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(292 98)"><rect class="lc t2 g" width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">4</text><text class="t-c t-b t-lg" x="28" y="36">D</text><text class="t-sm t-c" x="28" y="50">T2</text></g><line class="ar flow" x1="320" y1="64" x2="320" y2="96"/><text class="t-sm" x="334" y="84">prevLogIndex = 3, prevLogTerm = 2, entries = [D]</text><text class="t-b t-ok" x="0" y="184">&#10003; index 3 has term 2: the check succeeds and D is appended</text></svg><figcaption>Fig. 6 &mdash; Does the follower have index 3 with term 2? It does, so the entry is accepted. Colour = term.</figcaption></figure>
 
 <h4>Situation B: the follower&rsquo;s log does not match</h4>
 <pre><code>Leader:
@@ -517,9 +424,7 @@ Term:   1   1   3
 Log:    A   B   X</code></pre>
 <p>The leader sends prevLogIndex = 3 and prevLogTerm = 2. The follower checks: do I have index 3? Yes. Is its term 2? No, its term is 3. The consistency check fails, so the follower rejects the request and does not append entry D. This is how Raft prevents different logs from silently diverging.</p>
 
-<figure>
-<img src="../images/raft-blog/image7.png" alt="the follower's log differ" width="500">
-</figure>
+<figure class="dg"><svg viewBox="0 0 690 200" role="img" aria-label="AppendEntries consistency check with prevLogIndex 3 and prevLogTerm 2."><text class="t-b" x="0" y="39">Leader</text><g transform="translate(100 6)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">1</text><text class="t-c t-b t-lg" x="28" y="36">A</text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(164 6)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">2</text><text class="t-c t-b t-lg" x="28" y="36">B</text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(228 6)"><rect class="lc t2 h" width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">3</text><text class="t-c t-b t-lg" x="28" y="36">C</text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(292 6)"><rect class="lc t2 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">4</text><text class="t-c t-b t-lg" x="28" y="36">D</text><text class="t-sm t-c" x="28" y="50">T2</text></g><text class="t-b" x="0" y="131">Follower</text><g transform="translate(100 98)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">1</text><text class="t-c t-b t-lg" x="28" y="36">A</text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(164 98)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">2</text><text class="t-c t-b t-lg" x="28" y="36">B</text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(228 98)"><rect class="lc t3 h" width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">3</text><text class="t-c t-b t-lg" x="28" y="36">X</text><text class="t-sm t-c" x="28" y="50">T3</text></g><line class="ar flow" x1="320" y1="64" x2="320" y2="96"/><text class="t-sm" x="334" y="84">prevLogIndex = 3, prevLogTerm = 2, entries = [D]</text><text class="t-b t-bad" x="0" y="184">&#10007; index 3 has term 3, not 2: the check fails and D is rejected</text></svg><figcaption>Fig. 7 &mdash; Does the follower have index 3 with term 2? It does not, so the entry is rejected. Colour = term.</figcaption></figure>
 
 <h3>Why do logs become inconsistent?</h3>
 <p>During normal operation, one leader exists, it sends entries to followers, followers accept entries, and all logs remain consistent. But distributed systems experience failures:</p>
@@ -530,9 +435,7 @@ Log:    A   B   X</code></pre>
 </ul>
 <p>These failures can create inconsistent logs.</p>
 
-<figure>
-<img src="../images/raft-blog/image8.png" alt="missing entries" width="500">
-</figure>
+<figure class="dg"><svg viewBox="0 0 690 290" role="img" aria-label="A leader log compared with three follower logs: one missing entries, one with an extra entry, one with conflicting entries."><text class="t-b" x="0" y="39">Leader</text><g transform="translate(100 6)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">1</text><text class="t-c t-b t-lg" x="28" y="36">A</text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(164 6)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">2</text><text class="t-c t-b t-lg" x="28" y="36">B</text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(228 6)"><rect class="lc t3 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">3</text><text class="t-c t-b t-lg" x="28" y="36">C</text><text class="t-sm t-c" x="28" y="50">T3</text></g><g transform="translate(292 6)"><rect class="lc t3 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">4</text><text class="t-c t-b t-lg" x="28" y="36">D</text><text class="t-sm t-c" x="28" y="50">T3</text></g><g transform="translate(356 6)"><rect class="lc t3 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">5</text><text class="t-c t-b t-lg" x="28" y="36">E</text><text class="t-sm t-c" x="28" y="50">T3</text></g><text class="t-b" x="0" y="105">missing</text><g transform="translate(100 72)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">1</text><text class="t-c t-b t-lg" x="28" y="36">A</text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(164 72)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">2</text><text class="t-c t-b t-lg" x="28" y="36">B</text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(228 72)"><rect class="lc t3 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">3</text><text class="t-c t-b t-lg" x="28" y="36">C</text><text class="t-sm t-c" x="28" y="50">T3</text></g><g transform="translate(292 72)"><rect class="lc t3 g" width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">4</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T3</text></g><g transform="translate(356 72)"><rect class="lc t3 g" width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">5</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T3</text></g><text class="t-b" x="0" y="171">extra</text><g transform="translate(100 138)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">1</text><text class="t-c t-b t-lg" x="28" y="36">A</text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(164 138)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">2</text><text class="t-c t-b t-lg" x="28" y="36">B</text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(228 138)"><rect class="lc t3 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">3</text><text class="t-c t-b t-lg" x="28" y="36">C</text><text class="t-sm t-c" x="28" y="50">T3</text></g><g transform="translate(292 138)"><rect class="lc t3 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">4</text><text class="t-c t-b t-lg" x="28" y="36">D</text><text class="t-sm t-c" x="28" y="50">T3</text></g><g transform="translate(356 138)"><rect class="lc t3 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">5</text><text class="t-c t-b t-lg" x="28" y="36">E</text><text class="t-sm t-c" x="28" y="50">T3</text></g><g transform="translate(420 138)"><rect class="lc t3 x" width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">6</text><text class="t-c t-b t-lg" x="28" y="36">F</text><text class="t-sm t-c" x="28" y="50">T3</text></g><text class="t-b" x="0" y="237">both</text><g transform="translate(100 204)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">1</text><text class="t-c t-b t-lg" x="28" y="36">A</text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(164 204)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">2</text><text class="t-c t-b t-lg" x="28" y="36">B</text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(228 204)"><rect class="lc t2 x" width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">3</text><text class="t-c t-b t-lg" x="28" y="36">X</text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(292 204)"><rect class="lc t2 x" width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">4</text><text class="t-c t-b t-lg" x="28" y="36">Y</text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(356 204)"><rect class="lc t4 x" width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">5</text><text class="t-c t-b t-lg" x="28" y="36">Z</text><text class="t-sm t-c" x="28" y="50">T4</text></g><text class="t-sm" x="0" y="282">dashed = missing entry &middot; red outline = extra or conflicting entry &middot; colour = term</text></svg><figcaption>Fig. 8 &mdash; How failures leave followers behind, ahead, or on a different history.</figcaption></figure>
 
 <p>The paper identifies three general situations.</p>
 
@@ -617,9 +520,7 @@ Log:    A   B   X   Y   Z</code></pre>
 
 <h4>What is nextIndex?</h4>
 
-<figure>
-<img src="../images/raft-blog/image9.png" alt="nextIndex understanding" width="500">
-</figure>
+<figure class="dg"><div id="nx"></div><figcaption>Fig. 9 &mdash; Walking nextIndex backwards. Each rejection moves it one step left until the logs agree.</figcaption></figure>
 
 <p>The leader maintains a variable called <code>nextIndex</code> for every follower. For example:</p>
 <pre><code>nextIndex[S2] = 6
@@ -669,9 +570,7 @@ nextIndex = 3  -&gt; Check index 2 -&gt; Success</code></pre>
 
 <h3>Optimization: skip an entire conflicting term</h3>
 
-<figure>
-<img src="../images/raft-blog/image10.png" alt="optimization" width="500">
-</figure>
+<figure class="dg"><svg viewBox="0 0 690 190" role="img" aria-label="A follower log with nine entries. Entries 3 to 7 are term 2. The follower reports conflictTerm 2 and firstIndexOfConflictTerm 3 so the leader can skip the whole term."><text class="t-b" x="0" y="39">Follower</text><g transform="translate(100 6)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">1</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(164 6)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">2</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(228 6)"><rect class="lc t2 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">3</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(292 6)"><rect class="lc t2 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">4</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(356 6)"><rect class="lc t2 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">5</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(420 6)"><rect class="lc t2 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">6</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(484 6)"><rect class="lc t2 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">7</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(548 6)"><rect class="lc t3 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">8</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T3</text></g><g transform="translate(612 6)"><rect class="lc t3 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">9</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T3</text></g><path d="M228 72 v9 H540 v-9" fill="none" stroke="#f59e0b" stroke-width="2"/><text class="t-c t-b" x="384" y="102">conflictTerm = 2, firstIndexOfConflictTerm = 3</text><text class="t-b t-bad" x="0" y="140">without: one rejected RPC per conflicting entry (9, 8, 7, 6, 5, 4, 3 ...)</text><text class="t-b t-ok" x="0" y="162">with: one rejected RPC per conflicting term (jump straight to 3)</text></svg><figcaption>Fig. 10 &mdash; The follower tells the leader which term conflicts and where it starts, so the leader skips the whole term.</figcaption></figure>
 
 <p>Raft can optimize the process by allowing the follower to return additional information when rejecting an AppendEntries request. Instead of simply saying &ldquo;Request rejected&rdquo;, the follower can tell the leader:</p>
 <ul>
@@ -804,5 +703,113 @@ S3 (Follower):  A | B | C | D | E</code></pre>
 
 </article>
 </main>
+
+<script>
+(function () {
+  var P = 64;
+  function cell(x, y, i, e, cls) {
+    return '<g transform="translate(' + x + ' ' + y + ')"><rect class="lc t' + e.t + ' ' + (cls || '') + '" width="56" height="56" rx="4"/>' +
+      '<text class="t-sm t-c" x="28" y="13">' + i + '</text><text class="t-c t-b t-lg" x="28" y="36">' + (e.c || '') + '</text>' +
+      '<text class="t-sm t-c" x="28" y="50">T' + e.t + '</text></g>';
+  }
+  function row(y, label, a, o) {
+    o = o || {};
+    var s = '<text class="t-b" x="0" y="' + (y + 33) + '">' + label + '</text>';
+    a.forEach(function (e, k) {
+      var c = [];
+      if (e.g) c.push('g'); if (e.x) c.push('x');
+      if (o.hl && o.hl.indexOf(k + 1) > -1) c.push('h');
+      s += cell(100 + k * P, y, k + 1, e, c.join(' '));
+      if (o.cm && k + 1 <= o.cm) s += '<rect class="cmbar" x="' + (100 + k * P) + '" y="' + (y + 50) + '" width="56" height="6" rx="1"/>';
+    });
+    return o.dn ? '<g class="dn">' + s + '</g>' : s;
+  }
+  function L(str, ts) { return str.split('').map(function (c, i) { return { c: c, t: Array.isArray(ts) ? ts[i] : ts }; }); }
+
+  /* ---- Fig 4: server states ---- */
+  var sm = document.getElementById('sm');
+  if (sm) {
+    var s = 'F', term = 1, out = document.getElementById('smOut'), btns = document.getElementById('smBtns');
+    var N = { F: 'Follower', C: 'Candidate', L: 'Leader' };
+    var T = {
+      F: [['C', 'Election timeout: become candidate']],
+      C: [['L', 'Receives votes from a majority'], ['F', 'Discovers current leader or higher term'], ['C', 'Timeout again: new election']],
+      L: [['F', 'Discovers a server with a higher term']]
+    };
+    var ex = { F: 'Waiting for heartbeats from a leader.', C: 'Term was incremented and it voted for itself. It is asking everyone else for votes.', L: 'Sending heartbeats so nobody starts an election.' };
+    var draw = function () {
+      sm.setAttribute('data-state', s);
+      out.innerHTML = '<b>Current term: ' + term + '</b> &middot; state: <b>' + N[s] + '</b>. ' + ex[s];
+      btns.innerHTML = '';
+      T[s].forEach(function (t) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = t[1];
+        b.onclick = function () { if (t[0] === 'C') term++; s = t[0]; draw(); };
+        btns.appendChild(b);
+      });
+    };
+    draw();
+  }
+
+  /* ---- Fig 5: replication demo ---- */
+  var root = document.getElementById('repl');
+  if (root) {
+    var n = 2, rep = [0, 0, 0, 0, 0], dn = [0, 0, 0, 0, 0], cm = 0;
+    var nm = ['S1 leader', 'S2', 'S3', 'S4', 'S5'];
+    var mk = function (t, f, a, i, on) { return '<button type="button" data-a="' + a + '" data-i="' + i + '"' + (on ? ' aria-pressed="true"' : '') + (f ? ' disabled' : '') + '>' + t + '</button>'; };
+    var render = function () {
+      rep[0] = n;
+      for (var k = n; k > cm; k--) { if (rep.filter(function (v) { return v >= k; }).length >= 3) { cm = k; break; } }
+      var c1 = '<div class="ctl"><button type="button" data-a="add"' + (n >= 7 ? ' disabled' : '') + '>+ new client command</button><button type="button" data-a="reset">reset</button></div>';
+      var c2 = '<div class="ctl"><span class="lbl">replicate to</span>', c3 = '<div class="ctl"><span class="lbl">take down</span>';
+      for (var i = 1; i < 5; i++) {
+        c2 += mk(nm[i], dn[i] || rep[i] === n, 'rep', i);
+        c3 += mk(nm[i], false, 'dn', i, dn[i]);
+      }
+      var svg = '<svg viewBox="0 0 690 330" role="img" aria-label="Logs of five servers. Entries stored on a majority are marked committed.">';
+      for (var j = 0; j < 5; j++) svg += row(4 + j * 64, nm[j] + (dn[j] ? '*' : ''), L('ABCDEFG'.slice(0, rep[j]), 1), { cm: cm, dn: dn[j] });
+      svg += '</svg>';
+      root.innerHTML = c1 + c2 + '</div>' + c3 + '</div>' + svg +
+        '<p class="readout" aria-live="polite">' + (n ? '<b>Committed up to index ' + cm + '.</b> ' : 'Add a command at the leader to begin. ') +
+        'An entry is committed once it is stored on a majority (3 of 5) of servers.' +
+        (cm < n ? ' Entries ' + (cm + 1) + '&ndash;' + n + ' are appended but not yet committed.' : '') + (dn.indexOf(1) > -1 ? ' <span class="t-sm">* = down</span>' : '') + '</p>';
+    };
+    root.addEventListener('click', function (e) {
+      var d = e.target.dataset; if (!d || !d.a) return; var i = +d.i;
+      if (d.a === 'add') n++; else if (d.a === 'rep') rep[i] = n; else if (d.a === 'dn') dn[i] ^= 1;
+      else { n = 2; cm = 0; rep = [0, 0, 0, 0, 0]; dn = [0, 0, 0, 0, 0]; }
+      render();
+    });
+    render();
+  }
+
+  /* ---- Fig 9: nextIndex walk-back ---- */
+  var nx = document.getElementById('nx');
+  if (nx) {
+    var lead = L('ABCDE', [1, 1, 3, 3, 3]), fol = L('ABXYZ', [1, 1, 2, 2, 2]), nexts = [6, 5, 4, 3], st = 0;
+    var go = function () {
+      var svg, msg, lab;
+      if (st < 4) {
+        var q = nexts[st], p = q - 1, ok = lead[p - 1].t === fol[p - 1].t;
+        var ld = lead.slice(); if (q === 6) ld.push({ c: '', t: 3, g: 1 });
+        var mx = 100 + (q - 1) * P + 28;
+        svg = '<svg viewBox="0 0 690 190" role="img" aria-label="Leader log, follower log and the current nextIndex marker.">' + row(4, 'Leader', ld, { hl: [p] }) +
+          '<polygon fill="#2f5fe3" points="' + mx + ',66 ' + (mx - 6) + ',76 ' + (mx + 6) + ',76"/><text class="t-sm t-c" x="' + mx + '" y="90">nextIndex = ' + q + '</text>' +
+          row(104, 'Follower', fol, { hl: [p] }) + '</svg>';
+        msg = '<b>nextIndex = ' + q + ':</b> prevLogIndex = ' + p + ', prevLogTerm = ' + lead[p - 1].t + '. The follower has term ' + fol[p - 1].t + ' at index ' + p + '. ' +
+          (ok ? '<span class="t-ok">&#10003; Match. The leader sends its entries from index ' + q + '.</span>' : '<span class="t-bad">&#10007; Rejected. The leader decrements nextIndex to ' + (q - 1) + '.</span>');
+        lab = ok ? 'send entries' : 'retry AppendEntries';
+      } else {
+        svg = '<svg viewBox="0 0 690 130" role="img" aria-label="Follower log repaired to match the leader.">' + row(4, 'Leader', lead) + row(68, 'Follower', lead) + '</svg>';
+        msg = 'The follower kept entries 1&ndash;2, deleted its conflicting entries 3&ndash;5 and appended C, D, E. <span class="t-ok">The logs are identical.</span>';
+        lab = '';
+      }
+      nx.innerHTML = '<div class="ctl">' + (lab ? '<button type="button" data-a="n">' + lab + '</button>' : '') + '<button type="button" data-a="r">reset</button></div>' + svg + '<p class="readout" aria-live="polite">' + msg + '</p>';
+    };
+    nx.addEventListener('click', function (e) { var a = e.target.dataset && e.target.dataset.a; if (!a) return; st = a === 'n' ? st + 1 : 0; go(); });
+    go();
+  }
+})();
+</script>
+
 </body>
 </html>
