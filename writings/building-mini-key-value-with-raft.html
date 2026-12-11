@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -39,20 +38,6 @@
     figure svg { display: block; width: 100%; height: auto; }
     figure svg text { font-family: var(--mono); }
     figcaption { margin-top: 0.6rem; font-size: 0.85rem; line-height: 1.5; color: var(--muted); }
-    figure.poster {
-        position: relative;
-        left: 50%;
-        transform: translateX(-50%);
-        width: min(1100px, 94vw);
-    }
-    .poster-frame {
-        max-height: 72vh;
-        overflow: auto;
-        background: #fff;
-        border: 1px solid var(--rule);
-        border-radius: 4px;
-    }
-    .poster-frame img { display: block; width: 100%; height: auto; }
     .sim { padding: 1rem; border: 1px solid var(--rule); border-radius: 4px; background: #fafafa; }
     .sim-help { margin: 0 0 0.9rem; font-size: 0.85rem; color: #555; }
     .sim-nodes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
@@ -838,17 +823,6 @@
 <p>The project now has the full lifecycle of a replicated system. A write is turned into a command, committed by a majority, applied to a state machine, and replicated to the other nodes. A node can die, a new leader can be elected, and the cluster can keep serving. A node can restart and recover from a snapshot. A node that fell too far behind can be brought back with a snapshot instead of an impossible amount of history.</p>
 <p>That is what makes the system operational. Elections and replication keep it correct while it is running. Snapshots and recovery keep it correct over time.</p>
 <p>The log is still the source of truth. The snapshot is how the log is allowed to forget.</p>
-
-<h2>The whole project on one diagram</h2>
-
-<p>Here is the full map: all eight stages, what each one adds, and how the pieces connect. It is a good page to come back to after reading the article.</p>
-
-<figure class="poster">
-<div class="poster-frame">
-<img src="mini-key-value-all-stages.svg" alt="Map of all eight mini-key-value stages: the in-memory store, commands and HTTP, the API and client, Docker, single-node Raft, a three-node cluster, failure testing, and snapshots with restart recovery." loading="lazy">
-</div>
-<figcaption>Figure 13: All eight stages on one map. Scroll inside the frame, or <a href="mini-key-value-all-stages.svg" target="_blank" rel="noopener">open the full-size diagram</a>.</figcaption>
-</figure>
 
 </article>
 </main>
