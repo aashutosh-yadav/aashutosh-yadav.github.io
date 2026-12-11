@@ -112,19 +112,27 @@
                     <p>Python, FastAPI, PostgreSQL, Redis, asyncio</p>
 
                     <ul>
-                        <li>Fully async URL shortener built on FastAPI, PostgreSQL, and Redis.</li>
-                        <li>In-process LRU cache in front of Redis to absorb read traffic.</li>
                         <li>
-                            Load testing surfaced cache and thread-pool bottlenecks,
-                            fixed through cache-path optimization and a full async rewrite.
+                            A fully asynchronous URL shortener built with FastAPI,
+                            PostgreSQL, and Redis.
                         </li>
                         <li>
-                            Reached ~20,400 req/sec on cache hits and ~3,500 req/sec on
-                            cache misses in local benchmarks.
+                            An in-process LRU cache sits in front of Redis to absorb
+                            read traffic and reduce latency.
                         </li>
                         <li>
-                            Live demo runs on free-tier resources, so its metrics are much
-                            lower; run it locally for the real numbers.
+                            Load testing exposed cache and thread-pool bottlenecks,
+                            which I fixed by optimizing the cache path and rewriting
+                            the service to be fully async.
+                        </li>
+                        <li>
+                            Benchmarked at ~20,400 req/s for cache hits and ~3,500
+                            req/s for cache misses locally.
+                        </li>
+                        <li>
+                            The live demo runs on free-tier infrastructure, so its
+                            numbers are much lower — run it locally to reproduce the
+                            benchmarks.
                         </li>
                     </ul>
                 </article>
