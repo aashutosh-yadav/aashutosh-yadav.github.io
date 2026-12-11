@@ -145,26 +145,28 @@
 
                     <ul>
                         <li>
-                            Distributed key-value store built in Go on top of
+                            A distributed key-value store written in Go, using
                             Hashicorp Raft and BoltDB.
                         </li>
                         <li>
-                            Writes are committed through the Raft log before they
-                            are acknowledged, then applied to an in-memory state
-                            machine on every node.
+                            A write is only confirmed after it passes through the
+                            Raft log, then every node applies it to its in-memory
+                            copy of the data.
                         </li>
                         <li>
-                            Three-node cluster with bootstrap and join flow,
-                            leader-aware client retries, and leader-only or
-                            explicit stale reads.
+                            Runs as a three-node cluster. Nodes can start the
+                            cluster or join it, clients retry when the leader
+                            changes, and reads can be leader-only or explicitly
+                            stale.
                         </li>
                         <li>
-                            Snapshotting compacts the Raft log and supports
-                            restart recovery and catching up lagging followers.
+                            Snapshots keep the Raft log from growing forever,
+                            help nodes recover after a restart, and let slow
+                            followers catch up.
                         </li>
                         <li>
-                            Failure-tested leader crashes, quorum loss, and
-                            restarts with Go tests and a Docker Compose script.
+                            Tested against leader crashes, loss of quorum, and
+                            restarts using Go tests and a Docker Compose script.
                         </li>
                     </ul>
                 </article>
