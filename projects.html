@@ -131,6 +131,46 @@
 
                 <article>
                     <h4>
+                        mini-key-value --
+                        <a href="https://github.com/aashutosh-yadav/mini-key-value"
+                            >GitHub</a
+                        >
+                        |
+                        <a href="writings/building-mini-key-value-with-raft.html"
+                            >Blog</a
+                        >
+                    </h4>
+
+                    <p>Go, Hashicorp Raft, BoltDB, Docker Compose</p>
+
+                    <ul>
+                        <li>
+                            Distributed key-value store built in Go on top of
+                            Hashicorp Raft and BoltDB.
+                        </li>
+                        <li>
+                            Writes are committed through the Raft log before they
+                            are acknowledged, then applied to an in-memory state
+                            machine on every node.
+                        </li>
+                        <li>
+                            Three-node cluster with bootstrap and join flow,
+                            leader-aware client retries, and leader-only or
+                            explicit stale reads.
+                        </li>
+                        <li>
+                            Snapshotting compacts the Raft log and supports
+                            restart recovery and catching up lagging followers.
+                        </li>
+                        <li>
+                            Failure-tested leader crashes, quorum loss, and
+                            restarts with Go tests and a Docker Compose script.
+                        </li>
+                    </ul>
+                </article>
+
+                <article>
+                    <h4>
                         Job queue --
                         <a href="https://github.com/aashutosh-yadav/job-queue"
                             >GitHub</a

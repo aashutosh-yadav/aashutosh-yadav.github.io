@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building mini-key-value: A Distributed Key-Value Store with Raft</title>
+<style>
+    * { box-sizing: border-box; }
+    :root {
+        --ink: #333; --muted: #777; --rule: #ddd; --link: #2f5fe3; --accent: #f59e0b;
+        --mono: "Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace;
+    }
+    body { max-width: 690px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: var(--mono); font-size: 14px; line-height: 1.6; color: var(--ink); background: #fff; -webkit-text-size-adjust: 100%; }
+    header { margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
+    h1, h2, h3, h4 { font-family: var(--mono); font-weight: 700; letter-spacing: 0; text-wrap: balance; }
+    h1 { margin: 0 0 1.25rem; font-size: clamp(1.35rem, 4vw, 1.65rem); line-height: 1.25; }
+    h2 { font-size: 1.4rem; line-height: 1.3; margin: 2rem 0 0.7rem; }
+    h3 { font-size: 1.1rem; line-height: 1.4; margin: 1.6rem 0 0.5rem; }
+    h4 { font-size: 1rem; line-height: 1.45; margin: 1.4rem 0 0.4rem; }
+    p { margin: 0 0 1.15rem; }
+    ul, ol { margin: 0 0 1.25rem; padding-left: 1.5rem; }
+    li { margin: 0.25rem 0; }
+    a { font-family: inherit; font-size: inherit; color: var(--link); text-decoration: none; text-underline-offset: 2px; }
+    a::before { content: "["; color: #888; }
+    a::after { content: "]"; color: #888; }
+    a:hover { text-decoration: underline; }
+    a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
+    blockquote { margin: 1.75rem 0; padding-left: 1.25rem; border-left: 3px solid var(--rule); color: #555; font-style: italic; }
+    blockquote p { margin: 0; }
+    code { font-family: var(--mono); font-size: 0.9em; padding: 0.15em 0.35em; background: #f3f3f3; border-radius: 3px; }
+    pre { margin: 1.5rem 0; padding: 1rem 1.1rem; overflow-x: auto; background: #f7f7f7; border: 1px solid #e3e3e3; border-radius: 4px; line-height: 1.5; }
+    pre code { padding: 0; background: none; font-size: 0.875rem; }
+    table { margin: 1.5rem 0; border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+    th, td { padding: 0.45rem 0.8rem; border: 1px solid var(--rule); text-align: left; vertical-align: top; }
+    th { background: #f6f6f6; font-weight: 700; }
+    tbody td:first-child { width: 3.5rem; }
+
+    figure { margin: 2rem 0; }
+    figure svg { display: block; width: 100%; height: auto; }
+    figure svg text { font-family: var(--mono); }
+    figcaption { margin-top: 0.6rem; font-size: 0.85rem; line-height: 1.5; color: var(--muted); }
+    figure.poster {
+        position: relative;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(1100px, 94vw);
+    }
+    .poster-frame {
+        max-height: 72vh;
+        overflow: auto;
+        background: #fff;
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+    }
+    .poster-frame img { display: block; width: 100%; height: auto; }
+    .sim { padding: 1rem; border: 1px solid var(--rule); border-radius: 4px; background: #fafafa; }
+    .sim-help { margin: 0 0 0.9rem; font-size: 0.85rem; color: #555; }
+    .sim-nodes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+    .sim-node { display: block; width: 100%; min-height: 6.5rem; padding: 0.55rem 0.6rem; font: inherit; font-size: 0.85rem; text-align: left; color: inherit; background: #d0ebff; border: 2px solid #333; border-radius: 4px; cursor: pointer; }
+    .sim-node strong { display: block; margin-bottom: 0.15rem; }
+    .sim-node.leader { background: #d3f9d8; border-color: #2b8a3e; }
+    .sim-node.candidate { background: #fff3bf; }
+    .sim-node.down { background: #dee2e6; border-style: dashed; color: #777; }
+    .sim-node:focus-visible, .sim-buttons button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+    .sim-cells { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 0.4rem; min-height: 14px; }
+    .sim-cell { width: 14px; height: 14px; background: #fff3bf; border: 1px solid #333; }
+    .sim-cell.c { background: #51cf66; }
+    .sim-hint { margin-top: 0.4rem; font-size: 0.75rem; color: #888; }
+    .sim-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.9rem 0 0.7rem; }
+    .sim-buttons button { padding: 0.35rem 0.75rem; font: inherit; font-size: 0.85rem; color: var(--ink); background: #fff; border: 1px solid #333; border-radius: 3px; cursor: pointer; }
+    .sim-buttons button:hover { background: #f1f3f5; }
+    .sim-log { min-height: 8.5rem; padding: 0.6rem 0.8rem; font-size: 0.8rem; line-height: 1.5; white-space: pre-wrap; color: #333; background: #fff; border: 1px solid #e3e3e3; border-radius: 3px; }
+    @media (max-width: 520px) { .sim-nodes { grid-template-columns: 1fr; } .sim-node { min-height: 0; } }
+</style>
+</head>
+<body>
+<main>
+<article>
+
+<header>
+<h1>Building mini-key-value: A Distributed Key-Value Store with Raft</h1>
+
+<p>I read the <a href="https://raft.github.io/raft.pdf">Raft paper</a> a few days ago and wanted to understand it by building something that uses Raft the way real systems do. I had only read the paper, and I wanted to know it inside out and see how it works in a real system.</p>
+
+<p>I chose to build a key-value store to understand consensus. Why? At its core, a key-value store is a database. Think of Redis, though Redis is much more than a key-value store; it is just an example here. A key-value store simply stores keys and values. That is it. But the real question is how we keep the data persistent, and replication is one answer. So I chose a key-value store because it lets me understand consensus clearly.</p>
+
+<p>For the language I chose Go because of its concurrency and simple syntax.</p>
+
+<p>When I started this project I only knew how to build a key-value store, and I knew nothing about how to integrate Raft with it, though I knew the internals of Raft very well.</p>
+
+<p>I would strongly recommend reading the source code if you want to understand the blog clearly. It is here: <a href="https://github.com/aashutosh-yadav/mini-key-value">https://github.com/aashutosh-yadav/mini-key-value</a>.</p>
+</header>
+
+<h2>The stages</h2>
+
+<table>
+<thead>
+<tr><th>Stage</th><th>What I built</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>In-memory KV store with a mutex</td></tr>
+<tr><td>2</td><td>A command type plus a simple HTTP layer</td></tr>
+<tr><td>3</td><td>A proper HTTP API, <code>/status</code>, a leader-finding client</td></tr>
+<tr><td>4</td><td>Dockerize one node</td></tr>
+<tr><td>5</td><td>Wrap the store as an FSM, run single-node Raft</td></tr>
+<tr><td>6</td><td>Three nodes in Compose with join</td></tr>
+<tr><td>7</td><td>Failure testing</td></tr>
+<tr><td>8</td><td>Snapshots and restart recovery</td></tr>
+</tbody>
+</table>
+
+
+<figure>
+<svg viewBox="0 0 660 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig-overview-t fig-overview-d"><title id="fig-overview-t">The whole system</title><desc id="fig-overview-d">A client talks to a three node cluster. The leader runs the server, Raft, the state machine and the store, and replicates its log to two followers.</desc><defs><marker id="a0-fig-overview" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker><marker id="a1-fig-overview" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker><marker id="a2-fig-overview" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker><marker id="a3-fig-overview" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker></defs><rect x="10" y="120" width="110" height="60" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5"/><text x="65.0" y="141" font-size="13" text-anchor="middle" fill="#333" font-weight="700">client</text><text x="20" y="158" font-size="12" text-anchor="start" fill="#333">finds the</text><text x="20" y="172" font-size="12" text-anchor="start" fill="#333">leader</text><rect x="150" y="20" width="330" height="290" rx="4" fill="none" stroke="#1971c2" stroke-width="1.5" stroke-dasharray="6 4"/><text x="162" y="38" font-size="12" text-anchor="start" fill="#1971c2">node1 (leader), in a container</text><rect x="165" y="55" width="130" height="70" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/><text x="230.0" y="76" font-size="13" text-anchor="middle" fill="#333" font-weight="700">server</text><text x="175" y="93" font-size="12" text-anchor="start" fill="#333">HTTP API</text><rect x="325" y="55" width="140" height="70" rx="4" fill="#e5dbff" stroke="#333" stroke-width="1.5"/><text x="395.0" y="76" font-size="13" text-anchor="middle" fill="#333" font-weight="700">Raft</text><text x="335" y="93" font-size="12" text-anchor="start" fill="#333">log + votes</text><text x="335" y="107" font-size="12" text-anchor="start" fill="#333">majority rule</text><rect x="325" y="160" width="140" height="62" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/><text x="395.0" y="181" font-size="13" text-anchor="middle" fill="#333" font-weight="700">FSM</text><text x="335" y="198" font-size="12" text-anchor="start" fill="#333">Apply, Snapshot</text><text x="335" y="212" font-size="12" text-anchor="start" fill="#333">Restore</text><rect x="165" y="160" width="130" height="62" rx="4" fill="#fff3bf" stroke="#333" stroke-width="1.5"/><text x="230.0" y="181" font-size="13" text-anchor="middle" fill="#333" font-weight="700">store</text><text x="175" y="198" font-size="12" text-anchor="start" fill="#333">map + mutex</text><rect x="165" y="245" width="300" height="48" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5" stroke-dasharray="6 4"/><text x="315.0" y="265" font-size="12" text-anchor="middle" fill="#333" font-weight="700">/data volume</text><text x="175" y="282" font-size="12" text-anchor="start" fill="#333">Raft log + snapshots</text><path d="M120,150 L150,150 L150,90 L165,90" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-overview)"/><path d="M295,90 L325,90" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-overview)"/><path d="M395,125 L395,160" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-overview)"/><path d="M325,191 L295,191" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-overview)"/><path d="M230,125 L230,160" fill="none" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-overview)"/><text x="238" y="148" font-size="12" text-anchor="start" fill="#868e96">reads</text><path d="M395,222 L395,245" fill="none" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-overview)"/><rect x="520" y="30" width="130" height="100" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/><text x="585.0" y="51" font-size="13" text-anchor="middle" fill="#333" font-weight="700">node2</text><text x="530" y="68" font-size="12" text-anchor="start" fill="#333">follower</text><text x="530" y="82" font-size="12" text-anchor="start" fill="#333">same layers</text><text x="530" y="96" font-size="12" text-anchor="start" fill="#333">own volume</text><rect x="520" y="180" width="130" height="100" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/><text x="585.0" y="201" font-size="13" text-anchor="middle" fill="#333" font-weight="700">node3</text><text x="530" y="218" font-size="12" text-anchor="start" fill="#333">follower</text><text x="530" y="232" font-size="12" text-anchor="start" fill="#333">same layers</text><text x="530" y="246" font-size="12" text-anchor="start" fill="#333">own volume</text><path d="M465,80 L520,80" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-overview)"/><path d="M495,80 L495,230 L520,230" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-overview)"/><text x="490" y="58" font-size="12" text-anchor="start" fill="#555">log</text></svg>
+<figcaption>Figure 1: The system we are building. Every write is replicated by Raft, and each node applies it to its own store.</figcaption>
+</figure>
+
+<h2>Stage 1: A simple in-memory key-value store</h2>
+<p>Even if you don't know Go, you will understand this blog.</p>
+<p>Before we talk about Raft, replication, or consensus, we need something worth replicating. That something is the key-value store itself.</p>
+<p>Stage 1 is deliberately small. The store lives in its own package so the later stages can reuse it, and it comes with tests for the basic behaviour: setting a key, getting it back, overwriting it, deleting it, asking for a key that does not exist, and many writers hitting the store at the same time. Those tests are where the real lesson of this stage shows up.</p>
+<h3>What is a key-value store, really?</h3>
+<p>A key-value store is the simplest useful database. It is just a collection of pairs: a key, and the value attached to that key. You give it a key, it gives you back the value. You give it a key and a value, it remembers them. You give it a key and ask it to forget, it removes the pair.</p>
+<p>There is no schema, no query language, no joins, and no relationships. That sounds limiting, but it is exactly why it is a good place to start. Redis is the famous example, though Redis does far more than key-value storage. The point is that the core idea is small enough to hold in your head, so we can spend our attention on the harder question: how do we keep this data safe and consistent when things go wrong?</p>
+<h3>Why start in memory?</h3>
+<p>The first version keeps everything in a map, which is the language's built-in dictionary. A map gives us average constant-time lookup, insert, and delete, and it needs almost no code to get working.</p>
+<p>This is a deliberate choice, not a final design. An in-memory store has obvious limits:</p>
+<ul>
+<li>If the process crashes or restarts, all data is gone.</li>
+<li>The data has to fit in RAM.</li>
+<li>Only one process on one machine can use it.</li>
+</ul>
+<p>But those limits are useful at this stage. They let us build and test the core behaviour of the store before adding persistence, networking, and replication. Each later stage chips away at one of these limits.</p>
+<h3>The first real problem: concurrency</h3>
+<p>The moment more than one goroutine uses the store — a goroutine is just a lightweight thread that Go runs for us, and the stage 1 tests deliberately start a hundred writers at once — many operations can touch it concurrently. Later, an HTTP server will make that even more obvious: every request is handled independently, so several requests can arrive and hit the store at the same time.</p>
+<p>That is where the naive version breaks. A map is not safe when one part of the program reads it while another part writes to it. Concurrent writes can corrupt the map's internal state, and concurrent read and write can produce inconsistent results. In Go this can even crash the whole process at runtime. Two goroutines writing the same key at the same time can also silently lose one of the updates, depending on who finishes last.</p>
+<p>This is a race condition: the result depends on the unpredictable timing of the operations, not on the logic of the program.</p>
+<h3>The mutex: one key to the room</h3>
+<p>The fix is mutual exclusion — a mutex. We put a lock around every access to the map. A goroutine that wants to read or write must first take the lock, and it must release the lock when it is done. While one goroutine holds the lock, every other goroutine waits.</p>
+<p>Think of it as a single key to a room. Only the person holding the key can enter. Everyone else waits outside until the key is returned. That guarantees that only one operation touches the map at a time, so the map is never read while it is being written.</p>
+<p>There is a cost. One global lock means every operation is serialised, even reads that could safely happen together. For this stage that is fine: correctness first, speed later.</p>
+
+<figure>
+<svg viewBox="0 0 660 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig-s1-t fig-s1-d"><title id="fig-s1-t">Goroutines, a mutex and a map</title><desc id="fig-s1-d">Three goroutines want to use the map. The mutex lets only one of them in at a time.</desc><defs><marker id="a0-fig-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker><marker id="a1-fig-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker><marker id="a2-fig-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker><marker id="a3-fig-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker></defs><rect x="10" y="20" width="130" height="52" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5"/><text x="75.0" y="41" font-size="13" text-anchor="middle" fill="#333" font-weight="700">goroutine 1</text><text x="20" y="58" font-size="12" text-anchor="start" fill="#333">Set(a, 1)</text><rect x="10" y="90" width="130" height="52" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5"/><text x="75.0" y="111" font-size="13" text-anchor="middle" fill="#333" font-weight="700">goroutine 2</text><text x="20" y="128" font-size="12" text-anchor="start" fill="#333">Get(a)</text><rect x="10" y="160" width="130" height="52" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5"/><text x="75.0" y="181" font-size="13" text-anchor="middle" fill="#333" font-weight="700">goroutine 3</text><text x="20" y="198" font-size="12" text-anchor="start" fill="#333">Delete(b)</text><rect x="230" y="30" width="180" height="150" rx="4" fill="#e5dbff" stroke="#333" stroke-width="1.5"/><text x="320.0" y="51" font-size="13" text-anchor="middle" fill="#333" font-weight="700">sync.Mutex</text><text x="240" y="68" font-size="12" text-anchor="start" fill="#333">Lock()</text><text x="240" y="82" font-size="12" text-anchor="start" fill="#333">  change the map</text><text x="240" y="96" font-size="12" text-anchor="start" fill="#333">Unlock()</text><text x="240" y="110" font-size="12" text-anchor="start" fill="#333"></text><text x="240" y="124" font-size="12" text-anchor="start" fill="#333">one goroutine</text><text x="240" y="138" font-size="12" text-anchor="start" fill="#333">inside at a time</text><rect x="480" y="30" width="170" height="150" rx="4" fill="#fff3bf" stroke="#333" stroke-width="1.5"/><text x="565.0" y="50" font-size="12" text-anchor="middle" fill="#333" font-weight="700">map[string]string</text><text x="490" y="67" font-size="12" text-anchor="start" fill="#333">name: ashutosh</text><text x="490" y="81" font-size="12" text-anchor="start" fill="#333">city:  pune</text><text x="490" y="95" font-size="12" text-anchor="start" fill="#333">...</text><path d="M140,46 L230,80" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s1)"/><path d="M140,116 L230,112" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s1)"/><path d="M140,186 L230,140" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s1)"/><path d="M410,105 L480,105" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s1)"/><text x="422" y="94" font-size="12" text-anchor="start" fill="#555">safe</text><text x="330" y="232" font-size="12" text-anchor="middle" fill="#e03131">Without the lock Go stops the program: fatal error: concurrent map writes</text></svg>
+<figcaption>Figure 2: Every operation takes the lock, touches the map, and releases the lock.</figcaption>
+</figure>
+<h3>What this stage does not solve</h3>
+<p>It is important to be honest about what this version is not:</p>
+<ul>
+<li>It is not persistent. A restart wipes everything.</li>
+<li>It is not replicated. There is exactly one copy of the data.</li>
+<li>It has no consensus. There is no concept of a leader or a majority.</li>
+<li>It has no ordering guarantee across clients beyond whatever order the lock happens to allow.</li>
+<li>It has no failure handling. If the process dies, the data dies with it.</li>
+</ul>
+<p>Those are not bugs to fix in stage 1. They are the questions the rest of the project exists to answer.</p>
+<h3>Why this stage matters for Raft</h3>
+<p>Here is the key idea that connects this stage to everything that follows: the store is the state machine.</p>
+<p>Raft does not store your keys and values. Raft only agrees on an ordered log of commands, such as "set this key to this value" or "delete this key". Each node then feeds that same log, in the same order, into its own copy of this store. If every copy starts from the same state and applies the same commands in the same order, every copy ends up in the same state.</p>
+<p>So the store must be deterministic and correct when commands are applied one at a time. That is exactly what this stage gives us. The mutex makes the store safe to use from many goroutines, and the simple command semantics make it predictable. Once we trust this piece, replication becomes a question of ordering commands rather than a question of how a map works.</p>
+<p>That is the foundation.</p>
+<p>In the next stage we turn operations into data and put an HTTP layer in front of the store, so other programs can talk to it.</p>
+<h2>Stage 2: Turning operations into commands, and putting HTTP in front</h2>
+<p>At the end of stage 1 we had a store that worked, but only inside its own program. A store that cannot be reached over the network is a library, not a service. Stage 2 does two things: it gives the store a door, and it changes the way we describe operations.</p>
+<h3>Giving the store a door</h3>
+<p>The first job is to expose the store so other programs can use it. We choose HTTP because it is simple, ubiquitous, and easy to inspect. You can talk to the server with a browser, with curl, or with any language that can make an HTTP request. There is no special client library to write before we can test anything.</p>
+<p>HTTP is not the fastest option, and it is not the only option. We could have used raw TCP or gRPC. But at this stage the goal is not performance. The goal is to make every operation visible and easy to reason about.</p>
+<p>The server is an adapter. It understands HTTP, translates each request into an operation on the store, and translates the result back into a response. The store itself stays unaware that HTTP exists. </p>
+<h3>The shape of the API</h3>
+<p>The API is built around keys. A key lives in the URL path, and the HTTP method says what to do with it:</p>
+<ul>
+<li><strong>GET</strong> reads the value for a key.</li>
+<li><strong>PUT</strong> writes a value for a key, creating it or overwriting it.</li>
+<li><strong>DELETE</strong> removes a key.</li>
+</ul>
+<p>A write carries its value in a small JSON body, while the key comes from the path. That is a convention, not magic. It keeps the URL identifying the thing, and the body carrying the new state of that thing.</p>
+<p>Why PUT instead of POST? PUT has a useful meaning: "make the resource at this URL have this value." Sending the same PUT twice leaves the store in the same state as sending it once. DELETE has the same property. GET does not change anything at all. These are the ideas of safe and idempotent operations, and they matter because networks lose responses. A client that does not hear back will retry. An operation that is safe to repeat is much easier to live with.</p>
+<p>This stage is deliberately basic. Every response comes back with a 200 status and a plain-text message, even when the key is missing or the method is unsupported. The API works, but it does not yet tell the client the truth about what happened. That is a stage 3 problem.</p>
+<h3>The important idea: an operation becomes data</h3>
+<p>In stage 1, an operation was a function call. A function call is ephemeral. It exists while it runs, inside one process, with its arguments in memory. You cannot put it in a log, send it to another machine, or replay it tomorrow.</p>
+<p>A command is different. It is a small piece of plain data: what to do (set or delete), which key it applies to, and for a set, which value to store. Because it is data, it can be serialized, sent over a network, written to disk, placed in an ordered log, and applied later. It exists independently of the program that created it and the machine that executes it.</p>
+<p>This is the most important conceptual shift in the whole project. Raft does not replicate function calls. It replicates commands. Before this stage, "set x to 1" was something a program did. After this stage, "set x to 1" is a thing that can be passed around, stored, and replayed.</p>
+
+<figure>
+<svg viewBox="0 0 660 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig-s2-t fig-s2-d"><title id="fig-s2-t">An operation becomes a command</title><desc id="fig-s2-d">A curl request reaches the HTTP handler, which builds a Command and passes it to the store's Apply.</desc><defs><marker id="a0-fig-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker><marker id="a1-fig-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker><marker id="a2-fig-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker><marker id="a3-fig-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker></defs><rect x="10" y="95" width="90" height="50" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5"/><text x="55.0" y="116" font-size="13" text-anchor="middle" fill="#333" font-weight="700">curl</text><rect x="130" y="55" width="140" height="130" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/><text x="200.0" y="76" font-size="13" text-anchor="middle" fill="#333" font-weight="700">HTTP handler</text><text x="140" y="93" font-size="12" text-anchor="start" fill="#333">PUT /keys/name</text><text x="140" y="107" font-size="12" text-anchor="start" fill="#333">body: {value}</text><text x="140" y="121" font-size="12" text-anchor="start" fill="#333"></text><text x="140" y="135" font-size="12" text-anchor="start" fill="#333">builds a</text><text x="140" y="149" font-size="12" text-anchor="start" fill="#333">Command</text><rect x="305" y="40" width="190" height="160" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/><text x="400.0" y="61" font-size="13" text-anchor="middle" fill="#333" font-weight="700">Command</text><text x="315" y="78" font-size="12" text-anchor="start" fill="#333">Op:    set</text><text x="315" y="92" font-size="12" text-anchor="start" fill="#333">Key:   name</text><text x="315" y="106" font-size="12" text-anchor="start" fill="#333">Value: ashutosh</text><text x="315" y="120" font-size="12" text-anchor="start" fill="#333"></text><text x="315" y="134" font-size="12" text-anchor="start" fill="#333">plain data. It can</text><text x="315" y="148" font-size="12" text-anchor="start" fill="#333">be sent, stored</text><text x="315" y="162" font-size="12" text-anchor="start" fill="#333">and replayed.</text><rect x="530" y="75" width="120" height="90" rx="4" fill="#fff3bf" stroke="#333" stroke-width="1.5"/><text x="590.0" y="96" font-size="13" text-anchor="middle" fill="#333" font-weight="700">store</text><text x="540" y="113" font-size="12" text-anchor="start" fill="#333">Apply(cmd)</text><text x="540" y="127" font-size="12" text-anchor="start" fill="#333">set / delete</text><path d="M100,120 L130,120" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s2)"/><path d="M270,120 L305,120" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s2)"/><path d="M495,120 L530,120" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s2)"/><text x="330" y="245" font-size="12" text-anchor="middle" fill="#555">Reads skip the command: GET calls store.Get directly.</text></svg>
+<figcaption>Figure 3: Writes become a Command before they reach the store. A function call can't be replicated, but data can.</figcaption>
+</figure>
+<h3>One entry point for every change</h3>
+<p>Along with the command comes a single apply path. Every mutation now goes through the same place: take a command, look at its operation, and perform it on the store. This is more than refactoring. It gives us one narrow door through which state can change.</p>
+<p>That matters because replication is ultimately about ordering. If every change enters through the same door, we can later put a log in front of that door and make every node walk through the same sequence of commands. If changes could happen through many different paths, there would be no single sequence to agree on.</p>
+<p>The apply path also validates. An unknown operation is an error, not something to silently ignore. In a single process that is just good hygiene. In a replicated system it is essential: if a bad command reaches the log, every node must agree that it is bad instead of quietly diverging from the others.</p>
+<p>A store that behaves deterministically can be copied. A store that does not cannot, no matter how good the network is.</p>
+<h3>The HTTP layer stays thin</h3>
+<p>The handler's job is deliberately boring: read the method, the path, and the body, build a command, hand it to the apply path, and write a response. There is no business logic in the HTTP layer.</p>
+<p>That thinness is a design choice. Later, the handler will not talk to the local store directly. It will submit the command to Raft, and Raft will decide when and in what order the command is applied. </p>
+<h3>What this stage still does not solve</h3>
+<ul>
+<li>There is still one node and one copy of the data.</li>
+<li>There is still no persistence. A restart wipes everything.</li>
+<li>There is no consensus, no leader, and no ordering across multiple machines.</li>
+<li>The HTTP behaviour is incomplete. Status codes, content types, and structured errors are missing, and a missing key looks too much like a success.</li>
+<li>There is no authentication, no TLS, no request size limit, and no graceful shutdown.</li>
+<li>Two concurrent writers still get last-write-wins behaviour. The mutex keeps the map safe, but it does not give us versions or conditional writes.</li>
+</ul>
+<p>None of these are surprises. They are the next set of questions.</p>
+<h3>Why this stage matters for Raft</h3>
+<p>Now a client request can become a command. A leader can append that command to its log, send the log to the followers, and every node can apply the same command through the same apply path in the same order. The store is still the state machine from stage 1. The command is the input. HTTP is just how the input arrives.</p>
+<p>That is the bridge. Operations stopped being calls and became data. Once that is true, agreement becomes possible.</p>
+<h2>Stage 3: An honest API and a leader-aware client</h2>
+<p>Stage 2 gave us an API that worked, but it was not honest. Every response came back as a 200, even when the key was missing or the request was malformed. There was also no way to ask a node who it was or who was in charge.</p>
+<p>Stage 3 fixes that: it makes the HTTP layer tell the truth, adds a status endpoint, and gives us a real client.</p>
+<h3>HTTP status codes are part of the contract</h3>
+<p>A response is not just a body. It is a status code, a set of headers, and a body. The status code is the part that other software reads first. A browser, a load balancer, a retry library, and a monitoring system all make decisions based on it. If a missing key returns 200 with the words "key not found" in the body, all of that software sees a success. Only a human reading the body knows otherwise.</p>
+<p>So the API gets specific:</p>
+<ul>
+<li>A missing key is <strong>404 Not Found</strong>.</li>
+<li>An empty key is <strong>400 Bad Request</strong>.</li>
+<li>A body that is not valid JSON is <strong>400 Bad Request</strong>.</li>
+<li>A method the endpoint does not support is <strong>405 Method Not Allowed</strong>.</li>
+<li>A failure while applying a valid command is <strong>500 Internal Server Error</strong>.</li>
+</ul>
+<p>A successful read returns JSON with the value and the correct content type, so the client does not have to guess how to parse it. A successful write or delete still returns a small confirmation.</p>
+<p>None of this changes what the store does. It changes how honestly the server reports what happened. That distinction matters more than it sounds: an API that lies is worse than an API that fails, because the failure gets buried inside a success.</p>
+<h3>Testing the handler without a network</h3>
+<p>Once the HTTP layer has real behaviour, it needs real tests. The important trick is that an HTTP handler is just a function that takes a request and writes a response. It does not need a socket, a port, or a running server to be tested. The tests build requests in memory, pass them to the handler, and inspect the recorded status code and body.</p>
+<p>That gives us fast, deterministic tests for the cases that matter: put then get, missing key, bad JSON, empty key, delete then get, wrong method, and status. No port conflicts, no sleeping, no flaky network. The same handler is then used by the real server, so the thing under test is the thing that ships.</p>
+<h3>/status: a node should describe itself</h3>
+<p>The new status endpoint answers three questions: which node am I talking to, what state is it in, and who is the leader?</p>
+<p>At this stage there is no Raft, so there is no real leader. Every node simply says "I am the leader" and points at itself. That is a deliberate placeholder, not a claim about reality. The point is to define the shape of the answer before the machinery exists to fill it in.</p>
+<p>This is a useful way to build: define the interface first, then replace the fake implementation with the real one. The client can be written and tested against the placeholder. When Raft arrives, the status endpoint keeps the same shape, but the values start coming from the actual consensus state instead of a hardcoded string.</p>
+<p>The status endpoint also gives operators and load balancers something to ask. A node that cannot answer is a node that should probably not receive traffic. Health checking grows from the same idea.</p>
+<h3>A client that finds the leader</h3>
+<p>Until this stage, curl was the client. That is fine for a demo, but it does not prove the API is usable by another program. So stage 3 adds a small command-line client with three verbs: set, get, and delete.</p>
+<p>The interesting part is not the verbs. It is how the client chooses where to send them. The client takes a list of node addresses, asks each one for its status, and sends the operation to the node that claims to be the leader. With one node this is trivial, but the shape is already correct for a cluster. The client is not hardcoded to one address, and it does not need to know the topology in advance. It discovers the leader at runtime.</p>
+<p>There are limits. It picks the first leader it finds, and it does not retry if the leader dies between the status check and the actual request. Those are acceptable for now. The important step is that leader discovery is a client concern, not something baked into the server address.</p>
+<p>Keeping the client as a separate program also forces the API to stand on its own. If the client can use it from outside the server package, so can any other program.</p>
+
+<figure>
+<svg viewBox="0 0 660 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig-s3-t fig-s3-d"><title id="fig-s3-t">A client that finds the leader</title><desc id="fig-s3-d">The client asks every node for its status and sends its request to the node that says it is the leader.</desc><defs><marker id="a0-fig-s3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker><marker id="a1-fig-s3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker><marker id="a2-fig-s3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker><marker id="a3-fig-s3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker></defs><rect x="10" y="70" width="160" height="160" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5"/><text x="90.0" y="91" font-size="13" text-anchor="middle" fill="#333" font-weight="700">client</text><text x="20" y="108" font-size="12" text-anchor="start" fill="#333">1. GET /status on</text><text x="20" y="122" font-size="12" text-anchor="start" fill="#333">   each node</text><text x="20" y="136" font-size="12" text-anchor="start" fill="#333">2. pick the one</text><text x="20" y="150" font-size="12" text-anchor="start" fill="#333">   that says</text><text x="20" y="164" font-size="12" text-anchor="start" fill="#333">   "leader"</text><text x="20" y="178" font-size="12" text-anchor="start" fill="#333">3. send the request</text><text x="20" y="192" font-size="12" text-anchor="start" fill="#333">   to that node</text><rect x="340" y="20" width="160" height="70" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/><text x="420.0" y="41" font-size="13" text-anchor="middle" fill="#333" font-weight="700">node1</text><text x="350" y="58" font-size="12" text-anchor="start" fill="#333">state: leader</text><rect x="340" y="115" width="160" height="70" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/><text x="420.0" y="136" font-size="13" text-anchor="middle" fill="#333" font-weight="700">node2</text><text x="350" y="153" font-size="12" text-anchor="start" fill="#333">state: follower</text><rect x="340" y="210" width="160" height="70" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/><text x="420.0" y="231" font-size="13" text-anchor="middle" fill="#333" font-weight="700">node3</text><text x="350" y="248" font-size="12" text-anchor="start" fill="#333">state: follower</text><path d="M170,120 L340,55" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s3)"/><path d="M170,150 L340,150" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s3)"/><path d="M170,180 L340,245" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s3)"/><text x="200" y="122" font-size="12" text-anchor="start" fill="#555">GET /status</text><path d="M500,55 L535,55" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s3)"/><text x="540" y="52" font-size="12" text-anchor="start" fill="#2b8a3e">writes</text><text x="540" y="66" font-size="12" text-anchor="start" fill="#2b8a3e">go here</text></svg>
+<figcaption>Figure 4: Leader discovery. With one node the answer never changes. In a cluster it is how the client finds the node that accepts writes.</figcaption>
+</figure>
+<h3>What this stage still does not solve</h3>
+<ul>
+<li>There is still one node and one copy of the data.</li>
+<li>There is still no persistence. Restarting the process wipes the store.</li>
+<li>The status endpoint always says "leader", which is a placeholder and will be wrong as soon as there is more than one node.</li>
+<li>The client finds a leader once, but has no retry or failover if that leader disappears.</li>
+<li>There is no consensus, no replicated log, and no snapshots.</li>
+<li>The node still needs Go and the source code on the machine to run. Packaging it so it can run anywhere is the next stage.</li>
+</ul>
+<h3>Why this stage matters for Raft</h3>
+<p>The API contract is now stable. A client can ask who leads, send a command to that node, and get an honest answer about what happened.</p>
+<p>Most importantly, the hardcoded leader is a seam. It is the exact place where real consensus will plug in. When Raft arrives, the status endpoint reports the real state, and the server stops pretending that every node is the leader. The client barely has to change, because it was already written to discover a leader instead of assuming one.</p>
+<p>That is the pattern for the rest of the project: define the contract, fake the part that does not exist yet, and replace the fake with the real thing when the next stage arrives.</p>
+<h2>Stage 4: Dockerize one node</h2>
+<p>Stage 3 ended with a node that works, but only on a machine with Go installed and the source code present. That is the oldest problem in software: it works on my machine. A different machine may have a different Go version, a different operating system, a different directory layout, or a port that is already taken.</p>
+<p>Stage 4 is about packaging. It does not add any distributed-systems behaviour. It makes the node a repeatable unit that can run the same way on a laptop, a server, or a CI machine.</p>
+<h3>Why a container?</h3>
+<p>A Go program needs more than the compiled binary to run well. It needs an operating system, a filesystem, network access, and the right configuration. A container packages the program and the minimum runtime it needs into an image. The image is the blueprint; a container is a running instance of that blueprint.</p>
+<p>Containers are often compared to virtual machines, but they are not the same thing. A virtual machine runs an entire operating system with its own kernel. A container shares the host's kernel and isolates the process using namespaces and limits. That makes containers much lighter and faster to start, but it also means a container is not as strong a security boundary as a virtual machine. For running our own trusted node, that trade-off is fine.</p>
+<p>The practical benefit is reproducibility. The same image runs the same binary with the same files in the same places. The host only needs a container runtime, not a Go toolchain.</p>
+<p>An image is built in layers, and Docker caches those layers. That is why the order of the build steps matters: a step that changes often should come after a step that changes rarely, so the expensive work can be reused.</p>
+<h3>The multi-stage build</h3>
+<p>This project uses a multi-stage build. The first stage starts from a full Go image, copies the source in, and compiles the binary. The second stage starts from a small base image and copies only the binary from the first stage.</p>
+<p>The compiler, the source code, the module cache, and the build tools never reach the final image. That gives us a much smaller image, a faster pull, and less software that could have a vulnerability. The final image contains the program and almost nothing else.</p>
+<p>The build also disables cgo. That produces a self-contained binary which does not depend on the host's C library. A normal dynamically linked program expects a particular C library to exist on the machine. A static binary carries everything it needs, so it can run on a tiny base image without a full Linux userland.</p>
+<p>There is a trade-off: some Go libraries need cgo, and those would not work in this setup. This project does not need them, so the static build is the simpler and safer choice.</p>
+<h3>Keeping the build context small</h3>
+<p>Docker does not build from a single file. It sends a build context, which is the directory around the Dockerfile, to the build daemon. If that directory contains Git history, local data, the blog, or old build output, all of it gets sent even if the image never uses it.</p>
+<p>The <code>.dockerignore</code> file fixes that. It keeps Git history, local data, the blog, the README, and other non-build files out of the context. A smaller context means a faster build, and it also means local data does not accidentally get baked into an image.</p>
+<p>The image should contain the program, not the developer's workspace.</p>
+<h3>Running the image</h3>
+<p>A few Docker details are easy to misunderstand:</p>
+<ul>
+<li><strong>EXPOSE does not publish a port.</strong> It documents which port the program listens on. Publishing happens when the container is run and a host port is mapped to a container port.</li>
+<li><strong>ENTRYPOINT is the program.</strong> It is what actually runs.</li>
+<li><strong>CMD provides default arguments.</strong> They can be overridden at run time.</li>
+</ul>
+<p>That separation is what makes the image reusable. The program is fixed, but its arguments are not. The node's identity and port are flags, not constants baked into the image. The same image can run as node1 on one port and node2 on another without rebuilding.</p>
+<p>This is a small detail with a large consequence. A cluster is not made of different programs. It is made of identical programs with different identities. The container gives us the identical part; the flags give us the identity.</p>
+
+<figure>
+<svg viewBox="0 0 660 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig-s4-t fig-s4-d"><title id="fig-s4-t">From Dockerfile to a running container</title><desc id="fig-s4-d">A Dockerfile is built into an image, the image is run as a container, and a port and a volume connect it to the outside.</desc><defs><marker id="a0-fig-s4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker><marker id="a1-fig-s4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker><marker id="a2-fig-s4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker><marker id="a3-fig-s4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker></defs><rect x="10" y="20" width="190" height="130" rx="4" fill="#ffe3e3" stroke="#333" stroke-width="1.5"/><text x="105.0" y="41" font-size="13" text-anchor="middle" fill="#333" font-weight="700">Dockerfile</text><text x="20" y="58" font-size="12" text-anchor="start" fill="#333">stage 1: golang</text><text x="20" y="72" font-size="12" text-anchor="start" fill="#333">  go build -&gt; binary</text><text x="20" y="86" font-size="12" text-anchor="start" fill="#333">stage 2: alpine</text><text x="20" y="100" font-size="12" text-anchor="start" fill="#333">  copy the binary</text><rect x="250" y="35" width="150" height="100" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/><text x="325.0" y="56" font-size="13" text-anchor="middle" fill="#333" font-weight="700">image</text><text x="260" y="73" font-size="12" text-anchor="start" fill="#333">small: only the</text><text x="260" y="87" font-size="12" text-anchor="start" fill="#333">binary, no</text><text x="260" y="101" font-size="12" text-anchor="start" fill="#333">compiler</text><path d="M200,85 L250,85" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s4)"/><text x="207" y="72" font-size="12" text-anchor="start" fill="#555">build</text><rect x="450" y="20" width="200" height="150" rx="4" fill="#d0ebff" stroke="#1971c2" stroke-width="1.5" stroke-dasharray="6 4"/><text x="550" y="40" font-size="13" text-anchor="middle" fill="#1971c2" font-weight="700">container</text><text x="460" y="68" font-size="12" text-anchor="start" fill="#333">listens on :8080</text><text x="460" y="100" font-size="12" text-anchor="start" fill="#e03131">data lives in memory,</text><text x="460" y="115" font-size="12" text-anchor="start" fill="#e03131">lost on restart</text><path d="M400,85 L450,85" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s4)"/><text x="407" y="72" font-size="12" text-anchor="start" fill="#555">run</text><rect x="10" y="230" width="190" height="60" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5"/><text x="105.0" y="251" font-size="13" text-anchor="middle" fill="#333" font-weight="700">your laptop</text><text x="20" y="268" font-size="12" text-anchor="start" fill="#333">localhost:8080</text><path d="M200,260 L430,260 L430,150 L450,150" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s4)"/><text x="215" y="248" font-size="12" text-anchor="start" fill="#555">-p 8080:8080</text><rect x="450" y="230" width="200" height="70" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5" stroke-dasharray="6 4"/><text x="550.0" y="251" font-size="13" text-anchor="middle" fill="#333" font-weight="700">volume</text><text x="460" y="268" font-size="12" text-anchor="start" fill="#333">outlives the</text><text x="460" y="282" font-size="12" text-anchor="start" fill="#333">container (/data)</text><path d="M550,170 L550,230" fill="none" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-s4)"/><text x="560" y="205" font-size="12" text-anchor="start" fill="#555">-v</text></svg>
+<figcaption>Figure 5: An image is the package, a container is a running copy of it. The port mapping is host:container.</figcaption>
+</figure>
+<h3>What this stage still does not solve</h3>
+<ul>
+<li>Docker does not make the system distributed. There is still one node and one copy of the data.</li>
+<li>Docker does not add persistence. Restarting the container still wipes the in-memory store.</li>
+<li>There is no data volume yet, so there is nowhere durable to put a log or a snapshot.</li>
+<li>There is no health check, no resource limit, and no non-root user. The base image tags are floating rather than pinned.</li>
+<li>There is no orchestration. Running three containers by hand would work, but it would be tedious and easy to get wrong.</li>
+<li>The image still depends on the network to pull base images and Go modules when it is built.</li>
+</ul>
+<h3>Why this stage matters for Raft</h3>
+<p>Raft needs several identical processes, each with its own identity and its own stable address. A container gives us a repeatable unit to launch. Flags give each copy its identity. Without that, every experiment with three nodes would depend on three hand-built local environments.</p>
+<p>Packaging also makes failure testing possible. Killing and restarting a container becomes a simple, repeatable action. That is exactly what we will need when we start testing what happens when a node dies.</p>
+<p>Docker is not consensus. It is the thing that makes the consensus experiment reproducible. With a repeatable unit in hand, the next stage can finally put Raft inside it.</p>
+<h2>Stage 5: Wrapping the store as a state machine and running single-node Raft</h2>
+<p>Stage 4 gave us a node that could run anywhere. It still had no consensus. Every write went straight into the map, and the status endpoint was still pretending that the only node was the leader.</p>
+<p>Stage 5 is the first real Raft stage. The store becomes a state machine, and a real Raft node drives it.</p>
+<h3>Why use a Raft library?</h3>
+<p>Raft is easy to describe and hard to get right. Elections, terms, log matching, commitment, persistence, snapshots, and membership changes all have edge cases. A bug in any of them can lose data or produce two leaders.</p>
+<p>This project uses the Hashicorp Raft library instead of writing the protocol from scratch. That is not cheating. Real systems use libraries for the same reason. The interesting work here is not reimplementing the paper. It is drawing the boundary between consensus and the application, and making the application behave in a way consensus can trust.</p>
+<p>The library handles the protocol. We provide the state machine, the durable storage locations, the network transport, and the decision about when to bootstrap a new cluster.</p>
+<h3>The state machine contract</h3>
+<p>Raft does not know what a key or a value is. It only agrees on an ordered sequence of bytes. The application has to turn those bytes into state.</p>
+<p>That is what a finite state machine is in this context: a deterministic program with three jobs.</p>
+<ol>
+<li><strong>Apply a committed command.</strong> Take the bytes Raft agreed on, decode them into a command, and change the store.</li>
+<li><strong>Take a snapshot.</strong> Produce a copy of the entire state at one moment, so Raft can throw away old log entries.</li>
+<li><strong>Restore a snapshot.</strong> Replace the entire state with the snapshot's contents, so a node can catch up or recover after a restart.</li>
+</ol>
+<p>The store from stage 1 is still the state. The FSM is the adapter that lets Raft drive it.</p>
+<p>Apply must be deterministic. Given the same command and the same starting state, it must always produce the same result. No clock, no randomness, no calls to another service. This is the same rule from stage 2, but now it is enforced by the architecture: every node will run this code on the same commands and must end up in the same state.</p>
+<p>Apply also has to be honest about bad input. If the bytes cannot be decoded into a valid command, it returns an error instead of silently doing nothing. In a replicated log, silent failure is worse than a visible error, because different nodes could otherwise drift apart without anyone noticing.</p>
+<h3>Snapshots, briefly</h3>
+<p>A log that only grows is a log that eventually fills the disk and makes every restart slow. A snapshot is a point-in-time copy of the state. Once a snapshot exists, Raft no longer needs the log entries that produced it.</p>
+<p>Taking the snapshot should be fast. The FSM copies the map while holding the lock, then lets Raft serialize and write that copy in the background. If snapshotting held the store lock while writing to disk, every write would stall.</p>
+<p>Restoring is the opposite. The snapshot is authoritative for the moment it was taken, so restoring replaces the entire store rather than merging into it. If the old data stayed around, the node would end up with a state that never existed.</p>
+<p>This stage implements the basic snapshot contract. Tuning when snapshots happen, and testing full restart recovery, comes later.</p>
+<h3>The pieces a Raft node needs</h3>
+<p>A Raft node is more than the protocol. It needs durable places to put things and a way to talk to other nodes.</p>
+<ul>
+<li><strong>An identity.</strong> Every node needs a unique name. That name is how the cluster refers to it.</li>
+<li><strong>A log store.</strong> The ordered log of commands, plus the current term and this node's vote. These must survive a crash. This project stores them in a BoltDB file.</li>
+<li><strong>A snapshot store.</strong> A place for snapshot files. Raft keeps a few of the newest ones and discards older ones.</li>
+<li><strong>A transport.</strong> Raft nodes talk to each other over TCP. This is separate from the HTTP port because it is a different kind of traffic with different timeouts and different trust assumptions.</li>
+<li><strong>A data directory.</strong> One folder that holds the log, the snapshots, and the node's durable identity. If this folder is lost, the node's Raft state is lost.</li>
+</ul>
+<p>There is also a subtle bootstrap rule. Bootstrapping means creating a new cluster, not starting a node. It should happen exactly once, on the very first start. If a node restarts and already has Raft state on disk, it must not bootstrap again. Otherwise it would try to create a new cluster on top of an existing one.</p>
+<p>For this stage, the first start creates a cluster containing only this node. A cluster of one has a majority of one, so the node can elect itself leader and commit entries without waiting for anyone else.</p>
+<h3>The write path, end to end</h3>
+<p>A write now takes a longer route than it did in stage 3.</p>
+<p>The HTTP handler receives a PUT or DELETE, builds a command, and turns it into JSON bytes. It hands those bytes to Raft. If this node is the leader, Raft appends the entry to its log and works to commit it. In a single-node cluster, the majority is just this node, so commitment happens quickly. But the entry still goes through the log, the term, and the commit index. It is real Raft, not a shortcut.</p>
+<p>Once the entry is committed, Raft calls the state machine's apply function. Only then does the store change. The HTTP handler waits for that whole sequence before replying. The client is not told "ok" until the command is committed and applied.</p>
+<p>That ordering is the important part. The response means the write is durable in the Raft log and reflected in the state machine, not merely received by the server.</p>
+<p>If the state machine rejects the command, the handler returns an error. If this node is not the leader, the handler returns a service-unavailable response instead of pretending the write succeeded.</p>
+
+<figure>
+<svg viewBox="0 0 660 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig-s5-t fig-s5-d"><title id="fig-s5-t">The write path through Raft</title><desc id="fig-s5-d">A write goes from the server to raft.Apply, is committed by a majority, applied by the FSM to the store. Raft keeps its log and snapshots on a volume.</desc><defs><marker id="a0-fig-s5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker><marker id="a1-fig-s5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker><marker id="a2-fig-s5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker><marker id="a3-fig-s5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker></defs><rect x="10" y="60" width="135" height="100" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/><text x="77.5" y="81" font-size="13" text-anchor="middle" fill="#333" font-weight="700">server</text><text x="20" y="98" font-size="12" text-anchor="start" fill="#333">PUT / DELETE</text><text x="20" y="112" font-size="12" text-anchor="start" fill="#333">-&gt; Command</text><text x="20" y="126" font-size="12" text-anchor="start" fill="#333">-&gt; JSON bytes</text><rect x="190" y="60" width="155" height="100" rx="4" fill="#e5dbff" stroke="#333" stroke-width="1.5"/><text x="267.5" y="81" font-size="13" text-anchor="middle" fill="#333" font-weight="700">Raft</text><text x="200" y="98" font-size="12" text-anchor="start" fill="#333">append to the log</text><text x="200" y="112" font-size="12" text-anchor="start" fill="#333">majority has it:</text><text x="200" y="126" font-size="12" text-anchor="start" fill="#333">COMMITTED</text><rect x="390" y="60" width="120" height="100" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/><text x="450.0" y="81" font-size="13" text-anchor="middle" fill="#333" font-weight="700">FSM</text><text x="400" y="98" font-size="12" text-anchor="start" fill="#333">Apply:</text><text x="400" y="112" font-size="12" text-anchor="start" fill="#333">bytes -&gt;</text><text x="400" y="126" font-size="12" text-anchor="start" fill="#333">Command</text><rect x="550" y="60" width="100" height="100" rx="4" fill="#fff3bf" stroke="#333" stroke-width="1.5"/><text x="600.0" y="81" font-size="13" text-anchor="middle" fill="#333" font-weight="700">store</text><text x="560" y="98" font-size="12" text-anchor="start" fill="#333">map + mutex</text><text x="560" y="112" font-size="12" text-anchor="start" fill="#333">changed</text><path d="M145,110 L190,110" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s5)"/><path d="M345,110 L390,110" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s5)"/><path d="M510,110 L550,110" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s5)"/><text x="167" y="104" font-size="13" text-anchor="middle" fill="#333" font-weight="700">1</text><text x="367" y="104" font-size="13" text-anchor="middle" fill="#333" font-weight="700">2</text><text x="530" y="104" font-size="13" text-anchor="middle" fill="#333" font-weight="700">3</text><path d="M77,60 L77,28 L600,28 L600,60" fill="none" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-s5)"/><text x="210" y="20" font-size="12" text-anchor="start" fill="#868e96">reads: store.Get (on the leader only)</text><rect x="165" y="230" width="205" height="70" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5" stroke-dasharray="6 4"/><text x="267.5" y="251" font-size="13" text-anchor="middle" fill="#333" font-weight="700">/data volume</text><text x="175" y="268" font-size="12" text-anchor="start" fill="#333">raft.db: log, term, vote</text><text x="175" y="282" font-size="12" text-anchor="start" fill="#333">snapshots/</text><path d="M267,160 L267,230" fill="none" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-s5)"/><text x="10" y="335" font-size="12" text-anchor="start" fill="#333">1  the handler gives the bytes to raft.Apply</text><text x="10" y="352" font-size="12" text-anchor="start" fill="#333">2  once a majority has the entry it is committed, and Raft calls FSM.Apply</text><text x="10" y="369" font-size="12" text-anchor="start" fill="#333">3  the FSM turns the bytes into a Command and changes the store</text><text x="10" y="390" font-size="12" text-anchor="start" fill="#555">the HTTP reply only goes out after step 3.</text></svg>
+<figcaption>Figure 6: The write path with Raft in the middle. The handler waits for all three steps before it answers.</figcaption>
+</figure>
+<h3>Reads and leadership</h3>
+<p>Reads take a shortcut, but a deliberate one. They go straight to the local store, and only on the leader.</p>
+<p>A follower can be slightly behind the leader. Serving a read from a follower could return an old value even though a newer write has already been committed. For now, leader-only reads keep the behaviour easy to reason about: the node that accepts writes is also the node that serves reads.</p>
+<p>This is simple, but it is not a formal proof of linearizability. A leader can be deposed between the moment it checks its state and the moment it reads the map. Stronger read guarantees need techniques like a read index or a leader lease. For this project, leader-only reads are a reasonable first step, and the limitation is worth knowing.</p>
+<p>The status endpoint now reports the real Raft state: leader, follower, or candidate. It also reports the leader's Raft address. The client still discovers the leader by asking nodes over HTTP, which is a small mismatch that will matter once there is more than one node.</p>
+<p>The server can also run without Raft at all. Passing no Raft node keeps the old behaviour, which lets the HTTP tests run without starting a consensus node. That optional dependency is useful: the API can be tested in isolation, and the Raft integration can be tested separately.</p>
+<h3>Restart and durability</h3>
+<p>The map is still in memory, so restarting the process still clears it. But the node is no longer starting from nothing.</p>
+<p>On startup, Raft reads its durable state: the log, the term, the vote, and the latest snapshot. It restores the state machine from the snapshot, then replays the committed log entries that came after it. The map is rebuilt from the log, not from a database of keys and values.</p>
+<p>This is the first stage where the data itself can survive a process restart, even though the store has not changed. Durability comes from the log, not from the map. That is an important separation: the state machine is allowed to be in memory because the log is the source of truth.</p>
+<p>The data directory is what makes this work. In a container, it has to be a volume. Otherwise the container's filesystem disappears with the container, and the log disappears with it.</p>
+<h3>How this stage was tested</h3>
+<p>The tests come in two layers.</p>
+<p>The state machine tests are small and fast. They apply a set command, apply invalid bytes, take a snapshot, restore it into a fresh store, and check that restoring replaces old data instead of merging it. The snapshot is written into an in-memory sink, so the test does not need a disk.</p>
+<p>The integration test starts a real single-node Raft with a temporary data directory and an operating-system-assigned port. It waits for the node to elect itself, sends PUT, GET, and DELETE through the HTTP handler, and checks that status reports the real Raft state. That test is slower, because a real election takes time, but it proves the wiring: HTTP to Raft to log to state machine and back.</p>
+<p>The existing HTTP tests still run with no Raft node. That keeps the fast tests fast and makes it clear that the API layer and the consensus layer can be reasoned about separately.</p>
+<h3>What this stage still does not solve</h3>
+<ul>
+<li>There is still only one node. A majority of one is not a real cluster.</li>
+<li>There is no join flow and no membership change. The only cluster that can exist is the one created at bootstrap.</li>
+<li>There is no failover, no leader election across machines, and no network partition testing.</li>
+<li>The client does not retry when a leader disappears, and the leader address in status is a Raft address, not an HTTP address.</li>
+<li>Snapshots are basic. Snapshot timing and full restart recovery are not tuned or tested yet.</li>
+<li>HTTP and Raft traffic are unencrypted, and there is no authentication.</li>
+<li>Leader-only reads have the small consistency window described above.</li>
+</ul>
+<h3>Why this stage matters</h3>
+<p>The store is now driven by committed log entries. The state machine boundary is real, and the write path is the same one a cluster will use later. The only thing missing is other nodes.</p>
+<p>That is the point of starting with a cluster of one. It exercises the entire Raft path without the network. When stage 6 adds more nodes, the store and the state machine do not need to change. Only the wiring, the transport, and the bootstrap flow do.</p>
+<p>The hardcoded status is gone. The node now tells the truth about itself, and Raft is the thing making the decisions.</p>
+<h2>Stage 6: Three nodes in Compose with join</h2>
+<p>Stage 5 gave us a real Raft node, but it was a cluster of one. A cluster of one is useful for proving the wiring. It is not useful for proving that the system survives anything.</p>
+<p>Stage 6 turns one node into three. That introduces two new problems: how a node becomes part of a cluster, and how containers find each other reliably.</p>
+<h3>A cluster is not just three processes</h3>
+<p>Three Raft processes running next to each other are not automatically a cluster. A cluster is a group of nodes that agree on the same membership and the same log.</p>
+<p>That means membership itself has to be agreed on. If every node started by creating its own cluster, we would have three separate clusters that happen to share a network. Each one would elect its own leader. They would not replicate anything to each other.</p>
+<p>So only the first node creates the cluster. That act is called bootstrapping. Every other node starts empty and waits to be added by the leader.</p>
+<p>This is also why bootstrapping must happen exactly once. Bootstrapping is not "start the process". It is "create a new cluster". A node that restarts with existing Raft state must not bootstrap again, or it would try to create a new cluster on top of the old one.</p>
+<h3>Bind address and advertise address</h3>
+<p>There is a subtle addressing problem in a container.</p>
+<p>A process inside a container usually listens on all interfaces, which looks like <code>0.0.0.0</code>. That is fine for accepting connections. But it is not an address another container can use. If node1 tells node2 "you can reach me at 0.0.0.0", node2 has no idea what that means.</p>
+<p>So a node needs two addresses:</p>
+<ul>
+<li>The <strong>bind address</strong> is where it listens. Inside a container, this is usually all interfaces on a known port.</li>
+<li>The <strong>advertise address</strong> is what it tells the other nodes to use. In Compose, this is the container's address on the shared network.</li>
+</ul>
+<p>Raft stores the advertised address in its configuration and in its log. That address has to remain stable across restarts. If a container comes back with a different address, the other nodes will keep trying the old one and the cluster will not be able to reach it.</p>
+<p>For this demo, each container gets a fixed address on a private network. That is a deliberate simplification. A real deployment would use stable DNS names or service discovery instead of hardcoded IPs.</p>
+<h3>The join flow</h3>
+<p>The first node starts with bootstrapping enabled. It creates a cluster containing only itself, elects itself leader, and waits.</p>
+<p>The other nodes start without bootstrapping. Their Raft state is empty. They are running, but they are not members of anything yet.</p>
+<p>A new node then sends a join request to the node named in its join flag, which is expected to be the leader. The request carries two things: the new node's identity and its Raft address. The leader checks that it really is the leader, then asks Raft to add the new node as a voter.</p>
+<p>That membership change is not a side effect. It is written into the Raft log like any other command. Once a majority has it, the new node officially belongs to the cluster. This is what prevents two nodes from disagreeing about who is a member.</p>
+<p>After the membership change, the new node catches up. The leader sends it the log entries it missed, and its state machine applies them in order. If the gap is large, a snapshot can be used instead of replaying everything from the beginning.</p>
+<p>The join request retries for a while, because the leader may still be starting up or electing itself. <code>depends_on</code> in Compose only controls startup order. It does not mean the first node is ready to lead. The retry loop is what turns "the container started" into "the cluster is ready".</p>
+<p>On a restart, the node already has Raft state and is already a member. It does not join again. It simply starts, recovers its log, and catches up with the current leader.</p>
+
+<figure>
+<svg viewBox="0 0 660 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig-s6a-t fig-s6a-d"><title id="fig-s6a-t">A node joins the cluster</title><desc id="fig-s6a-d">A new node sends a join request to the leader, which adds it with AddVoter. The change is written to the Raft log.</desc><defs><marker id="a0-fig-s6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker><marker id="a1-fig-s6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker><marker id="a2-fig-s6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker><marker id="a3-fig-s6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker></defs><rect x="10" y="20" width="140" height="90" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/><text x="80.0" y="41" font-size="13" text-anchor="middle" fill="#333" font-weight="700">node2</text><text x="20" y="58" font-size="12" text-anchor="start" fill="#333">starts empty,</text><text x="20" y="72" font-size="12" text-anchor="start" fill="#333">-join node1:8080</text><rect x="300" y="20" width="170" height="90" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/><text x="385.0" y="41" font-size="13" text-anchor="middle" fill="#333" font-weight="700">node1 (leader)</text><text x="310" y="58" font-size="12" text-anchor="start" fill="#333">bootstrapped:</text><text x="310" y="72" font-size="12" text-anchor="start" fill="#333">a cluster of one</text><path d="M150,50 L300,50" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s6a)"/><text x="172" y="40" font-size="12" text-anchor="start" fill="#555">1 POST /join</text><path d="M300,90 L150,90" fill="none" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-s6a)"/><text x="205" y="106" font-size="12" text-anchor="start" fill="#868e96">4 ok</text><rect x="300" y="150" width="170" height="70" rx="4" fill="#e5dbff" stroke="#333" stroke-width="1.5"/><text x="385.0" y="170" font-size="12" text-anchor="middle" fill="#333" font-weight="700">AddVoter(node2)</text><text x="310" y="187" font-size="12" text-anchor="start" fill="#333">a membership</text><text x="310" y="201" font-size="12" text-anchor="start" fill="#333">change in the log</text><path d="M385,110 L385,150" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s6a)"/><text x="395" y="135" font-size="12" text-anchor="start" fill="#555">2</text><text x="10" y="255" font-size="12" text-anchor="start" fill="#333">1  node2 sends its id and its Raft address</text><text x="10" y="272" font-size="12" text-anchor="start" fill="#333">2  the leader writes the membership change into the log</text><text x="10" y="289" font-size="12" text-anchor="start" fill="#333">3  a majority has it, so node2 officially belongs to the cluster</text><text x="10" y="306" font-size="12" text-anchor="start" fill="#333">4  the leader replies, then sends node2 the log it missed</text><text x="10" y="330" font-size="12" text-anchor="start" fill="#555">node3 does exactly the same.</text></svg>
+<figcaption>Figure 7: The join flow. A new node is not a member until the leader has committed the change.</figcaption>
+</figure>
+<h3>The Compose layout</h3>
+<p>The cluster is three services built from the same image.</p>
+<ul>
+<li>The first node is bootstrapped and becomes the initial leader.</li>
+<li>The other two start empty and join through the first node.</li>
+<li>Each node has its own volume mounted at the data directory, so its Raft log and snapshots survive the container being replaced.</li>
+<li>Each node publishes a different host port, so all three HTTP APIs can be reached from the host.</li>
+<li>The Raft port stays inside the private network. Clients do not need it.</li>
+<li>Each container has a fixed address on the private network, because the advertised Raft addresses must stay stable.</li>
+</ul>
+<p>The same image runs all three nodes. Only the flags differ: identity, bind address, advertise address, data directory, and whether to bootstrap or join. That is the payoff from stage 4. The container provides the identical part, and the flags provide the identity.</p>
+<p>There is an important limitation hidden in this setup. Fixed IP addresses work well for a demo, but they are not portable. They can clash with an existing network, and they do not survive a move to a different environment. A production deployment would give each node a stable name and let DNS or service discovery handle the address.</p>
+
+<figure>
+<svg viewBox="0 0 660 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig-s6b-t fig-s6b-d"><title id="fig-s6b-t">Three nodes in Compose</title><desc id="fig-s6b-d">One leader and two followers. The leader sends every log entry to the followers.</desc><defs><marker id="a0-fig-s6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker><marker id="a1-fig-s6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker><marker id="a2-fig-s6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker><marker id="a3-fig-s6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker></defs><text x="330" y="22" font-size="12" text-anchor="middle" fill="#1971c2">docker compose: 3 containers, fixed addresses, one network</text><rect x="10" y="40" width="190" height="90" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/><text x="105.0" y="61" font-size="13" text-anchor="middle" fill="#333" font-weight="700">node1 (leader)</text><text x="20" y="78" font-size="12" text-anchor="start" fill="#333">HTTP :8080 (host 8081)</text><text x="20" y="92" font-size="12" text-anchor="start" fill="#333">Raft  :7000</text><text x="20" y="106" font-size="12" text-anchor="start" fill="#333">volume: data1</text><rect x="235" y="40" width="190" height="90" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/><text x="330.0" y="61" font-size="13" text-anchor="middle" fill="#333" font-weight="700">node2 (follower)</text><text x="245" y="78" font-size="12" text-anchor="start" fill="#333">HTTP :8080 (host 8082)</text><text x="245" y="92" font-size="12" text-anchor="start" fill="#333">Raft  :7000</text><text x="245" y="106" font-size="12" text-anchor="start" fill="#333">volume: data2</text><rect x="460" y="40" width="190" height="90" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/><text x="555.0" y="61" font-size="13" text-anchor="middle" fill="#333" font-weight="700">node3 (follower)</text><text x="470" y="78" font-size="12" text-anchor="start" fill="#333">HTTP :8080 (host 8083)</text><text x="470" y="92" font-size="12" text-anchor="start" fill="#333">Raft  :7000</text><text x="470" y="106" font-size="12" text-anchor="start" fill="#333">volume: data3</text><path d="M105,130 L105,190 L555,190 L555,130" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s6b)"/><path d="M330,190 L330,130" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s6b)"/><text x="330" y="216" font-size="12" text-anchor="middle" fill="#333">AppendEntries: the leader sends each entry to both followers</text><rect x="10" y="255" width="640" height="60" rx="4" fill="#fff9db" stroke="#333" stroke-width="1.5"/><text x="22" y="278" font-size="12" text-anchor="start" fill="#333">A write is committed when 2 of the 3 nodes have it.</text><text x="22" y="298" font-size="12" text-anchor="start" fill="#333">A follower answers 503 "not the leader" to writes.</text></svg>
+<figcaption>Figure 8: The cluster. Followers copy the leader's log and apply the same commands in the same order.</figcaption>
+</figure>
+<h3>What the cluster does now</h3>
+<p>A write goes to the leader. The leader appends the command to its log and sends it to the followers. Once a majority has the entry, it is committed. Then every node applies it to its own state machine, in the same order.</p>
+<p>With three nodes, a majority is two. That means the cluster can lose one node and still accept writes. If it loses two, there is no majority, and writes cannot commit. That is the trade-off Raft makes: it chooses consistency over availability when the cluster cannot agree.</p>
+<p>Followers do not accept writes. They return a service-unavailable response instead of pretending the write worked. A client is expected to find the leader and send writes there.</p>
+<p>Reads are leader-only by default, because a follower can be behind. But stage 6 adds an explicit escape hatch: a read can ask for stale data. That tells the server "I know this node may be behind, and I accept that". A stale read is sometimes exactly what you want, for example when the leader is unreachable and an old value is better than no value. The important part is that staleness is a choice, not an accident.</p>
+<p>The status endpoint now reports the real state of each node, and the cluster endpoint lists the members that node believes are in the cluster. The leader field in status is still a Raft address, not an HTTP address. The client still finds the leader by asking nodes over HTTP, so that mismatch is still waiting to be cleaned up.</p>
+<h3>How this stage was tested</h3>
+<p>The cluster test runs three real Raft nodes inside one process, on three fixed localhost ports. It does not need Docker. That keeps the test fast and isolates the Raft and join logic from container networking.</p>
+<p>The test waits for the first node to become leader, joins the other two through the HTTP join endpoint, and checks that the cluster lists all three members. Then it writes through the leader and waits for the value to appear in the followers' own stores. That last wait is important: replication is asynchronous, so the follower will not have the value at the exact moment the leader responds.</p>
+<p>The test also checks the rules from the other side. A follower refuses a write. A follower refuses a normal read. A follower answers a stale read. Those checks are as important as the happy path, because they prove that the cluster is actually enforcing its consistency model instead of just happening to work.</p>
+<p>Docker Compose is where the packaging and networking are exercised for real. The in-process test proves the logic; the containers prove that the addresses, ports, volumes, and join flow work outside the test process.</p>
+<h3>What this stage still does not solve</h3>
+<ul>
+<li>The client does not retry when the leader changes, and it does not use the leader address reported by status.</li>
+<li>The leader address in status is a Raft address, not the HTTP address a client needs.</li>
+<li>Fixed IP addresses are demo-specific and not portable.</li>
+<li>There is no authentication and no TLS. Both HTTP and Raft traffic are unencrypted.</li>
+<li>Membership can be added, but there is no flow for removing a node cleanly.</li>
+<li>There are no failure or partition tests yet. The cluster is expected to work, but it has not been deliberately broken.</li>
+<li>Snapshot timing and restart recovery are still basic.</li>
+<li>A stale read is explicit, but there is no read index or leader lease for stronger follower reads.</li>
+</ul>
+<h3>Why this stage matters</h3>
+<p>This is the first real distributed system in the project. There is a majority, a replicated log, a membership change, and a leader that can be replaced. The store and the state machine from stage 1 are still the same. They now run on three nodes and are driven by the same committed commands.</p>
+<p>The next stage is about proving that this actually survives failure. A cluster that works when everything is healthy is only half the story. The interesting part is what happens when a node dies, a leader disappears, or a process restarts.</p>
+<h2>Stage 7: Failure testing and a client that survives leader changes</h2>
+<p>Stage 6 built a cluster that works when everything is healthy. Stage 7 asks the harder question: what happens when it is not?</p>
+<p>There are two parts to the answer. The client has to stop assuming that the leader it found a moment ago is still the leader. And the cluster has to be deliberately broken, so its behaviour under failure is observed instead of assumed.</p>
+<h3>The client was too optimistic</h3>
+<p>The stage 3 client found a leader once, sent one request, and exited. That is fine while nothing changes. It is not fine in a cluster.</p>
+<p>A leader can disappear between the moment the client asks for status and the moment the request arrives. The client may also reach a node that was the leader a second ago and is now a follower. In both cases the request fails even though the cluster is healthy and a new leader has already been elected.</p>
+<p>The stage 7 client fixes that with a retry loop. On every attempt it discovers the leader again, sends the request, and decides what to do based on the result.</p>
+<p>The important details are in what counts as retryable:</p>
+<ul>
+<li>If no node claims to be leader, the client waits and tries again. An election may still be in progress.</li>
+<li>If the request cannot reach the node, it waits and tries again. The node may have died.</li>
+<li>If the node returns a service-unavailable response, it waits and tries again. That response means "I am not the leader any more", which is exactly the transient case the loop exists for.</li>
+</ul>
+<p>A server error is different. The client does not blindly retry it, because it may mean the command was rejected or the cluster could not commit it. Retrying every failure would hide real problems.</p>
+<p>The request is built once and reused across attempts. That matters because a retry has to send the same operation, not a newly constructed approximation of it.</p>
+<p>There is also a timeout hierarchy. The server waits up to five seconds for Raft to commit a command. The client waits longer than that before giving up on the HTTP request. If the client gave up first, it would not know whether the command was about to commit. A timeout is an ambiguous outcome: the write may have happened, or it may not have. Keeping the client timeout above the server timeout reduces that ambiguity.</p>
+<p>Retries are safe here because set and delete are idempotent. Sending the same set twice leaves the same value. Sending the same delete twice leaves the key absent. An operation like "increment" would not have that property, and would need a request ID or some other form of deduplication before it could be retried safely.</p>
+<p>The retry loop is deliberately simple: ten attempts by default and a fixed one-second wait. That is enough to survive an election. It is not sophisticated. A real client would use exponential backoff and jitter, so that many clients do not all retry at the same instant and stampede the new leader.</p>
+<h3>What failure testing is for</h3>
+<p>A distributed system is defined by what it does when something goes wrong. The happy path only proves that the code can work. Failure testing proves that the design actually holds.</p>
+<p>Raft assumes crash-recovery failures: nodes stop, and later they come back. It does not assume Byzantine failures, where a node lies or sends contradictory messages. Stage 7 stays inside that model. Nodes are stopped and started. They are not corrupted, and they do not betray each other.</p>
+<p>The questions are simple:</p>
+<ul>
+<li>If the leader dies, does the cluster elect a new one?</li>
+<li>Does the data written before the failure survive?</li>
+<li>Can the cluster still accept writes with one node missing?</li>
+<li>What happens when there is no majority?</li>
+<li>When a node comes back, does it catch up?</li>
+</ul>
+<p>Each of those questions becomes a test.</p>
+<h3>Test one: the leader dies</h3>
+<p>The first test starts three real Raft nodes inside one process. It writes a key through the leader and waits until both followers have it. Then it shuts the leader down.</p>
+<p>The remaining two nodes should notice that heartbeats stopped, time out, and elect a new leader. The test waits for that election and then checks two things: the new leader still has the data written before the failure, and it can accept a new write. The other surviving node should receive that new write too.</p>
+<p>This proves several things at once. A committed entry survives the loss of the leader. A majority of two out of three is enough to elect a new leader and commit new entries. The cluster remains available after a single failure.</p>
+<p>It also shows why the client retry loop matters. From the client's point of view, the old leader simply stopped answering. The cluster recovered, but the client has to be willing to ask again and follow the new leader.</p>
+
+<figure>
+<svg viewBox="0 0 660 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig-s7a-t fig-s7a-d"><title id="fig-s7a-t">What happens when the leader dies</title><desc id="fig-s7a-d">Before: node1 leads. After node1 stops, node2 is elected leader in a new term and node3 follows it.</desc><defs><marker id="a0-fig-s7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker><marker id="a1-fig-s7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker><marker id="a2-fig-s7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker><marker id="a3-fig-s7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker></defs><rect x="10" y="20" width="300" height="140" rx="4" fill="none" stroke="#1971c2" stroke-width="1.5" stroke-dasharray="6 4"/><text x="20" y="38" font-size="12" text-anchor="start" fill="#1971c2">before</text><rect x="22" y="55" width="86" height="80" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/><text x="65.0" y="75" font-size="12" text-anchor="middle" fill="#333" font-weight="700">node1</text><text x="32" y="92" font-size="12" text-anchor="start" fill="#333">LEADER</text><text x="32" y="106" font-size="12" text-anchor="start" fill="#333">term N</text><rect x="113" y="55" width="86" height="80" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/><text x="156.0" y="75" font-size="12" text-anchor="middle" fill="#333" font-weight="700">node2</text><text x="123" y="92" font-size="12" text-anchor="start" fill="#333">follower</text><text x="123" y="106" font-size="12" text-anchor="start" fill="#333">term N</text><rect x="204" y="55" width="96" height="80" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/><text x="252.0" y="75" font-size="12" text-anchor="middle" fill="#333" font-weight="700">node3</text><text x="214" y="92" font-size="12" text-anchor="start" fill="#333">follower</text><text x="214" y="106" font-size="12" text-anchor="start" fill="#333">term N</text><path d="M310,90 L350,90" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s7a)"/><rect x="350" y="20" width="300" height="140" rx="4" fill="none" stroke="#e03131" stroke-width="1.5" stroke-dasharray="6 4"/><text x="360" y="38" font-size="12" text-anchor="start" fill="#e03131">after: docker stop node1</text><rect x="362" y="55" width="86" height="80" rx="4" fill="#dee2e6" stroke="#333" stroke-width="1.5" stroke-dasharray="6 4"/><text x="405.0" y="75" font-size="12" text-anchor="middle" fill="#333" font-weight="700">node1</text><text x="372" y="92" font-size="12" text-anchor="start" fill="#333">DEAD</text><path d="M392,99 L418,125 M418,99 L392,125" stroke="#e03131" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="453" y="55" width="86" height="80" rx="4" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/><text x="496.0" y="75" font-size="12" text-anchor="middle" fill="#333" font-weight="700">node2</text><text x="463" y="92" font-size="12" text-anchor="start" fill="#333">LEADER</text><text x="463" y="106" font-size="12" text-anchor="start" fill="#333">term N+1</text><rect x="544" y="55" width="96" height="80" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/><text x="592.0" y="75" font-size="12" text-anchor="middle" fill="#333" font-weight="700">node3</text><text x="554" y="92" font-size="12" text-anchor="start" fill="#333">follower</text><text x="554" y="106" font-size="12" text-anchor="start" fill="#333">term N+1</text><text x="10" y="195" font-size="12" text-anchor="start" fill="#333">1  the leader stops sending heartbeats</text><text x="10" y="215" font-size="12" text-anchor="start" fill="#333">2  a follower's election timeout fires: it becomes a candidate</text><text x="10" y="235" font-size="12" text-anchor="start" fill="#333">3  the other follower votes for it: 2 of 3 is a majority</text><text x="10" y="255" font-size="12" text-anchor="start" fill="#333">4  it is the new leader. Everything committed is still there</text><text x="10" y="275" font-size="12" text-anchor="start" fill="#333">5  the client asks /status again and finds the new leader</text><text x="10" y="295" font-size="12" text-anchor="start" fill="#333">6  the old node restarts, sees the higher term, becomes a</text><text x="10" y="315" font-size="12" text-anchor="start" fill="#333">   follower and catches up</text><text x="10" y="355" font-size="12" text-anchor="start" fill="#555">In my run node2 was elected about 1.15 seconds after the stop.</text></svg>
+<figcaption>Figure 9: A leader failure, step by step.</figcaption>
+</figure>
+<h3>Test two: no majority, no writes</h3>
+<p>The second test shuts down both followers, leaving the old leader alone.</p>
+<p>The leader may still believe it is the leader for a while. That is not the point. The point is that it can no longer commit anything, because a majority of three is two and only one node is left.</p>
+<p>A write is sent to that node. It must not succeed. The test also checks the store directly: the key must not be present. A failed write must not leave a value behind that was never committed.</p>
+<p>This is the safety side of Raft. When the cluster cannot agree, it stops accepting writes instead of silently diverging. Availability is sacrificed to keep the state consistent. That is the correct trade-off for this system, and it is the kind of behaviour that only becomes visible when you deliberately remove the majority.</p>
+
+<figure class="sim">
+<p class="sim-help">Try it: click <em>Write a key</em>, then <em>Kill the leader</em>. Click any node to stop or start it. Then stop two nodes and try a write.</p>
+<div class="sim-nodes" id="sim-nodes"></div>
+<div class="sim-buttons">
+<button type="button" id="sim-write">Write a key</button>
+<button type="button" id="sim-kill">Kill the leader</button>
+<button type="button" id="sim-reset">Reset</button>
+</div>
+<div class="sim-log" id="sim-log" role="log" aria-live="polite"></div>
+<noscript><p>This figure needs JavaScript. It is a small simulation of a three node cluster where you can stop nodes and watch an election.</p></noscript>
+<figcaption>Figure 10 (interactive): a small simulation of the idea, not the real cluster. Real elections use random timeouts and many more checks. A green square is a committed log entry, a yellow one is not committed yet.</figcaption>
+</figure>
+<script>
+(function () {
+  var nodesEl = document.getElementById("sim-nodes");
+  var logEl = document.getElementById("sim-log");
+  if (!nodesEl || !logEl) { return; }
+
+  var nodes, term, keyCount, lines, electionPending, timers = [];
+
+  function after(ms, fn) { timers.push(setTimeout(fn, ms)); }
+  function say(msg) { lines.push(msg); if (lines.length > 9) { lines.shift(); } }
+  function copyLog(log) { return log.map(function (e) { return { k: e.k, c: e.c }; }); }
+  function leaderNode() {
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].up && nodes[i].role === "leader") { return nodes[i]; }
+    }
+    return null;
+  }
+  function upNodes() { return nodes.filter(function (n) { return n.up; }); }
+
+  function reset() {
+    timers.forEach(function (t) { clearTimeout(t); });
+    timers = [];
+    term = 2; keyCount = 0; electionPending = false; lines = [];
+    nodes = [1, 2, 3].map(function (i) {
+      return { id: "node" + i, up: true, role: i === 1 ? "leader" : "follower", term: 2, log: [] };
+    });
+    say("node1 started the cluster and is the leader (term 2)");
+    render();
+  }
+
+  // ---- writing a key ---------------------------------------------------
+  function write() {
+    var leader = leaderNode();
+    if (!leader) {
+      say("write failed: there is no leader right now (an election may be running)");
+      return render();
+    }
+    if (upNodes().length < 2) {
+      say("write failed: only 1 of 3 nodes is up, so there is no majority");
+      return render();
+    }
+    keyCount++;
+    var key = "k" + keyCount;
+    leader.log.push({ k: key, c: false });
+    say(leader.id + " appended " + key + " to its own log (not committed yet)");
+    render();
+
+    after(700, function () {
+      if (!leader.up || leader.role !== "leader") {
+        say(leader.id + " stopped before replicating " + key + ": it was never committed, so it can be lost");
+        return render();
+      }
+      nodes.forEach(function (n) {
+        if (n.up && n !== leader) { n.log.push({ k: key, c: false }); }
+      });
+      say("followers received " + key + " (still not committed)");
+      render();
+
+      after(500, function () {
+        if (!leader.up || leader.role !== "leader") {
+          say(leader.id + " stopped before committing " + key + ": the next leader decides what happens to it");
+          return render();
+        }
+        var have = 0;
+        nodes.forEach(function (n) {
+          if (!n.up) { return; }
+          have++;
+          n.log.forEach(function (e) { if (e.k === key) { e.c = true; } });
+        });
+        say(key + " is on " + have + " of 3 nodes: COMMITTED, and every node applies it");
+        render();
+      });
+    });
+  }
+
+  // ---- elections -------------------------------------------------------
+  function checkElection() {
+    if (leaderNode() || electionPending || upNodes().length === 0) { return; }
+    electionPending = true;
+
+    after(1100, function () {
+      if (leaderNode()) { electionPending = false; return; }
+      var ups = upNodes();
+      if (ups.length < 2) {
+        ups.forEach(function (n) { n.role = "candidate"; });
+        electionPending = false;
+        say("a node asked for votes, but only 1 of 3 nodes is up: nobody can win");
+        return render();
+      }
+      // the candidate needs the longest log, like in Raft
+      var best = ups.reduce(function (a, b) { return b.log.length > a.log.length ? b : a; });
+      term++;
+      ups.forEach(function (n) { if (n !== best) { n.role = "follower"; } });
+      best.role = "candidate";
+      say("no heartbeats: " + best.id + " became a candidate (term " + term + ") and asked for votes");
+      render();
+
+      after(500, function () {
+        electionPending = false;
+        if (!best.up) { render(); return checkElection(); }
+        var voters = upNodes().length;
+        best.role = "leader";
+        upNodes().forEach(function (n) {
+          n.term = term;
+          if (n !== best) { n.role = "follower"; n.log = copyLog(best.log); }
+        });
+        best.log.forEach(function (e) { e.c = true; });
+        say(best.id + " got votes from " + voters + " of 3 nodes: a majority, so it is the new leader");
+        render();
+      });
+    });
+  }
+
+  // ---- stopping and starting nodes --------------------------------------
+  function stop(n) {
+    if (!n.up) { return; }
+    var wasLeader = n.role === "leader";
+    n.up = false;
+    n.role = "down";
+    say(n.id + " stopped" + (wasLeader ? " (it was the leader)" : ""));
+
+    var leader = leaderNode();
+    if (leader && upNodes().length < 2) {
+      after(900, function () {
+        if (leader.up && leader.role === "leader" && upNodes().length < 2) {
+          leader.role = "follower";
+          say(leader.id + " lost contact with the majority and stepped down");
+          render();
+          checkElection();
+        }
+      });
+    }
+    render();
+    checkElection();
+  }
+
+  function start(n) {
+    if (n.up) { return; }
+    n.up = true;
+    n.role = "follower";
+    var leader = leaderNode();
+    if (leader) {
+      n.log = copyLog(leader.log);
+      n.term = leader.term;
+      say(n.id + " restarted as a follower and caught up from the leader");
+    } else {
+      say(n.id + " restarted as a follower (there is no leader yet)");
+    }
+    render();
+    checkElection();
+  }
+
+  function stopLeader() {
+    var leader = leaderNode();
+    if (!leader) { say("there is no leader to stop right now"); return render(); }
+    stop(leader);
+  }
+
+  // ---- drawing ---------------------------------------------------------
+  function roleText(n) {
+    if (n.role === "leader") { return "LEADER"; }
+    if (n.role === "candidate") { return "candidate"; }
+    if (n.role === "down") { return "STOPPED"; }
+    return "follower";
+  }
+
+  function render() {
+    nodesEl.innerHTML = "";
+    nodes.forEach(function (n) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "sim-node " + n.role;
+      b.setAttribute("aria-label", n.id + ", " + roleText(n) + ". Click to " + (n.up ? "stop" : "start") + " it.");
+
+      var name = document.createElement("strong");
+      name.textContent = n.id;
+      var info = document.createElement("div");
+      info.textContent = roleText(n) + ", term " + n.term;
+      var cells = document.createElement("div");
+      cells.className = "sim-cells";
+      n.log.forEach(function (e) {
+        var c = document.createElement("span");
+        c.className = "sim-cell" + (e.c ? " c" : "");
+        c.title = e.k + (e.c ? " (committed)" : " (not committed)");
+        cells.appendChild(c);
+      });
+      var hint = document.createElement("div");
+      hint.className = "sim-hint";
+      hint.textContent = n.up ? "click to stop" : "click to start";
+
+      b.appendChild(name); b.appendChild(info); b.appendChild(cells); b.appendChild(hint);
+      b.addEventListener("click", function () { if (n.up) { stop(n); } else { start(n); } });
+      nodesEl.appendChild(b);
+    });
+    logEl.textContent = lines.join("\n");
+  }
+
+  document.getElementById("sim-write").addEventListener("click", write);
+  document.getElementById("sim-kill").addEventListener("click", stopLeader);
+  document.getElementById("sim-reset").addEventListener("click", reset);
+  reset();
+})();
+</script>
+<h3>The Docker failure script</h3>
+<p>The in-process tests are fast and controlled, but they do not exercise real containers, real ports, or real process death. The failure script does.</p>
+<p>It assumes the three-node Compose cluster is already running, then walks through a scenario using the published HTTP ports:</p>
+<ol>
+<li>Wait for a leader and write a key through it.</li>
+<li>Stop the leader container.</li>
+<li>Watch the remaining nodes elect a new leader.</li>
+<li>Read the old key from the new leader and write a new key.</li>
+<li>Start the old leader again and wait for it to come back as a follower.</li>
+<li>Read the missed key from it using a stale read, to show that it caught up.</li>
+<li>Stop two nodes, leaving no majority, and show that a write fails.</li>
+<li>Start the nodes again and watch the cluster recover.</li>
+</ol>
+<p>The stale read in step 6 is deliberate. A restarted node may still be catching up, and a normal read would be refused because it is a follower. A stale read is allowed to return possibly old data, so it can be used to observe the catch-up without pretending the node is fully current.</p>
+<p>The script uses <code>docker stop</code> and <code>docker start</code>. The application does not implement a graceful Raft leave, so from the cluster's point of view a stopped container looks like a node that crashed. The other nodes detect the missing heartbeats and react. That is exactly the failure model Raft is designed for.</p>
+<p>The script also points at the Raft logs. Grepping for heartbeat timeouts, election wins, and state changes shows the protocol's own view of the failure, not just the HTTP view. That is useful when the two disagree.</p>
+<p>The in-process tests and the Docker script are complementary. The tests are automated, fast, and precise about the logic. The script is manual, slower, and closer to how the system will actually be operated. One proves the algorithm. The other proves the deployment.</p>
+<h3>What this stage still does not solve</h3>
+<ul>
+<li>The failures are process deaths, not network partitions. The cluster has not been tested with two halves that can each reach themselves but not each other.</li>
+<li>There is no packet loss, latency injection, clock skew, or disk corruption.</li>
+<li>The failure script is manual. It is not part of an automated chaos suite.</li>
+<li>The client retries with a fixed delay and a fixed budget. It does not use exponential backoff or jitter.</li>
+<li>The client treats server errors as final, even though some of them, such as a temporary lack of quorum, might be worth retrying.</li>
+<li>Retries are safe because the operations are idempotent. A non-idempotent operation would need request deduplication.</li>
+<li>There is still no authentication or TLS.</li>
+<li>Snapshot timing and full restart recovery are not tested in depth yet.</li>
+</ul>
+<h3>Why this stage matters</h3>
+<p>The cluster's guarantees are no longer just claims. There is evidence that committed data survives the loss of a leader, that a majority can elect a new leader and keep serving, and that a cluster without a majority refuses to write.</p>
+<p>The client is also part of the failure story now. It no longer assumes that the first leader it finds will still be the leader when the request arrives. It asks again, follows the change, and gives up after a bounded number of attempts.</p>
+<p>That is what failure testing is for: turning assumptions into evidence. The next stage goes deeper into the part that makes recovery practical over time, which is snapshots and restart recovery.</p>
+<h2>Stage 8: Snapshots, log compaction, and restart recovery</h2>
+<p>Stage 5 implemented the basic snapshot contract. Stage 7 proved that the cluster survives a node dying. Stage 8 is about surviving time.</p>
+<p>A Raft log only grows. Every write adds an entry. If nothing ever removes old entries, the disk fills up, restarts take longer, and a node that has been down for a while needs a very long conversation with the leader before it can catch up. Snapshots are how Raft turns an ever-growing history into a bounded amount of state.</p>
+<p>This is the last core Raft feature in the project. It is also the one that makes the system operational rather than merely correct.</p>
+<h3>Why a log cannot grow forever</h3>
+<p>The log is the source of truth. That is what makes the state machine reproducible. But the log is also a history, and history accumulates.</p>
+<p>There are three costs:</p>
+<ul>
+<li><strong>Disk.</strong> Every command stays on disk until something removes it.</li>
+<li><strong>Restart time.</strong> A node that replays the entire log from the beginning takes longer to come back as the history grows.</li>
+<li><strong>Catch-up time.</strong> A follower that has been offline needs every entry it missed, unless the leader can send it a snapshot instead.</li>
+</ul>
+<p>A snapshot is a picture of the entire state at a particular log index. Once Raft has a snapshot that covers entries up to that index, it no longer needs the entries before it. It can delete them and keep only the snapshot plus the more recent part of the log.</p>
+<p>The trade-off is not free. Taking a snapshot costs I/O and memory. Taking one too often wastes resources. Taking one too rarely means a large log, slow restarts, and expensive catch-up. Snapshotting is a tuning problem, not a one-time switch.</p>
+<p>There is also a reason to keep some old entries after a snapshot. A follower that is only slightly behind can catch up from the log faster than from a full snapshot. Raft keeps a configurable number of trailing log entries for exactly that case. The snapshot is the fallback for followers that are too far behind.</p>
+<p>A snapshot is not a backup. It is an internal compaction mechanism. Raft can tolerate a minority of nodes losing their state, because the majority still has the log. It cannot tolerate a majority losing their state, and it cannot survive the entire cluster losing it.</p>
+<h3>The three knobs</h3>
+<p>Raft exposes three settings that control this behaviour:</p>
+<ul>
+<li><strong>Snapshot threshold.</strong> How many new log entries should accumulate before a snapshot is worth taking. Raft's default is 8192.</li>
+<li><strong>Snapshot interval.</strong> How often Raft checks whether a snapshot is due. Raft's default is two minutes.</li>
+<li><strong>Trailing logs.</strong> How many old entries to keep after a snapshot. Raft's default is 10240.</li>
+</ul>
+<p>The threshold and the interval work together. The threshold says "enough has changed". The interval says "how often to look". A snapshot happens when both conditions are satisfied, rather than on every single write.</p>
+<p>For this project, the Compose setup uses tiny values: a threshold of 20, an interval of 10 seconds, and 10 trailing logs. Those are not production values. They are small on purpose, so that snapshots and log compaction become visible after a few dozen writes instead of after thousands.</p>
+<h3>What happens during a snapshot</h3>
+<p>The sequence is deliberately split into a fast part and a slow part.</p>
+<p>First, Raft asks the state machine for a snapshot. The state machine copies the map while holding its lock. That copy is quick, but it must be consistent: the snapshot has to represent the state at one moment, not a mix of values from different moments.</p>
+<p>Then Raft writes that copy to disk. Serialization and disk I/O can be slow, so they happen outside the store lock. If the snapshot held the lock while writing, every write to the store would stall.</p>
+<p>Raft records which log index and term the snapshot covers. Those numbers are how it knows where to resume after a restore. The snapshot store keeps the newest snapshots and discards older ones.</p>
+<p>After the snapshot is safely written, Raft can compact the log. It removes the entries the snapshot makes unnecessary, while keeping the configured trailing entries.</p>
+<p>If there is nothing new to snapshot, Raft says so instead of writing a duplicate. That is a normal outcome, not an error.</p>
+
+<figure>
+<svg viewBox="0 0 660 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig-s8a-t fig-s8a-d"><title id="fig-s8a-t">A snapshot covers the start of the log</title><desc id="fig-s8a-d">Twelve log entries. A snapshot at index 8 holds the state after entries 1 to 8, so those entries can be deleted.</desc><defs><marker id="a0-fig-s8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker><marker id="a1-fig-s8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker><marker id="a2-fig-s8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker><marker id="a3-fig-s8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker></defs><text x="10" y="20" font-size="12" text-anchor="start" fill="#555">the Raft log grows with every write:</text><rect x="10" y="32" width="44" height="38" rx="4" fill="#dee2e6" stroke="#333" stroke-width="1.5"/><text x="32" y="56" font-size="13" text-anchor="middle" fill="#333">1</text><rect x="60" y="32" width="44" height="38" rx="4" fill="#dee2e6" stroke="#333" stroke-width="1.5"/><text x="82" y="56" font-size="13" text-anchor="middle" fill="#333">2</text><rect x="110" y="32" width="44" height="38" rx="4" fill="#dee2e6" stroke="#333" stroke-width="1.5"/><text x="132" y="56" font-size="13" text-anchor="middle" fill="#333">3</text><rect x="160" y="32" width="44" height="38" rx="4" fill="#dee2e6" stroke="#333" stroke-width="1.5"/><text x="182" y="56" font-size="13" text-anchor="middle" fill="#333">4</text><rect x="210" y="32" width="44" height="38" rx="4" fill="#dee2e6" stroke="#333" stroke-width="1.5"/><text x="232" y="56" font-size="13" text-anchor="middle" fill="#333">5</text><rect x="260" y="32" width="44" height="38" rx="4" fill="#dee2e6" stroke="#333" stroke-width="1.5"/><text x="282" y="56" font-size="13" text-anchor="middle" fill="#333">6</text><rect x="310" y="32" width="44" height="38" rx="4" fill="#dee2e6" stroke="#333" stroke-width="1.5"/><text x="332" y="56" font-size="13" text-anchor="middle" fill="#333">7</text><rect x="360" y="32" width="44" height="38" rx="4" fill="#dee2e6" stroke="#333" stroke-width="1.5"/><text x="382" y="56" font-size="13" text-anchor="middle" fill="#333">8</text><rect x="410" y="32" width="44" height="38" rx="4" fill="#fff3bf" stroke="#333" stroke-width="1.5"/><text x="432" y="56" font-size="13" text-anchor="middle" fill="#333">9</text><rect x="460" y="32" width="44" height="38" rx="4" fill="#fff3bf" stroke="#333" stroke-width="1.5"/><text x="482" y="56" font-size="13" text-anchor="middle" fill="#333">10</text><rect x="510" y="32" width="44" height="38" rx="4" fill="#fff3bf" stroke="#333" stroke-width="1.5"/><text x="532" y="56" font-size="13" text-anchor="middle" fill="#333">11</text><rect x="560" y="32" width="44" height="38" rx="4" fill="#fff3bf" stroke="#333" stroke-width="1.5"/><text x="582" y="56" font-size="13" text-anchor="middle" fill="#333">12</text><text x="10" y="88" font-size="12" text-anchor="start" fill="#868e96">1 to 8: covered by the snapshot</text><text x="410" y="88" font-size="12" text-anchor="start" fill="#555">9 to 12: still needed</text><rect x="10" y="130" width="250" height="80" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/><text x="135.0" y="150" font-size="12" text-anchor="middle" fill="#333" font-weight="700">snapshot @ index 8</text><text x="20" y="167" font-size="12" text-anchor="start" fill="#333">a copy of the whole store</text><text x="20" y="181" font-size="12" text-anchor="start" fill="#333">in /data/snapshots</text><path d="M110,94 L110,130" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s8a)"/><text x="290" y="150" font-size="12" text-anchor="start" fill="#333">FSM.Snapshot copies the map: fast, under the lock</text><text x="290" y="170" font-size="12" text-anchor="start" fill="#333">Persist writes it out: slow, no lock held</text><text x="290" y="195" font-size="12" text-anchor="start" fill="#333">then entries 1 to 8 can be deleted</text><rect x="10" y="235" width="640" height="80" rx="4" fill="#fff9db" stroke="#333" stroke-width="1.5"/><text x="22" y="258" font-size="12" text-anchor="start" fill="#333">Raft's defaults:  snapshot after 8192 new entries, checked every 2 minutes,</text><text x="22" y="276" font-size="12" text-anchor="start" fill="#333">keeping 10240 trailing entries.</text><text x="22" y="298" font-size="12" text-anchor="start" fill="#333">My compose file uses 20, 10 seconds and 10, so it is easy to watch.</text></svg>
+<figcaption>Figure 11: A snapshot lets Raft forget old log entries without forgetting the data.</figcaption>
+</figure>
+<h3>Seeing the machinery: the snapshot and stats endpoints</h3>
+<p>Stage 8 adds two endpoints for observation.</p>
+<p>The snapshot endpoint asks this node to take a snapshot immediately. Raft normally decides when to snapshot on its own. The endpoint exists for learning and testing: it makes the invisible visible, and it lets a test force the exact moment it wants to examine. It is a local operation: any node can snapshot its own state, and it does not need to be the leader to do it.</p>
+<p>The stats endpoint reports a small set of numbers from inside Raft:</p>
+<ul>
+<li><strong>state</strong>: Leader, Follower, or Candidate.</li>
+<li><strong>term</strong>: the current election term.</li>
+<li><strong>last log index</strong>: the newest entry appended to the log.</li>
+<li><strong>commit index</strong>: the newest entry known to be committed by a majority.</li>
+<li><strong>applied index</strong>: the newest entry the state machine has actually applied.</li>
+<li><strong>last snapshot index and term</strong>: the newest entry covered by a snapshot.</li>
+</ul>
+<p>These numbers tell a story. The gap between the last log index and the last snapshot index is the amount of history that has not yet been compacted. The gap between the commit index and the applied index is how far the state machine is behind the log. The gap between the last log index and the commit index is the uncommitted tail.</p>
+<p>Without these numbers, snapshots are invisible. With them, you can watch the log grow, watch a snapshot cover it, and watch the log shrink again.</p>
+<h3>Restart recovery</h3>
+<p>The data directory now contains two kinds of durable state: the Raft log, which also holds the term and the vote, and the snapshot files.</p>
+<p>On startup, Raft checks whether that directory already has state. If it does, this is a restart, not a new cluster, so it must not bootstrap again.</p>
+<p>Recovery then happens in layers. Raft restores the state machine from the latest snapshot. It replays the log entries that came after the snapshot. Then it rejoins the cluster and catches up with anything the leader has that it does not.</p>
+<p>Starting from a snapshot is what keeps restart time bounded. The node does not need to replay the entire history from the beginning. It needs the snapshot, plus the relatively small tail of the log that came after it.</p>
+<p>The state machine announces how many keys it restored. That log line is small, but it is useful evidence: it shows that recovery actually went through the snapshot rather than silently starting empty.</p>
+<p>The container volumes from stage 6 are what make this work across container replacement. The process can die, the container can be recreated, and the data directory can still contain the log and the snapshots.</p>
+<p>An important limit remains: a restart is not a backup. If a node's data directory is deleted, that node comes back empty and catches up from the leader. If every node's data directory is deleted, the cluster's state is gone. Snapshots protect against long logs and slow recovery, not against losing every copy of the data.</p>
+<h3>The lagging follower</h3>
+<p>The most important snapshot scenario is not restart. It is a follower that has fallen too far behind.</p>
+<p>Imagine a three-node cluster. One follower is stopped. The leader keeps accepting writes and takes a snapshot. The snapshot covers the entries the follower missed, and compaction deletes the old log entries that the follower would have needed.</p>
+<p>When the follower comes back, the leader cannot send it the missing entries from the log, because those entries no longer exist. Instead, the leader sends its latest snapshot. This is Raft's InstallSnapshot path. The follower restores that snapshot into its state machine, then applies the entries that came after it.</p>
+<p>This is why snapshots matter for availability, not just for disk usage. Without them, a node that was down for long enough could never catch up, because the history it needs would have been compacted away.</p>
+<p>Trailing logs soften this. A follower that is only a little behind can still catch up from the log. A follower that is far behind gets the snapshot treatment.</p>
+
+<figure>
+<svg viewBox="0 0 660 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig-s8b-t fig-s8b-d"><title id="fig-s8b-t">Two ways a node recovers</title><desc id="fig-s8b-d">On restart a node loads its newest snapshot and replays the log after it. A follower that is too far behind is sent a snapshot by the leader.</desc><defs><marker id="a0-fig-s8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker><marker id="a1-fig-s8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker><marker id="a2-fig-s8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker><marker id="a3-fig-s8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker></defs><text x="10" y="18" font-size="12" text-anchor="start" fill="#1971c2">a node restarts: it recovers by itself</text><rect x="10" y="30" width="145" height="80" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5"/><text x="82.5" y="51" font-size="13" text-anchor="middle" fill="#333" font-weight="700">restart</text><text x="20" y="68" font-size="12" text-anchor="start" fill="#333">same /data</text><text x="20" y="82" font-size="12" text-anchor="start" fill="#333">volume</text><rect x="175" y="30" width="145" height="80" rx="4" fill="#e5dbff" stroke="#333" stroke-width="1.5"/><text x="247.5" y="51" font-size="13" text-anchor="middle" fill="#333" font-weight="700">Restore</text><text x="185" y="68" font-size="12" text-anchor="start" fill="#333">load the newest</text><text x="185" y="82" font-size="12" text-anchor="start" fill="#333">snapshot</text><rect x="340" y="30" width="145" height="80" rx="4" fill="#e5dbff" stroke="#333" stroke-width="1.5"/><text x="412.5" y="51" font-size="13" text-anchor="middle" fill="#333" font-weight="700">Replay</text><text x="350" y="68" font-size="12" text-anchor="start" fill="#333">log entries after</text><text x="350" y="82" font-size="12" text-anchor="start" fill="#333">the snapshot</text><rect x="505" y="30" width="145" height="80" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/><text x="577.5" y="51" font-size="13" text-anchor="middle" fill="#333" font-weight="700">ready</text><text x="515" y="68" font-size="12" text-anchor="start" fill="#333">same state as</text><text x="515" y="82" font-size="12" text-anchor="start" fill="#333">before the stop</text><path d="M155,70 L175,70" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s8b)"/><path d="M320,70 L340,70" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s8b)"/><path d="M485,70 L505,70" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s8b)"/><text x="10" y="158" font-size="12" text-anchor="start" fill="#1971c2">a follower that fell far behind</text><rect x="10" y="170" width="190" height="90" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/><text x="105.0" y="191" font-size="13" text-anchor="middle" fill="#333" font-weight="700">leader</text><text x="20" y="208" font-size="12" text-anchor="start" fill="#333">old log entries are</text><text x="20" y="222" font-size="12" text-anchor="start" fill="#333">already deleted</text><rect x="245" y="185" width="170" height="60" rx="4" fill="#e5dbff" stroke="#333" stroke-width="1.5"/><text x="330.0" y="205" font-size="12" text-anchor="middle" fill="#333" font-weight="700">InstallSnapshot</text><text x="255" y="222" font-size="12" text-anchor="start" fill="#333">send the whole</text><text x="255" y="236" font-size="12" text-anchor="start" fill="#333">snapshot</text><rect x="460" y="170" width="190" height="90" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/><text x="555.0" y="190" font-size="12" text-anchor="middle" fill="#333" font-weight="700">follower (was down)</text><text x="470" y="207" font-size="12" text-anchor="start" fill="#333">needs entries the</text><text x="470" y="221" font-size="12" text-anchor="start" fill="#333">leader no longer has</text><path d="M200,215 L245,215" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s8b)"/><path d="M415,215 L460,215" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s8b)"/><text x="10" y="295" font-size="12" text-anchor="start" fill="#555">Without snapshots a node that was down long enough could never catch up.</text></svg>
+<figcaption>Figure 12: Restart recovery, and catching up a node that is too far behind.</figcaption>
+</figure>
+<h3>How this stage was tested</h3>
+<p>The automated tests cover snapshot creation, observation, and the endpoints.</p>
+<p>One test writes thirty keys, forces a snapshot, and checks that the snapshot index is greater than zero. It verifies that a snapshot folder actually exists on disk, that the stats endpoint reports the same index, and that taking a second snapshot with nothing new is not an error. It also checks that the data is still readable after the snapshot.</p>
+<p>The endpoint tests check the edges: the wrong HTTP method is rejected, and a node without Raft cannot take a snapshot.</p>
+<p>The Docker script covers the paths that are harder to reproduce in a unit test:</p>
+<ol>
+<li>Write fifty keys and watch the log grow.</li>
+<li>Wait for Raft to take a snapshot automatically, or force one if it does not.</li>
+<li>Force a snapshot on a follower, restart it, and confirm that it recovers from its snapshot and log.</li>
+<li>Stop another follower, write a hundred more keys, and force a snapshot on the leader so the old entries are compacted away.</li>
+<li>Restart the lagging follower and watch it catch up to the leader's commit index, then read a key it missed.</li>
+</ol>
+<p>The script waits and polls because snapshots and catch-up are asynchronous. It also prints the Raft stats before and after, so the compaction is visible as a change in the numbers rather than something the reader has to take on faith.</p>
+<p>The in-process tests prove the logic. The script proves the operational story: real containers, real restarts, real volumes, and a follower that is genuinely too far behind to catch up from the log.</p>
+<h3>What this stage still does not solve</h3>
+<ul>
+<li>Snapshots are full copies of the state, not incremental ones. Their size grows with the data.</li>
+<li>There is no compression and no encryption of snapshot files.</li>
+<li>Snapshot retention is fixed at the two newest snapshots. It is not configurable.</li>
+<li>Snapshot settings are startup flags. They cannot be changed while the node is running.</li>
+<li>There is no external backup or restore flow. These snapshots are internal to Raft.</li>
+<li>There is no application-level validation of snapshot contents beyond decoding the JSON.</li>
+<li>There are no metrics beyond the small stats endpoint, and no alerting.</li>
+<li>The lagging-follower recovery path is exercised by the Docker script, not by the automated in-process tests.</li>
+<li>Snapshot transfers have no rate limit, so a very large snapshot can consume a lot of network bandwidth.</li>
+<li>HTTP and Raft traffic are still unencrypted, and there is still no authentication.</li>
+</ul>
+<h3>Why this stage matters</h3>
+<p>The project now has the full lifecycle of a replicated system. A write is turned into a command, committed by a majority, applied to a state machine, and replicated to the other nodes. A node can die, a new leader can be elected, and the cluster can keep serving. A node can restart and recover from a snapshot. A node that fell too far behind can be brought back with a snapshot instead of an impossible amount of history.</p>
+<p>That is what makes the system operational. Elections and replication keep it correct while it is running. Snapshots and recovery keep it correct over time.</p>
+<p>The log is still the source of truth. The snapshot is how the log is allowed to forget.</p>
+
+<h2>The whole project on one diagram</h2>
+
+<p>Here is the full map: all eight stages, what each one adds, and how the pieces connect. It is a good page to come back to after reading the article.</p>
+
+<figure class="poster">
+<div class="poster-frame">
+<img src="mini-key-value-all-stages.svg" alt="Map of all eight mini-key-value stages: the in-memory store, commands and HTTP, the API and client, Docker, single-node Raft, a three-node cluster, failure testing, and snapshots with restart recovery." loading="lazy">
+</div>
+<figcaption>Figure 13: All eight stages on one map. Scroll inside the frame, or <a href="mini-key-value-all-stages.svg" target="_blank" rel="noopener">open the full-size diagram</a>.</figcaption>
+</figure>
+
+</article>
+</main>
+</body>
+</html>

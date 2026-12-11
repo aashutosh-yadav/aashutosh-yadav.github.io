@@ -1,0 +1,846 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 13 1534 8297" width="1534" height="8297" role="img" aria-label="mini-key-value: all 8 stages, a visual map of the project">
+<defs>
+<marker id="ah0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1e1e1e"/></marker>
+<marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e8590c"/></marker>
+</defs>
+<rect x="18" y="13" width="1534" height="8297" fill="#ffffff"/>
+<text x="40" y="53" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="28" fill="#1e1e1e" text-anchor="start">
+<tspan x="40" dy="0">mini-key-value: all 8 stages</tspan>
+</text>
+<text x="40" y="84" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#495057" text-anchor="start">
+<tspan x="40" dy="0">Each stage adds one idea on top of working code.</tspan>
+</text>
+<rect x="40" y="150" width="170" height="210" rx="8" fill="#a5d8ff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="125" y="180" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="125" dy="0">1 Store</tspan>
+</text>
+<text x="50" y="209" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="50" dy="0">map + mutex</tspan>
+<tspan x="50" dy="17.5">unit tests</tspan>
+<tspan x="50" dy="17.5"></tspan>
+<tspan x="50" dy="17.5">Why locking</tspan>
+<tspan x="50" dy="17.5">is needed</tspan>
+</text>
+<polyline points="210,255 230,255" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<rect x="230" y="150" width="170" height="210" rx="8" fill="#a5d8ff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="315" y="180" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="315" dy="0">2 Commands</tspan>
+</text>
+<text x="240" y="209" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="240" dy="0">Command{op,</tspan>
+<tspan x="240" dy="17.5">key, value}</tspan>
+<tspan x="240" dy="17.5">PUT/GET/DELETE</tspan>
+<tspan x="240" dy="17.5"></tspan>
+<tspan x="240" dy="17.5">Operations</tspan>
+<tspan x="240" dy="17.5">become data</tspan>
+</text>
+<polyline points="400,255 420,255" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<rect x="420" y="150" width="170" height="210" rx="8" fill="#a5d8ff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="505" y="180" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="505" dy="0">3 API</tspan>
+</text>
+<text x="430" y="209" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="430" dy="0">status codes</tspan>
+<tspan x="430" dy="17.5">/status</tspan>
+<tspan x="430" dy="17.5">leader-finding</tspan>
+<tspan x="430" dy="17.5">client</tspan>
+<tspan x="430" dy="17.5">handler tests</tspan>
+</text>
+<polyline points="590,255 610,255" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<rect x="610" y="150" width="170" height="210" rx="8" fill="#a5d8ff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="695" y="180" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="695" dy="0">4 Docker</tspan>
+</text>
+<text x="620" y="209" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="620" dy="0">image</tspan>
+<tspan x="620" dy="17.5">container</tspan>
+<tspan x="620" dy="17.5">port mapping</tspan>
+<tspan x="620" dy="17.5">volume</tspan>
+</text>
+<polyline points="780,255 800,255" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<rect x="800" y="150" width="170" height="210" rx="8" fill="#d0bfff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="885" y="180" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="885" dy="0">5 Raft</tspan>
+</text>
+<text x="810" y="209" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="810" dy="0">FSM: Apply,</tspan>
+<tspan x="810" dy="17.5">Snapshot,</tspan>
+<tspan x="810" dy="17.5">Restore</tspan>
+<tspan x="810" dy="17.5">raft.Apply</tspan>
+<tspan x="810" dy="17.5">committed vs</tspan>
+<tspan x="810" dy="17.5">applied</tspan>
+</text>
+<polyline points="970,255 990,255" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<rect x="990" y="150" width="170" height="210" rx="8" fill="#d0bfff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="1075" y="180" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="1075" dy="0">6 3 nodes</tspan>
+</text>
+<text x="1000" y="209" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="1000" dy="0">Compose</tspan>
+<tspan x="1000" dy="17.5">bootstrap</tspan>
+<tspan x="1000" dy="17.5">join</tspan>
+<tspan x="1000" dy="17.5">leader and</tspan>
+<tspan x="1000" dy="17.5">followers</tspan>
+</text>
+<polyline points="1160,255 1180,255" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<rect x="1180" y="150" width="170" height="210" rx="8" fill="#d0bfff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="1265" y="180" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="1265" dy="0">7 Failures</tspan>
+</text>
+<text x="1190" y="209" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="1190" dy="0">kill the leader</tspan>
+<tspan x="1190" dy="17.5">election</tspan>
+<tspan x="1190" dy="17.5">new leader</tspan>
+<tspan x="1190" dy="17.5">rejoin</tspan>
+</text>
+<polyline points="1350,255 1370,255" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<rect x="1370" y="150" width="170" height="210" rx="8" fill="#d0bfff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="1455" y="180" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="1455" dy="0">8 Snapshots</tspan>
+</text>
+<text x="1380" y="209" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="1380" dy="0">log compaction</tspan>
+<tspan x="1380" dy="17.5">restart</tspan>
+<tspan x="1380" dy="17.5">recovery</tspan>
+<tspan x="1380" dy="17.5">FSM.Restore</tspan>
+</text>
+<rect x="40" y="400" width="740" height="90" rx="8" fill="#fff9db" stroke="#1971c2" stroke-width="2" stroke-dasharray="8 8"/>
+<text x="410" y="430" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1971c2" text-anchor="middle">
+<tspan x="410" dy="0">Stages 1 to 4: one node, no Raft</tspan>
+</text>
+<text x="60" y="459" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="60" dy="0">a complete single-node store. Data is lost on restart.</tspan>
+</text>
+<rect x="800" y="400" width="740" height="90" rx="8" fill="#fff9db" stroke="#7048e8" stroke-width="2" stroke-dasharray="8 8"/>
+<text x="1170" y="430" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#7048e8" text-anchor="middle">
+<tspan x="1170" dy="0">Stages 5 to 8: Raft</tspan>
+</text>
+<text x="820" y="459" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="820" dy="0">replication, leader election, failure handling, recovery.</tspan>
+</text>
+<text x="40" y="554" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#495057" text-anchor="start">
+<tspan x="40" dy="0">Blue = built so far (Stages 1 to 4).  Purple = planned.</tspan>
+</text>
+<text x="40" y="1003" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="28" fill="#1e1e1e" text-anchor="start">
+<tspan x="40" dy="0">Stage 1: In-memory store</tspan>
+</text>
+<text x="40" y="1034" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#495057" text-anchor="start">
+<tspan x="40" dy="0">Understand: maps, concurrency, why locking is needed.</tspan>
+</text>
+<rect x="300" y="1060" width="640" height="290" rx="8" fill="none" stroke="#1971c2" stroke-width="2" stroke-dasharray="8 8"/>
+<text x="320" y="1082" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1971c2" text-anchor="start">
+<tspan x="320" dy="0">store/store.go:  Store{ mu, data }</tspan>
+</text>
+<rect x="40" y="1100" width="170" height="70" rx="8" fill="#e9ecef" stroke="#1e1e1e" stroke-width="2"/>
+<text x="125" y="1126" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#1e1e1e" text-anchor="middle">
+<tspan x="125" dy="0">goroutine 1</tspan>
+</text>
+<text x="50" y="1154" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="50" dy="0">Set(a, 1)</tspan>
+</text>
+<rect x="40" y="1200" width="170" height="70" rx="8" fill="#e9ecef" stroke="#1e1e1e" stroke-width="2"/>
+<text x="125" y="1226" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#1e1e1e" text-anchor="middle">
+<tspan x="125" dy="0">goroutine 2</tspan>
+</text>
+<text x="50" y="1254" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="50" dy="0">Get(a)</tspan>
+</text>
+<rect x="40" y="1300" width="170" height="70" rx="8" fill="#e9ecef" stroke="#1e1e1e" stroke-width="2"/>
+<text x="125" y="1326" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#1e1e1e" text-anchor="middle">
+<tspan x="125" dy="0">goroutine 3</tspan>
+</text>
+<text x="50" y="1354" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="50" dy="0">Delete(b)</tspan>
+</text>
+<rect x="340" y="1120" width="200" height="190" rx="8" fill="#d0bfff" stroke="#e8590c" stroke-width="3"/>
+<text x="440" y="1150" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="440" dy="0">sync.Mutex</tspan>
+</text>
+<text x="350" y="1179" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="350" dy="0">Lock()</tspan>
+<tspan x="350" dy="17.5">  touch the map</tspan>
+<tspan x="350" dy="17.5">Unlock()</tspan>
+<tspan x="350" dy="17.5"></tspan>
+<tspan x="350" dy="17.5">only one goroutine</tspan>
+<tspan x="350" dy="17.5">is inside at a time</tspan>
+</text>
+<rect x="660" y="1120" width="250" height="190" rx="8" fill="#ffec99" stroke="#e8590c" stroke-width="3"/>
+<text x="785" y="1150" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="785" dy="0">map[string]string</tspan>
+</text>
+<text x="670" y="1179" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="670" dy="0">&quot;name&quot;: &quot;ashutosh&quot;</tspan>
+<tspan x="670" dy="17.5">&quot;city&quot;:  &quot;pune&quot;</tspan>
+<tspan x="670" dy="17.5">...</tspan>
+<tspan x="670" dy="17.5"></tspan>
+<tspan x="670" dy="17.5">fast lookups by key</tspan>
+</text>
+<polyline points="210,1135 340,1165" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<polyline points="210,1235 340,1215" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<polyline points="210,1335 340,1265" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<polyline points="540,1215 660,1215" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="552" y="1206" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="552" dy="0">safe</tspan>
+</text>
+<rect x="300" y="1420" width="640" height="100" rx="8" fill="#ffc9c9" stroke="#e8590c" stroke-width="3"/>
+<text x="620" y="1450" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="620" dy="0">tests/store_test.go</tspan>
+</text>
+<text x="310" y="1479" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="310" dy="0">set/get, missing key, overwrite, delete,</tspan>
+<tspan x="310" dy="17.5">100 goroutines writing at once (go test -race)</tspan>
+</text>
+<polyline points="620,1420 620,1350" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8" marker-end="url(#ah0)"/>
+<text x="990" y="1194" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#e03131" text-anchor="start">
+<tspan x="990" dy="0">in memory only:</tspan>
+<tspan x="990" dy="17.5">lost when the</tspan>
+<tspan x="990" dy="17.5">program stops</tspan>
+</text>
+<text x="40" y="1434" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#e03131" text-anchor="start">
+<tspan x="40" dy="0">Without the lock:</tspan>
+<tspan x="40" dy="17.5">fatal error:</tspan>
+<tspan x="40" dy="17.5">concurrent map writes</tspan>
+</text>
+<rect x="40" y="1590" width="26" height="18" rx="8" fill="none" stroke="#e8590c" stroke-width="3"/>
+<text x="76" y="1604" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#495057" text-anchor="start">
+<tspan x="76" dy="0">orange border = new in this stage</tspan>
+</text>
+<text x="40" y="1953" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="28" fill="#1e1e1e" text-anchor="start">
+<tspan x="40" dy="0">Stage 2: Commands and a simple HTTP layer</tspan>
+</text>
+<text x="40" y="1984" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#495057" text-anchor="start">
+<tspan x="40" dy="0">Understand: how operations become data {op, key, value}.</tspan>
+</text>
+<rect x="40" y="2130" width="200" height="70" rx="8" fill="#e9ecef" stroke="#1e1e1e" stroke-width="2"/>
+<text x="140" y="2160" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="140" dy="0">curl</tspan>
+</text>
+<rect x="330" y="2050" width="300" height="250" rx="8" fill="#a5d8ff" stroke="#e8590c" stroke-width="3"/>
+<text x="480" y="2080" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="480" dy="0">server/server.go</tspan>
+</text>
+<text x="340" y="2109" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="340" dy="0">PUT /keys/name</tspan>
+<tspan x="340" dy="17.5">   body {&quot;value&quot;:&quot;ashutosh&quot;}</tspan>
+<tspan x="340" dy="17.5">GET /keys/name</tspan>
+<tspan x="340" dy="17.5">DELETE /keys/name</tspan>
+<tspan x="340" dy="17.5"></tspan>
+<tspan x="340" dy="17.5">every reply is 200 for now</tspan>
+<tspan x="340" dy="17.5">(status codes: Stage 3)</tspan>
+</text>
+<rect x="330" y="2370" width="300" height="80" rx="8" fill="#d0bfff" stroke="#e8590c" stroke-width="3"/>
+<text x="480" y="2400" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="480" dy="0">main.go</tspan>
+</text>
+<text x="340" y="2429" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="340" dy="0">-port flag, starts the server</tspan>
+</text>
+<polyline points="480,2370 480,2300" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="492" y="2339" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="492" dy="0">starts</tspan>
+</text>
+<rect x="740" y="2050" width="250" height="110" rx="8" fill="#b2f2bb" stroke="#e8590c" stroke-width="3"/>
+<text x="865" y="2080" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="865" dy="0">store/command.go</tspan>
+</text>
+<text x="750" y="2109" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="750" dy="0">Command{Op, Key, Value}</tspan>
+<tspan x="750" dy="17.5">Apply(cmd)</tspan>
+</text>
+<rect x="740" y="2220" width="250" height="100" rx="8" fill="#ffec99" stroke="#1e1e1e" stroke-width="2"/>
+<text x="865" y="2250" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="865" dy="0">store/store.go</tspan>
+</text>
+<text x="750" y="2279" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="750" dy="0">Set / Get / Delete</tspan>
+<tspan x="750" dy="17.5">map + mutex (Stage 1)</tspan>
+</text>
+<polyline points="240,2165 330,2165" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="262" y="2156" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="262" dy="0">HTTP</tspan>
+</text>
+<polyline points="630,2100 740,2100" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="640" y="2090" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="640" dy="0">writes</tspan>
+</text>
+<polyline points="865,2160 865,2220" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="877" y="2195" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="877" dy="0">Set / Delete</tspan>
+</text>
+<polyline points="630,2270 740,2270" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="655" y="2260" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="655" dy="0">reads</tspan>
+</text>
+<text x="1030" y="2084" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#495057" text-anchor="start">
+<tspan x="1030" dy="0">example command:</tspan>
+<tspan x="1030" dy="17.5">{ op: &quot;set&quot;,</tspan>
+<tspan x="1030" dy="17.5">  key: &quot;name&quot;,</tspan>
+<tspan x="1030" dy="17.5">  value: &quot;ashutosh&quot; }</tspan>
+</text>
+<rect x="740" y="2370" width="520" height="80" rx="8" fill="#fff9db" stroke="#1e1e1e" stroke-width="2"/>
+<text x="750" y="2394" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="750" dy="0">Rule: reads call Get directly.</tspan>
+<tspan x="750" dy="17.5">Writes become a Command first, then Apply.</tspan>
+<tspan x="750" dy="17.5">In Stage 5 only the write path changes.</tspan>
+</text>
+<rect x="40" y="2540" width="26" height="18" rx="8" fill="none" stroke="#e8590c" stroke-width="3"/>
+<text x="76" y="2554" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#495057" text-anchor="start">
+<tspan x="76" dy="0">orange border = new in this stage</tspan>
+</text>
+<text x="40" y="2903" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="28" fill="#1e1e1e" text-anchor="start">
+<tspan x="40" dy="0">Stage 3: A proper HTTP API</tspan>
+</text>
+<text x="40" y="2934" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#495057" text-anchor="start">
+<tspan x="40" dy="0">Understand: request and response flow, errors as status codes.</tspan>
+</text>
+<rect x="40" y="3000" width="250" height="200" rx="8" fill="#e9ecef" stroke="#e8590c" stroke-width="3"/>
+<text x="165" y="3030" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="165" dy="0">client/main.go</tspan>
+</text>
+<text x="50" y="3059" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="50" dy="0">1. GET /status on each</tspan>
+<tspan x="50" dy="17.5">   node in -nodes</tspan>
+<tspan x="50" dy="17.5">2. pick the node whose</tspan>
+<tspan x="50" dy="17.5">   state is &quot;leader&quot;</tspan>
+<tspan x="50" dy="17.5">3. send set / get / delete</tspan>
+<tspan x="50" dy="17.5">   to that node</tspan>
+</text>
+<rect x="430" y="2980" width="340" height="310" rx="8" fill="#a5d8ff" stroke="#e8590c" stroke-width="3"/>
+<text x="600" y="3010" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="600" dy="0">server/server.go</tspan>
+</text>
+<text x="440" y="3039" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="440" dy="0">GET /status</tspan>
+<tspan x="440" dy="17.5">  -&gt; {id, state, leader}</tspan>
+<tspan x="440" dy="17.5">  (always &quot;leader&quot; for now)</tspan>
+<tspan x="440" dy="17.5"></tspan>
+<tspan x="440" dy="17.5">/keys/&lt;key&gt;</tspan>
+<tspan x="440" dy="17.5">  200  ok</tspan>
+<tspan x="440" dy="17.5">  400  bad json or empty key</tspan>
+<tspan x="440" dy="17.5">  404  key not found</tspan>
+<tspan x="440" dy="17.5">  405  wrong method</tspan>
+<tspan x="440" dy="17.5">  500  apply failed</tspan>
+</text>
+<rect x="880" y="3050" width="200" height="130" rx="8" fill="#ffec99" stroke="#1e1e1e" stroke-width="2"/>
+<text x="980" y="3080" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="980" dy="0">store</tspan>
+</text>
+<text x="890" y="3109" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="890" dy="0">Apply / Get</tspan>
+<tspan x="890" dy="17.5">(command.go +</tspan>
+<tspan x="890" dy="17.5">store.go)</tspan>
+</text>
+<polyline points="290,3050 430,3050" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="305" y="3040" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="305" dy="0">1. GET /status</tspan>
+</text>
+<polyline points="290,3150 430,3150" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="305" y="3140" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="305" dy="0">3. /keys/...</tspan>
+</text>
+<polyline points="770,3115 880,3115" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<rect x="430" y="3370" width="340" height="110" rx="8" fill="#ffc9c9" stroke="#e8590c" stroke-width="3"/>
+<text x="600" y="3400" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="600" dy="0">tests/server_test.go</tspan>
+</text>
+<text x="440" y="3429" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="440" dy="0">httptest: fake request + recorder</tspan>
+<tspan x="440" dy="17.5">7 tests: put/get, 404, 400 x2,</tspan>
+<tspan x="440" dy="17.5">delete, 405, /status</tspan>
+</text>
+<polyline points="600,3370 600,3290" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8" marker-end="url(#ah0)"/>
+<text x="40" y="3264" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#e8590c" text-anchor="start">
+<tspan x="40" dy="0">Placeholder: /status always says leader.</tspan>
+<tspan x="40" dy="17.5">In Stage 5 it reads raft.State()</tspan>
+<tspan x="40" dy="17.5">and raft.Leader().</tspan>
+</text>
+<text x="40" y="3384" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#495057" text-anchor="start">
+<tspan x="40" dy="0">Why a client that finds the leader?</tspan>
+<tspan x="40" dy="17.5">In Stage 6 only one of three nodes</tspan>
+<tspan x="40" dy="17.5">accepts writes.</tspan>
+</text>
+<rect x="40" y="3530" width="26" height="18" rx="8" fill="none" stroke="#e8590c" stroke-width="3"/>
+<text x="76" y="3544" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#495057" text-anchor="start">
+<tspan x="76" dy="0">orange border = new in this stage</tspan>
+</text>
+<text x="40" y="3853" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="28" fill="#1e1e1e" text-anchor="start">
+<tspan x="40" dy="0">Stage 4: Dockerize one node</tspan>
+</text>
+<text x="40" y="3884" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#495057" text-anchor="start">
+<tspan x="40" dy="0">Understand: images, containers, volumes, ports.</tspan>
+</text>
+<rect x="40" y="3930" width="270" height="190" rx="8" fill="#ffc9c9" stroke="#e8590c" stroke-width="3"/>
+<text x="175" y="3960" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="175" dy="0">Dockerfile</tspan>
+</text>
+<text x="50" y="3989" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="50" dy="0">stage 1: golang:1-alpine</tspan>
+<tspan x="50" dy="17.5">  go build -&gt; binary</tspan>
+<tspan x="50" dy="17.5">stage 2: alpine:3</tspan>
+<tspan x="50" dy="17.5">  copy only the binary</tspan>
+<tspan x="50" dy="17.5">ENTRYPOINT + CMD</tspan>
+</text>
+<polyline points="310,4025 430,4025" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="325" y="4014" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="325" dy="0">docker build</tspan>
+</text>
+<rect x="430" y="3960" width="230" height="130" rx="8" fill="#b2f2bb" stroke="#e8590c" stroke-width="3"/>
+<text x="545" y="3990" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="545" dy="0">image</tspan>
+</text>
+<text x="440" y="4019" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="440" dy="0">mini-key-value:stage4</tspan>
+<tspan x="440" dy="17.5">small: no compiler,</tspan>
+<tspan x="440" dy="17.5">no source code</tspan>
+</text>
+<polyline points="660,4025 780,4025" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="675" y="4014" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="675" dy="0">docker run</tspan>
+</text>
+<rect x="780" y="3900" width="440" height="310" rx="8" fill="none" stroke="#1971c2" stroke-width="2" stroke-dasharray="8 8"/>
+<text x="800" y="3922" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1971c2" text-anchor="start">
+<tspan x="800" dy="0">container: mkv</tspan>
+</text>
+<rect x="810" y="3950" width="380" height="100" rx="8" fill="#a5d8ff" stroke="#e8590c" stroke-width="3"/>
+<text x="1000" y="3980" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="1000" dy="0">mini-key-value (running)</tspan>
+</text>
+<text x="820" y="4009" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="820" dy="0">listens on :8080 inside the container</tspan>
+<tspan x="820" dy="17.5">store is in memory</tspan>
+</text>
+<text x="810" y="4094" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#e03131" text-anchor="start">
+<tspan x="810" dy="0">docker restart = data gone</tspan>
+<tspan x="810" dy="17.5">(the store lives in memory)</tspan>
+</text>
+<rect x="40" y="4250" width="220" height="70" rx="8" fill="#e9ecef" stroke="#1e1e1e" stroke-width="2"/>
+<text x="150" y="4276" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#1e1e1e" text-anchor="middle">
+<tspan x="150" dy="0">curl on your laptop</tspan>
+</text>
+<polyline points="260,4285 700,4285 700,4160 780,4160" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="300" y="4254" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="300" dy="0">-p 8080:8080</tspan>
+<tspan x="300" dy="17.5">  host port : container port</tspan>
+</text>
+<rect x="810" y="4280" width="380" height="90" rx="8" fill="#e9ecef" stroke="#1e1e1e" stroke-width="2" stroke-dasharray="8 8"/>
+<text x="1000" y="4308" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="1000" dy="0">volume: mkv-data</tspan>
+</text>
+<text x="820" y="4336" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="820" dy="0">survives container removal</tspan>
+<tspan x="820" dy="17.5">used by Raft in Stage 5 (/data)</tspan>
+</text>
+<polyline points="1000,4210 1000,4280" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8" marker-end="url(#ah0)"/>
+<text x="1012" y="4249" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="1012" dy="0">-v mkv-data:/data</tspan>
+</text>
+<rect x="40" y="4440" width="26" height="18" rx="8" fill="none" stroke="#e8590c" stroke-width="3"/>
+<text x="76" y="4454" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#495057" text-anchor="start">
+<tspan x="76" dy="0">orange border = new in this stage</tspan>
+</text>
+<text x="40" y="4803" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="28" fill="#1e1e1e" text-anchor="start">
+<tspan x="40" dy="0">Stage 5: Wrap the store as an FSM, run single-node Raft</tspan>
+</text>
+<text x="40" y="4834" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#495057" text-anchor="start">
+<tspan x="40" dy="0">Understand: Apply, Snapshot, Restore, committed vs applied.  (Planned design)</tspan>
+</text>
+<rect x="30" y="5020" width="150" height="60" rx="8" fill="#e9ecef" stroke="#1e1e1e" stroke-width="2"/>
+<text x="105" y="5048" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="105" dy="0">client</tspan>
+</text>
+<rect x="210" y="4850" width="1250" height="560" rx="8" fill="none" stroke="#1971c2" stroke-width="2" stroke-dasharray="8 8"/>
+<text x="230" y="4872" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1971c2" text-anchor="start">
+<tspan x="230" dy="0">one node (container) with a /data volume</tspan>
+</text>
+<rect x="240" y="4950" width="240" height="200" rx="8" fill="#a5d8ff" stroke="#e8590c" stroke-width="3"/>
+<text x="360" y="4980" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="360" dy="0">server/server.go</tspan>
+</text>
+<text x="250" y="5009" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="250" dy="0">PUT / DELETE:</tspan>
+<tspan x="250" dy="17.5">  Command -&gt; JSON bytes</tspan>
+<tspan x="250" dy="17.5">  raft.Apply(bytes)</tspan>
+<tspan x="250" dy="17.5"></tspan>
+<tspan x="250" dy="17.5">GET: read store directly</tspan>
+<tspan x="250" dy="17.5">/status: raft.State(),</tspan>
+<tspan x="250" dy="17.5">  raft.Leader()</tspan>
+</text>
+<rect x="560" y="4940" width="280" height="250" rx="8" fill="#d0bfff" stroke="#e8590c" stroke-width="3"/>
+<text x="700" y="4970" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="700" dy="0">hashicorp/raft</tspan>
+</text>
+<text x="570" y="4999" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="570" dy="0">1 node: bootstraps and</tspan>
+<tspan x="570" dy="17.5">elects itself leader</tspan>
+<tspan x="570" dy="17.5"></tspan>
+<tspan x="570" dy="17.5">1. append entry to log</tspan>
+<tspan x="570" dy="17.5">2. replicate (no peers yet)</tspan>
+<tspan x="570" dy="17.5">3. entry is COMMITTED</tspan>
+<tspan x="570" dy="17.5">4. call FSM.Apply</tspan>
+<tspan x="570" dy="17.5"></tspan>
+<tspan x="570" dy="17.5">TCP transport (unused yet)</tspan>
+</text>
+<rect x="920" y="4950" width="250" height="140" rx="8" fill="#b2f2bb" stroke="#e8590c" stroke-width="3"/>
+<text x="1045" y="4980" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="1045" dy="0">raft/fsm.go (FSM)</tspan>
+</text>
+<text x="930" y="5009" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="930" dy="0">Apply(log):</tspan>
+<tspan x="930" dy="17.5">  bytes -&gt; Command -&gt;</tspan>
+<tspan x="930" dy="17.5">  store.Apply</tspan>
+<tspan x="930" dy="17.5">Snapshot()  Restore()</tspan>
+</text>
+<rect x="1250" y="4950" width="190" height="120" rx="8" fill="#ffec99" stroke="#1e1e1e" stroke-width="2"/>
+<text x="1345" y="4980" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="middle">
+<tspan x="1345" dy="0">store</tspan>
+</text>
+<text x="1260" y="5009" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="1260" dy="0">map + mutex</tspan>
+<tspan x="1260" dy="17.5">Apply / Get</tspan>
+</text>
+<polyline points="180,5050 240,5050" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<polyline points="480,5040 560,5040" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="482" y="5014" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="482" dy="0">raft.Apply</tspan>
+<tspan x="482" dy="17.5">(bytes)</tspan>
+</text>
+<polyline points="840,5020 920,5020" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="842" y="5010" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="842" dy="0">committed</tspan>
+</text>
+<polyline points="1170,5020 1250,5020" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="1174" y="4998" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="1174" dy="0">store</tspan>
+<tspan x="1174" dy="17.5">.Apply</tspan>
+</text>
+<polyline points="360,4950 360,4900 1345,4900 1345,4950" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="700" y="4888" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="700" dy="0">reads: store.Get (leader only)</tspan>
+</text>
+<rect x="540" y="5270" width="200" height="110" rx="8" fill="#e9ecef" stroke="#1e1e1e" stroke-width="2"/>
+<text x="640" y="5296" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#1e1e1e" text-anchor="middle">
+<tspan x="640" dy="0">LogStore +</tspan>
+<tspan x="640" dy="20">StableStore</tspan>
+</text>
+<text x="550" y="5344" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="550" dy="0">BoltDB: raft.db</tspan>
+<tspan x="550" dy="17.5">log, term, vote</tspan>
+</text>
+<rect x="780" y="5270" width="200" height="110" rx="8" fill="#e9ecef" stroke="#1e1e1e" stroke-width="2"/>
+<text x="880" y="5296" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#1e1e1e" text-anchor="middle">
+<tspan x="880" dy="0">SnapshotStore</tspan>
+</text>
+<text x="790" y="5324" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="790" dy="0">files in</tspan>
+<tspan x="790" dy="17.5">/data/snapshots</tspan>
+</text>
+<polyline points="640,5190 640,5270" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<polyline points="760,5190 880,5270" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="1010" y="5324" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#495057" text-anchor="start">
+<tspan x="1010" dy="0">the /data volume keeps these</tspan>
+<tspan x="1010" dy="17.5">across restarts</tspan>
+</text>
+<rect x="30" y="5450" width="26" height="18" rx="8" fill="none" stroke="#e8590c" stroke-width="3"/>
+<text x="66" y="5464" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#495057" text-anchor="start">
+<tspan x="66" dy="0">orange border = new in this stage</tspan>
+</text>
+<text x="40" y="5753" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="28" fill="#1e1e1e" text-anchor="start">
+<tspan x="40" dy="0">Stage 6: Three nodes in Compose with join</tspan>
+</text>
+<text x="40" y="5784" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#495057" text-anchor="start">
+<tspan x="40" dy="0">Understand: bootstrap, membership, leader and followers.  (Planned design, example ports)</tspan>
+</text>
+<rect x="200" y="5800" width="1340" height="610" rx="8" fill="none" stroke="#1971c2" stroke-width="2" stroke-dasharray="8 8"/>
+<text x="220" y="5822" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1971c2" text-anchor="start">
+<tspan x="220" dy="0">docker-compose.yml:  3 services, 3 volumes, 1 network</tspan>
+</text>
+<rect x="30" y="6030" width="150" height="80" rx="8" fill="#e9ecef" stroke="#1e1e1e" stroke-width="2"/>
+<text x="105" y="6058" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="105" dy="0">client</tspan>
+</text>
+<text x="40" y="6086" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="40" dy="0">-nodes n1,n2,n3</tspan>
+</text>
+<rect x="240" y="5920" width="340" height="330" rx="8" fill="#b2f2bb" stroke="#e8590c" stroke-width="3"/>
+<text x="410" y="5948" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="410" dy="0">node1  (leader)</tspan>
+</text>
+<text x="250" y="5976" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="250" dy="0">HTTP :8080 (host 8081)</tspan>
+<tspan x="250" dy="17.5">Raft TCP :7000</tspan>
+<tspan x="250" dy="17.5">server &gt; raft &gt; FSM &gt; store</tspan>
+<tspan x="250" dy="17.5">volume: data1</tspan>
+<tspan x="250" dy="17.5"></tspan>
+<tspan x="250" dy="17.5">BootstrapCluster runs</tspan>
+<tspan x="250" dy="17.5">only here, first start</tspan>
+</text>
+<rect x="700" y="5920" width="340" height="330" rx="8" fill="#a5d8ff" stroke="#e8590c" stroke-width="3"/>
+<text x="870" y="5948" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="870" dy="0">node2  (follower)</tspan>
+</text>
+<text x="710" y="5976" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="710" dy="0">HTTP :8080 (host 8082)</tspan>
+<tspan x="710" dy="17.5">Raft TCP :7000</tspan>
+<tspan x="710" dy="17.5">server &gt; raft &gt; FSM &gt; store</tspan>
+<tspan x="710" dy="17.5">volume: data2</tspan>
+<tspan x="710" dy="17.5"></tspan>
+<tspan x="710" dy="17.5">starts with a join to node1</tspan>
+<tspan x="710" dy="17.5">writes here are rejected:</tspan>
+<tspan x="710" dy="17.5">not the leader</tspan>
+</text>
+<rect x="1160" y="5920" width="340" height="330" rx="8" fill="#a5d8ff" stroke="#e8590c" stroke-width="3"/>
+<text x="1330" y="5948" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="1330" dy="0">node3  (follower)</tspan>
+</text>
+<text x="1170" y="5976" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="1170" dy="0">HTTP :8080 (host 8083)</tspan>
+<tspan x="1170" dy="17.5">Raft TCP :7000</tspan>
+<tspan x="1170" dy="17.5">server &gt; raft &gt; FSM &gt; store</tspan>
+<tspan x="1170" dy="17.5">volume: data3</tspan>
+<tspan x="1170" dy="17.5"></tspan>
+<tspan x="1170" dy="17.5">starts with a join to node1</tspan>
+<tspan x="1170" dy="17.5">writes here are rejected:</tspan>
+<tspan x="1170" dy="17.5">not the leader</tspan>
+</text>
+<polyline points="180,6070 240,6070" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="185" y="6050" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="185" dy="0">leader</tspan>
+</text>
+<polyline points="580,6100 700,6100" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="590" y="6074" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="590" dy="0">log</tspan>
+<tspan x="590" dy="17.5">entries</tspan>
+</text>
+<polyline points="410,6250 410,6300 1330,6300 1330,6250" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="640" y="6322" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="640" dy="0">AppendEntries: the leader replicates its log to followers (Raft TCP :7000)</tspan>
+</text>
+<polyline points="870,5920 870,5870 530,5870 530,5920" fill="none" stroke="#e8590c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8" marker-end="url(#ah1)"/>
+<polyline points="1330,5920 1330,5840 330,5840 330,5920" fill="none" stroke="#e8590c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 8" marker-end="url(#ah1)"/>
+<text x="600" y="5861" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#e8590c" text-anchor="start">
+<tspan x="600" dy="0">join: POST /join {id, addr}  -&gt;  leader calls AddVoter</tspan>
+</text>
+<rect x="240" y="6340" width="1260" height="55" rx="8" fill="#fff9db" stroke="#1e1e1e" stroke-width="2"/>
+<text x="250" y="6364" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="250" dy="0">A write is committed once a majority has it: 2 of 3 nodes.  A 3-node cluster survives 1 failure.</tspan>
+</text>
+<rect x="30" y="6440" width="26" height="18" rx="8" fill="none" stroke="#e8590c" stroke-width="3"/>
+<text x="66" y="6454" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#495057" text-anchor="start">
+<tspan x="66" dy="0">orange border = new in this stage</tspan>
+</text>
+<text x="40" y="6703" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="28" fill="#1e1e1e" text-anchor="start">
+<tspan x="40" dy="0">Stage 7: Failure testing</tspan>
+</text>
+<text x="40" y="6734" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#495057" text-anchor="start">
+<tspan x="40" dy="0">Understand: what really happens when a leader dies.  (Planned)</tspan>
+</text>
+<rect x="40" y="6760" width="560" height="260" rx="8" fill="none" stroke="#1971c2" stroke-width="2" stroke-dasharray="8 8"/>
+<text x="60" y="6782" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1971c2" text-anchor="start">
+<tspan x="60" dy="0">Before</tspan>
+</text>
+<rect x="70" y="6830" width="130" height="90" rx="8" fill="#b2f2bb" stroke="#1e1e1e" stroke-width="2"/>
+<text x="135" y="6858" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="135" dy="0">node1</tspan>
+</text>
+<text x="80" y="6886" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="80" dy="0">LEADER</tspan>
+<tspan x="80" dy="17.5">term N</tspan>
+</text>
+<rect x="260" y="6830" width="130" height="90" rx="8" fill="#a5d8ff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="325" y="6858" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="325" dy="0">node2</tspan>
+</text>
+<text x="270" y="6886" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="270" dy="0">follower</tspan>
+<tspan x="270" dy="17.5">term N</tspan>
+</text>
+<rect x="450" y="6830" width="130" height="90" rx="8" fill="#a5d8ff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="515" y="6858" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="515" dy="0">node3</tspan>
+</text>
+<text x="460" y="6886" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="460" dy="0">follower</tspan>
+<tspan x="460" dy="17.5">term N</tspan>
+</text>
+<polyline points="200,6875 260,6875" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<polyline points="135,6920 135,6980 515,6980 515,6920" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="160" y="6999" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="12" fill="#1e1e1e" text-anchor="start">
+<tspan x="160" dy="0">heartbeats + log entries</tspan>
+</text>
+<rect x="660" y="6760" width="560" height="260" rx="8" fill="none" stroke="#e03131" stroke-width="2" stroke-dasharray="8 8"/>
+<text x="680" y="6782" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#e03131" text-anchor="start">
+<tspan x="680" dy="0">After:  docker stop node1</tspan>
+</text>
+<rect x="690" y="6830" width="130" height="90" rx="8" fill="#dee2e6" stroke="#1e1e1e" stroke-width="2" stroke-dasharray="8 8"/>
+<text x="755" y="6858" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="755" dy="0">node1</tspan>
+</text>
+<text x="700" y="6886" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="700" dy="0">DEAD</tspan>
+</text>
+<text x="755" y="6901" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="36" fill="#e03131" text-anchor="middle">
+<tspan x="755" dy="0">X</tspan>
+</text>
+<rect x="880" y="6830" width="130" height="90" rx="8" fill="#b2f2bb" stroke="#e8590c" stroke-width="3"/>
+<text x="945" y="6858" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="945" dy="0">node2</tspan>
+</text>
+<text x="890" y="6886" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="890" dy="0">LEADER</tspan>
+<tspan x="890" dy="17.5">term N+1</tspan>
+</text>
+<rect x="1070" y="6830" width="130" height="90" rx="8" fill="#a5d8ff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="1135" y="6858" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="1135" dy="0">node3</tspan>
+</text>
+<text x="1080" y="6886" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="1080" dy="0">follower</tspan>
+<tspan x="1080" dy="17.5">term N+1</tspan>
+</text>
+<polyline points="1010,6875 1070,6875" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<rect x="40" y="7070" width="1180" height="250" rx="8" fill="#fff9db" stroke="#1e1e1e" stroke-width="2"/>
+<text x="60" y="7100" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="20" fill="#1e1e1e" text-anchor="start">
+<tspan x="60" dy="0">What happens, step by step</tspan>
+</text>
+<text x="60" y="7130" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="60" dy="0">1. docker stop node1  (kill the leader)</tspan>
+<tspan x="60" dy="17.5">2. the followers stop receiving heartbeats</tspan>
+<tspan x="60" dy="17.5">3. a follower&#x27;s election timeout fires: it becomes a candidate and asks for votes</tspan>
+<tspan x="60" dy="17.5">4. the other follower votes for it: 2 of 3 is a majority, so it is the new leader</tspan>
+<tspan x="60" dy="17.5">5. the client finds the new leader through /status and writes work again</tspan>
+<tspan x="60" dy="17.5">6. docker start node1: it rejoins as a follower and catches up from the log</tspan>
+</text>
+<text x="40" y="7364" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#e03131" text-anchor="start">
+<tspan x="40" dy="0">With 2 of 3 nodes down there is no majority: writes fail.</tspan>
+</text>
+<rect x="40" y="7390" width="26" height="18" rx="8" fill="none" stroke="#e8590c" stroke-width="3"/>
+<text x="76" y="7404" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#495057" text-anchor="start">
+<tspan x="76" dy="0">orange border = new in this stage</tspan>
+</text>
+<text x="40" y="7653" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="28" fill="#1e1e1e" text-anchor="start">
+<tspan x="40" dy="0">Stage 8: Snapshots and restart recovery</tspan>
+</text>
+<text x="40" y="7684" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#495057" text-anchor="start">
+<tspan x="40" dy="0">Understand: log growth and compaction.  (Planned)</tspan>
+</text>
+<text x="60" y="7712" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#495057" text-anchor="start">
+<tspan x="60" dy="0">The Raft log grows with every write:</tspan>
+</text>
+<rect x="60" y="7760" width="60" height="50" rx="8" fill="#dee2e6" stroke="#1e1e1e" stroke-width="2"/>
+<text x="90" y="7793" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="90" dy="0">1</tspan>
+</text>
+<rect x="130" y="7760" width="60" height="50" rx="8" fill="#dee2e6" stroke="#1e1e1e" stroke-width="2"/>
+<text x="160" y="7793" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="160" dy="0">2</tspan>
+</text>
+<rect x="200" y="7760" width="60" height="50" rx="8" fill="#dee2e6" stroke="#1e1e1e" stroke-width="2"/>
+<text x="230" y="7793" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="230" dy="0">3</tspan>
+</text>
+<rect x="270" y="7760" width="60" height="50" rx="8" fill="#dee2e6" stroke="#1e1e1e" stroke-width="2"/>
+<text x="300" y="7793" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="300" dy="0">4</tspan>
+</text>
+<rect x="340" y="7760" width="60" height="50" rx="8" fill="#dee2e6" stroke="#1e1e1e" stroke-width="2"/>
+<text x="370" y="7793" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="370" dy="0">5</tspan>
+</text>
+<rect x="410" y="7760" width="60" height="50" rx="8" fill="#dee2e6" stroke="#1e1e1e" stroke-width="2"/>
+<text x="440" y="7793" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="440" dy="0">6</tspan>
+</text>
+<rect x="480" y="7760" width="60" height="50" rx="8" fill="#dee2e6" stroke="#1e1e1e" stroke-width="2"/>
+<text x="510" y="7793" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="510" dy="0">7</tspan>
+</text>
+<rect x="550" y="7760" width="60" height="50" rx="8" fill="#dee2e6" stroke="#1e1e1e" stroke-width="2"/>
+<text x="580" y="7793" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="580" dy="0">8</tspan>
+</text>
+<rect x="620" y="7760" width="60" height="50" rx="8" fill="#ffec99" stroke="#1e1e1e" stroke-width="2"/>
+<text x="650" y="7793" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="650" dy="0">9</tspan>
+</text>
+<rect x="690" y="7760" width="60" height="50" rx="8" fill="#ffec99" stroke="#1e1e1e" stroke-width="2"/>
+<text x="720" y="7793" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="720" dy="0">10</tspan>
+</text>
+<rect x="760" y="7760" width="60" height="50" rx="8" fill="#ffec99" stroke="#1e1e1e" stroke-width="2"/>
+<text x="790" y="7793" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="790" dy="0">11</tspan>
+</text>
+<rect x="830" y="7760" width="60" height="50" rx="8" fill="#ffec99" stroke="#1e1e1e" stroke-width="2"/>
+<text x="860" y="7793" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="860" dy="0">12</tspan>
+</text>
+<text x="60" y="7748" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#868e96" text-anchor="start">
+<tspan x="60" dy="0">entries 1 to 8: covered by the snapshot</tspan>
+</text>
+<text x="620" y="7748" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#495057" text-anchor="start">
+<tspan x="620" dy="0">entries 9 to 12: still needed</tspan>
+</text>
+<rect x="60" y="7900" width="330" height="130" rx="8" fill="#b2f2bb" stroke="#e8590c" stroke-width="3"/>
+<text x="225" y="7928" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1e1e1e" text-anchor="middle">
+<tspan x="225" dy="0">snapshot @ index 8</tspan>
+</text>
+<text x="70" y="7956" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="70" dy="0">full copy of the store</tspan>
+<tspan x="70" dy="17.5">FSM.Snapshot -&gt; Persist</tspan>
+<tspan x="70" dy="17.5">files in data/snapshots</tspan>
+</text>
+<polyline points="270,7812 225,7900" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<text x="430" y="7934" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#495057" text-anchor="start">
+<tspan x="430" dy="0">compaction: log entries up to 8</tspan>
+<tspan x="430" dy="17.5">can be deleted, so the log</tspan>
+<tspan x="430" dy="17.5">stops growing forever</tspan>
+</text>
+<text x="900" y="7914" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#495057" text-anchor="start">
+<tspan x="900" dy="0">A follower that is far behind</tspan>
+<tspan x="900" dy="17.5">or brand new is sent the</tspan>
+<tspan x="900" dy="17.5">snapshot instead of thousands</tspan>
+<tspan x="900" dy="17.5">of log entries.</tspan>
+</text>
+<text x="900" y="8014" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#495057" text-anchor="start">
+<tspan x="900" dy="0">Config: SnapshotInterval and</tspan>
+<tspan x="900" dy="17.5">SnapshotThreshold decide when.</tspan>
+</text>
+<text x="60" y="8098" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="18" fill="#1971c2" text-anchor="start">
+<tspan x="60" dy="0">Restart recovery:</tspan>
+</text>
+<rect x="60" y="8120" width="270" height="100" rx="8" fill="#a5d8ff" stroke="#1e1e1e" stroke-width="2"/>
+<text x="195" y="8146" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#1e1e1e" text-anchor="middle">
+<tspan x="195" dy="0">1. node restarts</tspan>
+</text>
+<text x="70" y="8174" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="70" dy="0">same /data volume</tspan>
+</text>
+<polyline points="330,8170 370,8170" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<rect x="370" y="8120" width="270" height="100" rx="8" fill="#a5d8ff" stroke="#e8590c" stroke-width="3"/>
+<text x="505" y="8146" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#1e1e1e" text-anchor="middle">
+<tspan x="505" dy="0">2. load newest snapshot</tspan>
+</text>
+<text x="380" y="8174" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="380" dy="0">FSM.Restore</tspan>
+</text>
+<polyline points="640,8170 680,8170" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<rect x="680" y="8120" width="270" height="100" rx="8" fill="#a5d8ff" stroke="#e8590c" stroke-width="3"/>
+<text x="815" y="8146" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#1e1e1e" text-anchor="middle">
+<tspan x="815" dy="0">3. replay entries 9 to 12</tspan>
+</text>
+<text x="690" y="8174" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="690" dy="0">FSM.Apply</tspan>
+</text>
+<polyline points="950,8170 990,8170" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah0)"/>
+<rect x="990" y="8120" width="270" height="100" rx="8" fill="#b2f2bb" stroke="#1e1e1e" stroke-width="2"/>
+<text x="1125" y="8146" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="16" fill="#1e1e1e" text-anchor="middle">
+<tspan x="1125" dy="0">4. store is back</tspan>
+</text>
+<text x="1000" y="8174" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#1e1e1e" text-anchor="start">
+<tspan x="1000" dy="0">to the latest state</tspan>
+</text>
+<rect x="60" y="8280" width="26" height="18" rx="8" fill="none" stroke="#e8590c" stroke-width="3"/>
+<text x="96" y="8294" font-family='"Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace' font-size="14" fill="#495057" text-anchor="start">
+<tspan x="96" dy="0">orange border = new in this stage</tspan>
+</text>
+</svg>
