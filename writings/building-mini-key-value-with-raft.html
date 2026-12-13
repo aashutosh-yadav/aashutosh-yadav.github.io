@@ -819,6 +819,10 @@
 <li>Snapshot transfers have no rate limit, so a very large snapshot can consume a lot of network bandwidth.</li>
 <li>HTTP and Raft traffic are still unencrypted, and there is still no authentication.</li>
 </ul>
+<h3>Why this stage matters</h3>
+<p>The project now has the full lifecycle of a replicated system. A write is turned into a command, committed by a majority, applied to a state machine, and replicated to the other nodes. A node can die, a new leader can be elected, and the cluster can keep serving. A node can restart and recover from a snapshot. A node that fell too far behind can be brought back with a snapshot instead of an impossible amount of history.</p>
+<p>That is what makes the system operational. Elections and replication keep it correct while it is running. Snapshots and recovery keep it correct over time.</p>
+<p>The log is still the source of truth. The snapshot is how the log is allowed to forget.</p>
 
 <h2>END</h2>
 <p>That is the whole project: a small KV store that became a real Raft cluster. The paper taught me how consensus works; building it taught me what it takes to make it work in a system.</p>
