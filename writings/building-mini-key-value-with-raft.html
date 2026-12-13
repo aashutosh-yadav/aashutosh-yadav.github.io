@@ -1270,19 +1270,7 @@
 </ol>
 <p>The script waits and polls because snapshots and catch-up are asynchronous. It also prints the Raft stats before and after, so the compaction is visible as a change in the numbers rather than something the reader has to take on faith.</p>
 <p>The in-process tests prove the logic. The script proves the operational story: real containers, real restarts, real volumes, and a follower that is genuinely too far behind to catch up from the log.</p>
-<h3>What this stage still does not solve</h3>
-<ul>
-<li>Snapshots are full copies of the state, not incremental ones. Their size grows with the data.</li>
-<li>There is no compression and no encryption of snapshot files.</li>
-<li>Snapshot retention is fixed at the two newest snapshots. It is not configurable.</li>
-<li>Snapshot settings are startup flags. They cannot be changed while the node is running.</li>
-<li>There is no external backup or restore flow. These snapshots are internal to Raft.</li>
-<li>There is no application-level validation of snapshot contents beyond decoding the JSON.</li>
-<li>There are no metrics beyond the small stats endpoint, and no alerting.</li>
-<li>The lagging-follower recovery path is exercised by the Docker script, not by the automated in-process tests.</li>
-<li>Snapshot transfers have no rate limit, so a very large snapshot can consume a lot of network bandwidth.</li>
-<li>HTTP and Raft traffic are still unencrypted, and there is still no authentication.</li>
-</ul>
+
 <h3>Why this stage matters</h3>
 <p>The project now has the full lifecycle of a replicated system. A write is turned into a command, committed by a majority, applied to a state machine, and replicated to the other nodes. A node can die, a new leader can be elected, and the cluster can keep serving. A node can restart and recover from a snapshot. A node that fell too far behind can be brought back with a snapshot instead of an impossible amount of history.</p>
 <p>That is what makes the system operational. Elections and replication keep it correct while it is running. Snapshots and recovery keep it correct over time.</p>
