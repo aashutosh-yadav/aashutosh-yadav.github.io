@@ -6,12 +6,14 @@
 <style>
     * { box-sizing: border-box; }
     :root {
-        --ink: #333; --muted: #777; --rule: #ddd; --link: #2f5fe3; --accent: #f59e0b;
+        --ink: #e6e6e6; --muted: #a0a0a0; --rule: #333333; --link: #7aa2f7; --accent: #f59e0b;
+        --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         --mono: "Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace;
+        color-scheme: dark;
     }
-    body { max-width: 690px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: var(--mono); font-size: 14px; line-height: 1.6; color: var(--ink); background: #fff; -webkit-text-size-adjust: 100%; }
+    body { max-width: 690px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: var(--sans); font-size: 14px; line-height: 1.6; color: var(--ink); background: #121212; -webkit-text-size-adjust: 100%; }
     header { margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
-    h1, h2, h3, h4 { font-family: var(--mono); font-weight: 700; letter-spacing: 0; text-wrap: balance; }
+    h1, h2, h3, h4 { font-family: var(--sans); font-weight: 700; letter-spacing: 0; text-wrap: balance; }
     h1 { margin: 0 0 1.25rem; font-size: clamp(1.35rem, 4vw, 1.65rem); line-height: 1.25; }
     h2 { font-size: 1.4rem; line-height: 1.3; margin: 2rem 0 0.7rem; }
     h3 { font-size: 1.1rem; line-height: 1.4; margin: 1.6rem 0 0.5rem; }
@@ -24,37 +26,37 @@
     a::after { content: "]"; color: #888; }
     a:hover { text-decoration: underline; }
     a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
-    blockquote { margin: 1.75rem 0; padding-left: 1.25rem; border-left: 3px solid var(--rule); color: #555; font-style: italic; }
+    blockquote { margin: 1.75rem 0; padding-left: 1.25rem; border-left: 3px solid var(--rule); color: #b0b0b0; font-style: italic; }
     blockquote p { margin: 0; }
-    code { font-family: var(--mono); font-size: 0.9em; padding: 0.15em 0.35em; background: #f3f3f3; border-radius: 3px; }
-    pre { margin: 1.5rem 0; padding: 1rem 1.1rem; overflow-x: auto; background: #f7f7f7; border: 1px solid #e3e3e3; border-radius: 4px; line-height: 1.5; }
+    code { font-family: var(--mono); font-size: 0.9em; padding: 0.15em 0.35em; background: #242424; border-radius: 3px; }
+    pre { margin: 1.5rem 0; padding: 1rem 1.1rem; overflow-x: auto; background: #181818; border: 1px solid #2e2e2e; border-radius: 4px; line-height: 1.5; }
     pre code { padding: 0; background: none; font-size: 0.875rem; }
     table { margin: 1.5rem 0; border-collapse: collapse; width: 100%; font-size: 0.95rem; }
     th, td { padding: 0.45rem 0.8rem; border: 1px solid var(--rule); text-align: left; vertical-align: top; }
-    th { background: #f6f6f6; font-weight: 700; }
+    th { background: #1e1e1e; font-weight: 700; }
     tbody td:first-child { width: 3.5rem; }
 
     figure { margin: 2rem 0; }
     figure svg { display: block; width: 100%; height: auto; }
-    figure svg text { font-family: var(--mono); }
+    figure svg text { font-family: var(--sans); }
     figcaption { margin-top: 0.6rem; font-size: 0.85rem; line-height: 1.5; color: var(--muted); }
-    .sim { padding: 1rem; border: 1px solid var(--rule); border-radius: 4px; background: #fafafa; }
-    .sim-help { margin: 0 0 0.9rem; font-size: 0.85rem; color: #555; }
+    .sim { padding: 1rem; border: 1px solid var(--rule); border-radius: 4px; background: #17191c; }
+    .sim-help { margin: 0 0 0.9rem; font-size: 0.85rem; color: #a0a0a0; }
     .sim-nodes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
-    .sim-node { display: block; width: 100%; min-height: 6.5rem; padding: 0.55rem 0.6rem; font: inherit; font-size: 0.85rem; text-align: left; color: inherit; background: #d0ebff; border: 2px solid #333; border-radius: 4px; cursor: pointer; }
+    .sim-node { display: block; width: 100%; min-height: 6.5rem; padding: 0.55rem 0.6rem; font: inherit; font-size: 0.85rem; text-align: left; color: inherit; background: #1b2a3d; border: 2px solid #555; border-radius: 4px; cursor: pointer; }
     .sim-node strong { display: block; margin-bottom: 0.15rem; }
-    .sim-node.leader { background: #d3f9d8; border-color: #2b8a3e; }
-    .sim-node.candidate { background: #fff3bf; }
-    .sim-node.down { background: #dee2e6; border-style: dashed; color: #777; }
+    .sim-node.leader { background: #183020; border-color: #40c057; }
+    .sim-node.candidate { background: #3a2f12; }
+    .sim-node.down { background: #2a2d31; border-style: dashed; color: #a0a0a0; }
     .sim-node:focus-visible, .sim-buttons button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
     .sim-cells { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 0.4rem; min-height: 14px; }
-    .sim-cell { width: 14px; height: 14px; background: #fff3bf; border: 1px solid #333; }
-    .sim-cell.c { background: #51cf66; }
-    .sim-hint { margin-top: 0.4rem; font-size: 0.75rem; color: #888; }
+    .sim-cell { width: 14px; height: 14px; background: #3a2f12; border: 1px solid #555; }
+    .sim-cell.c { background: #40c057; }
+    .sim-hint { margin-top: 0.4rem; font-size: 0.75rem; color: #9a9a9a; }
     .sim-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.9rem 0 0.7rem; }
-    .sim-buttons button { padding: 0.35rem 0.75rem; font: inherit; font-size: 0.85rem; color: var(--ink); background: #fff; border: 1px solid #333; border-radius: 3px; cursor: pointer; }
-    .sim-buttons button:hover { background: #f1f3f5; }
-    .sim-log { min-height: 8.5rem; padding: 0.6rem 0.8rem; font-size: 0.8rem; line-height: 1.5; white-space: pre-wrap; color: #333; background: #fff; border: 1px solid #e3e3e3; border-radius: 3px; }
+    .sim-buttons button { padding: 0.35rem 0.75rem; font: inherit; font-size: 0.85rem; color: var(--ink); background: #1e1e1e; border: 1px solid #555; border-radius: 3px; cursor: pointer; }
+    .sim-buttons button:hover { background: #2a2a2a; }
+    .sim-log { min-height: 8.5rem; padding: 0.6rem 0.8rem; font-size: 0.8rem; line-height: 1.5; white-space: pre-wrap; color: #e0e0e0; background: #181818; border: 1px solid #2e2e2e; border-radius: 3px; }
     @media (max-width: 520px) { .sim-nodes { grid-template-columns: 1fr; } .sim-node { min-height: 0; } }
 </style>
 </head>
@@ -100,55 +102,55 @@
 <title id="fig-overview-t">The whole system</title>
 <desc id="fig-overview-d">A client finds the leader. The leader runs the HTTP server, Raft, the FSM and the store. Raft replicates the log to two followers and writes its log and snapshots to a volume.</desc>
 <defs>
-<marker id="a0-fig-overview" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
-<marker id="a1-fig-overview" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker>
-<marker id="a2-fig-overview" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker>
-<marker id="a3-fig-overview" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker>
+<marker id="a0-fig-overview" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e0e0e0"/></marker>
+<marker id="a1-fig-overview" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa0a6"/></marker>
+<marker id="a2-fig-overview" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+<marker id="a3-fig-overview" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6ea8fe"/></marker>
 </defs>
-<rect x="10" y="145" width="110" height="60" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5"/>
-<text x="65" y="166" font-size="13" text-anchor="middle" fill="#333" font-weight="700">client</text>
-<text x="20" y="183" font-size="12" text-anchor="start" fill="#333">finds the</text>
-<text x="20" y="197" font-size="12" text-anchor="start" fill="#333">leader</text>
-<rect x="150" y="20" width="330" height="290" rx="4" fill="none" stroke="#1971c2" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="162" y="38" font-size="12" text-anchor="start" fill="#1971c2">node1 (leader), in a container</text>
-<rect x="325" y="50" width="140" height="50" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="395" y="70" font-size="12" text-anchor="middle" fill="#333" font-weight="700">/data volume</text>
-<text x="335" y="87" font-size="12" text-anchor="start" fill="#333">log + snapshots</text>
-<rect x="165" y="125" width="130" height="70" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/>
-<text x="230" y="146" font-size="13" text-anchor="middle" fill="#333" font-weight="700">server</text>
-<text x="175" y="163" font-size="12" text-anchor="start" fill="#333">HTTP API</text>
-<rect x="325" y="125" width="140" height="70" rx="4" fill="#e5dbff" stroke="#333" stroke-width="1.5"/>
-<text x="395" y="146" font-size="13" text-anchor="middle" fill="#333" font-weight="700">Raft</text>
-<text x="335" y="163" font-size="12" text-anchor="start" fill="#333">log + votes</text>
-<text x="335" y="177" font-size="12" text-anchor="start" fill="#333">majority rule</text>
-<rect x="325" y="230" width="140" height="62" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/>
-<text x="395" y="251" font-size="13" text-anchor="middle" fill="#333" font-weight="700">FSM</text>
-<text x="335" y="268" font-size="12" text-anchor="start" fill="#333">Apply, Snapshot</text>
-<text x="335" y="282" font-size="12" text-anchor="start" fill="#333">Restore</text>
-<rect x="165" y="230" width="130" height="62" rx="4" fill="#fff3bf" stroke="#333" stroke-width="1.5"/>
-<text x="230" y="251" font-size="13" text-anchor="middle" fill="#333" font-weight="700">store</text>
-<text x="175" y="268" font-size="12" text-anchor="start" fill="#333">map + mutex</text>
-<path d="M120,175 L150,175 L150,160 L165,160" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-overview)"/>
-<path d="M295,160 L325,160" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-overview)"/>
-<path d="M395,195 L395,230" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-overview)"/>
-<path d="M325,261 L295,261" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-overview)"/>
-<path d="M230,195 L230,230" fill="none" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-overview)"/>
-<text x="238" y="218" font-size="12" text-anchor="start" fill="#868e96">reads</text>
-<path d="M395,125 L395,100" fill="none" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-overview)"/>
-<text x="405" y="116" font-size="12" text-anchor="start" fill="#868e96">writes</text>
-<rect x="520" y="95" width="130" height="100" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/>
-<text x="585" y="116" font-size="13" text-anchor="middle" fill="#333" font-weight="700">node2</text>
-<text x="530" y="133" font-size="12" text-anchor="start" fill="#333">follower</text>
-<text x="530" y="147" font-size="12" text-anchor="start" fill="#333">same layers</text>
-<text x="530" y="161" font-size="12" text-anchor="start" fill="#333">own volume</text>
-<rect x="520" y="225" width="130" height="100" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/>
-<text x="585" y="246" font-size="13" text-anchor="middle" fill="#333" font-weight="700">node3</text>
-<text x="530" y="263" font-size="12" text-anchor="start" fill="#333">follower</text>
-<text x="530" y="277" font-size="12" text-anchor="start" fill="#333">same layers</text>
-<text x="530" y="291" font-size="12" text-anchor="start" fill="#333">own volume</text>
-<path d="M465,150 L520,150" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-overview)"/>
-<path d="M495,150 L495,275 L520,275" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-overview)"/>
-<text x="468" y="140" font-size="12" text-anchor="start" fill="#555">log</text>
+<rect x="10" y="145" width="110" height="60" rx="4" fill="#1e2124" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="65" y="166" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">client</text>
+<text x="20" y="183" font-size="12" text-anchor="start" fill="#e0e0e0">finds the</text>
+<text x="20" y="197" font-size="12" text-anchor="start" fill="#e0e0e0">leader</text>
+<rect x="150" y="20" width="330" height="290" rx="4" fill="none" stroke="#6ea8fe" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="162" y="38" font-size="12" text-anchor="start" fill="#6ea8fe">node1 (leader), in a container</text>
+<rect x="325" y="50" width="140" height="50" rx="4" fill="#1e2124" stroke="#e0e0e0" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="395" y="70" font-size="12" text-anchor="middle" fill="#e0e0e0" font-weight="700">/data volume</text>
+<text x="335" y="87" font-size="12" text-anchor="start" fill="#e0e0e0">log + snapshots</text>
+<rect x="165" y="125" width="130" height="70" rx="4" fill="#1b2a3d" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="230" y="146" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">server</text>
+<text x="175" y="163" font-size="12" text-anchor="start" fill="#e0e0e0">HTTP API</text>
+<rect x="325" y="125" width="140" height="70" rx="4" fill="#2a2140" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="395" y="146" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">Raft</text>
+<text x="335" y="163" font-size="12" text-anchor="start" fill="#e0e0e0">log + votes</text>
+<text x="335" y="177" font-size="12" text-anchor="start" fill="#e0e0e0">majority rule</text>
+<rect x="325" y="230" width="140" height="62" rx="4" fill="#183020" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="395" y="251" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">FSM</text>
+<text x="335" y="268" font-size="12" text-anchor="start" fill="#e0e0e0">Apply, Snapshot</text>
+<text x="335" y="282" font-size="12" text-anchor="start" fill="#e0e0e0">Restore</text>
+<rect x="165" y="230" width="130" height="62" rx="4" fill="#3a2f12" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="230" y="251" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">store</text>
+<text x="175" y="268" font-size="12" text-anchor="start" fill="#e0e0e0">map + mutex</text>
+<path d="M120,175 L150,175 L150,160 L165,160" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-overview)"/>
+<path d="M295,160 L325,160" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-overview)"/>
+<path d="M395,195 L395,230" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-overview)"/>
+<path d="M325,261 L295,261" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-overview)"/>
+<path d="M230,195 L230,230" fill="none" stroke="#9aa0a6" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-overview)"/>
+<text x="238" y="218" font-size="12" text-anchor="start" fill="#9aa0a6">reads</text>
+<path d="M395,125 L395,100" fill="none" stroke="#9aa0a6" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-overview)"/>
+<text x="405" y="116" font-size="12" text-anchor="start" fill="#9aa0a6">writes</text>
+<rect x="520" y="95" width="130" height="100" rx="4" fill="#1b2a3d" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="585" y="116" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">node2</text>
+<text x="530" y="133" font-size="12" text-anchor="start" fill="#e0e0e0">follower</text>
+<text x="530" y="147" font-size="12" text-anchor="start" fill="#e0e0e0">same layers</text>
+<text x="530" y="161" font-size="12" text-anchor="start" fill="#e0e0e0">own volume</text>
+<rect x="520" y="225" width="130" height="100" rx="4" fill="#1b2a3d" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="585" y="246" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">node3</text>
+<text x="530" y="263" font-size="12" text-anchor="start" fill="#e0e0e0">follower</text>
+<text x="530" y="277" font-size="12" text-anchor="start" fill="#e0e0e0">same layers</text>
+<text x="530" y="291" font-size="12" text-anchor="start" fill="#e0e0e0">own volume</text>
+<path d="M465,150 L520,150" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-overview)"/>
+<path d="M495,150 L495,275 L520,275" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-overview)"/>
+<text x="468" y="140" font-size="12" text-anchor="start" fill="#b0b0b0">log</text>
 </svg>
 <figcaption>Figure 1: The system we are building. The leader runs the HTTP server, Raft, the FSM, and the store. Raft replicates commands to the followers and keeps its log and snapshots on a volume.</figcaption>
 </figure>
@@ -183,38 +185,38 @@
 <title id="fig-s1-t">Goroutines, a mutex and a map</title>
 <desc id="fig-s1-d">Three goroutines want to use the map. The mutex lets only one of them in at a time.</desc>
 <defs>
-<marker id="a0-fig-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
-<marker id="a1-fig-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker>
-<marker id="a2-fig-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker>
-<marker id="a3-fig-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker>
+<marker id="a0-fig-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e0e0e0"/></marker>
+<marker id="a1-fig-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa0a6"/></marker>
+<marker id="a2-fig-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+<marker id="a3-fig-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6ea8fe"/></marker>
 </defs>
-<rect x="10" y="20" width="130" height="52" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5"/>
-<text x="75" y="41" font-size="13" text-anchor="middle" fill="#333" font-weight="700">goroutine 1</text>
-<text x="20" y="58" font-size="12" text-anchor="start" fill="#333">Set(a, 1)</text>
-<rect x="10" y="90" width="130" height="52" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5"/>
-<text x="75" y="111" font-size="13" text-anchor="middle" fill="#333" font-weight="700">goroutine 2</text>
-<text x="20" y="128" font-size="12" text-anchor="start" fill="#333">Get(a)</text>
-<rect x="10" y="160" width="130" height="52" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5"/>
-<text x="75" y="181" font-size="13" text-anchor="middle" fill="#333" font-weight="700">goroutine 3</text>
-<text x="20" y="198" font-size="12" text-anchor="start" fill="#333">Delete(b)</text>
-<rect x="230" y="30" width="180" height="150" rx="4" fill="#e5dbff" stroke="#333" stroke-width="1.5"/>
-<text x="320" y="51" font-size="13" text-anchor="middle" fill="#333" font-weight="700">sync.Mutex</text>
-<text x="240" y="68" font-size="12" text-anchor="start" fill="#333">Lock()</text>
-<text x="240" y="82" font-size="12" text-anchor="start" fill="#333">  read or write the map</text>
-<text x="240" y="96" font-size="12" text-anchor="start" fill="#333">Unlock()</text>
-<text x="240" y="124" font-size="12" text-anchor="start" fill="#333">one goroutine</text>
-<text x="240" y="138" font-size="12" text-anchor="start" fill="#333">inside at a time</text>
-<rect x="480" y="30" width="170" height="150" rx="4" fill="#fff3bf" stroke="#333" stroke-width="1.5"/>
-<text x="565" y="50" font-size="12" text-anchor="middle" fill="#333" font-weight="700">map[string]string</text>
-<text x="490" y="67" font-size="12" text-anchor="start" fill="#333">a: 1</text>
-<text x="490" y="81" font-size="12" text-anchor="start" fill="#333">b: 2</text>
-<text x="490" y="95" font-size="12" text-anchor="start" fill="#333">...</text>
-<path d="M140,46 L230,80" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s1)"/>
-<path d="M140,116 L230,112" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s1)"/>
-<path d="M140,186 L230,140" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s1)"/>
-<path d="M410,105 L480,105" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s1)"/>
-<text x="422" y="94" font-size="12" text-anchor="start" fill="#555">safe</text>
-<text x="330" y="232" font-size="12" text-anchor="middle" fill="#e03131">Without the lock, Go can crash: fatal error: concurrent map writes</text>
+<rect x="10" y="20" width="130" height="52" rx="4" fill="#1e2124" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="75" y="41" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">goroutine 1</text>
+<text x="20" y="58" font-size="12" text-anchor="start" fill="#e0e0e0">Set(a, 1)</text>
+<rect x="10" y="90" width="130" height="52" rx="4" fill="#1e2124" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="75" y="111" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">goroutine 2</text>
+<text x="20" y="128" font-size="12" text-anchor="start" fill="#e0e0e0">Get(a)</text>
+<rect x="10" y="160" width="130" height="52" rx="4" fill="#1e2124" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="75" y="181" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">goroutine 3</text>
+<text x="20" y="198" font-size="12" text-anchor="start" fill="#e0e0e0">Delete(b)</text>
+<rect x="230" y="30" width="180" height="150" rx="4" fill="#2a2140" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="320" y="51" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">sync.Mutex</text>
+<text x="240" y="68" font-size="12" text-anchor="start" fill="#e0e0e0">Lock()</text>
+<text x="240" y="82" font-size="12" text-anchor="start" fill="#e0e0e0">  read or write the map</text>
+<text x="240" y="96" font-size="12" text-anchor="start" fill="#e0e0e0">Unlock()</text>
+<text x="240" y="124" font-size="12" text-anchor="start" fill="#e0e0e0">one goroutine</text>
+<text x="240" y="138" font-size="12" text-anchor="start" fill="#e0e0e0">inside at a time</text>
+<rect x="480" y="30" width="170" height="150" rx="4" fill="#3a2f12" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="565" y="50" font-size="12" text-anchor="middle" fill="#e0e0e0" font-weight="700">map[string]string</text>
+<text x="490" y="67" font-size="12" text-anchor="start" fill="#e0e0e0">a: 1</text>
+<text x="490" y="81" font-size="12" text-anchor="start" fill="#e0e0e0">b: 2</text>
+<text x="490" y="95" font-size="12" text-anchor="start" fill="#e0e0e0">...</text>
+<path d="M140,46 L230,80" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s1)"/>
+<path d="M140,116 L230,112" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s1)"/>
+<path d="M140,186 L230,140" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s1)"/>
+<path d="M410,105 L480,105" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s1)"/>
+<text x="422" y="94" font-size="12" text-anchor="start" fill="#b0b0b0">safe</text>
+<text x="330" y="232" font-size="12" text-anchor="middle" fill="#ff6b6b">Without the lock, Go can crash: fatal error: concurrent map writes</text>
 </svg>
 <figcaption>Figure 2: Every operation takes the lock, touches the map, and releases the lock. Reads and writes share one lock.</figcaption>
 </figure>
@@ -260,37 +262,37 @@
 <title id="fig-s2-t">An operation becomes a command</title>
 <desc id="fig-s2-d">A curl write reaches the HTTP handler, which builds a Command and passes it to the store's Apply. A read bypasses the command and calls store.Get directly.</desc>
 <defs>
-<marker id="a0-fig-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
-<marker id="a1-fig-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker>
-<marker id="a2-fig-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker>
-<marker id="a3-fig-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker>
+<marker id="a0-fig-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e0e0e0"/></marker>
+<marker id="a1-fig-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa0a6"/></marker>
+<marker id="a2-fig-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+<marker id="a3-fig-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6ea8fe"/></marker>
 </defs>
-<rect x="10" y="95" width="90" height="50" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5"/>
-<text x="55" y="116" font-size="13" text-anchor="middle" fill="#333" font-weight="700">curl</text>
-<rect x="130" y="55" width="140" height="130" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/>
-<text x="200" y="76" font-size="13" text-anchor="middle" fill="#333" font-weight="700">HTTP handler</text>
-<text x="140" y="93" font-size="12" text-anchor="start" fill="#333">PUT /keys/name</text>
-<text x="140" y="107" font-size="12" text-anchor="start" fill="#333">body: {value}</text>
-<text x="140" y="135" font-size="12" text-anchor="start" fill="#333">builds a</text>
-<text x="140" y="149" font-size="12" text-anchor="start" fill="#333">Command</text>
-<rect x="305" y="40" width="190" height="160" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/>
-<text x="400" y="61" font-size="13" text-anchor="middle" fill="#333" font-weight="700">Command</text>
-<text x="315" y="78" font-size="12" text-anchor="start" fill="#333">Op:    set</text>
-<text x="315" y="92" font-size="12" text-anchor="start" fill="#333">Key:   name</text>
-<text x="315" y="106" font-size="12" text-anchor="start" fill="#333">Value: ashutosh</text>
-<text x="315" y="134" font-size="12" text-anchor="start" fill="#333">plain data. It can</text>
-<text x="315" y="148" font-size="12" text-anchor="start" fill="#333">be sent, stored</text>
-<text x="315" y="162" font-size="12" text-anchor="start" fill="#333">and replayed.</text>
-<rect x="530" y="75" width="120" height="90" rx="4" fill="#fff3bf" stroke="#333" stroke-width="1.5"/>
-<text x="590" y="96" font-size="13" text-anchor="middle" fill="#333" font-weight="700">store</text>
-<text x="540" y="113" font-size="12" text-anchor="start" fill="#333">Apply(cmd)</text>
-<text x="540" y="127" font-size="12" text-anchor="start" fill="#333">set / delete</text>
-<path d="M100,120 L130,120" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s2)"/>
-<path d="M270,120 L305,120" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s2)"/>
-<path d="M495,120 L530,120" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s2)"/>
-<path d="M200,55 L200,22 L590,22 L590,75" fill="none" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-s2)"/>
-<text x="210" y="16" font-size="12" text-anchor="start" fill="#868e96">GET: store.Get (no command)</text>
-<text x="330" y="250" font-size="12" text-anchor="middle" fill="#555">GET is a read: it goes straight to the store and never enters the log.</text>
+<rect x="10" y="95" width="90" height="50" rx="4" fill="#1e2124" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="55" y="116" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">curl</text>
+<rect x="130" y="55" width="140" height="130" rx="4" fill="#1b2a3d" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="200" y="76" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">HTTP handler</text>
+<text x="140" y="93" font-size="12" text-anchor="start" fill="#e0e0e0">PUT /keys/name</text>
+<text x="140" y="107" font-size="12" text-anchor="start" fill="#e0e0e0">body: {value}</text>
+<text x="140" y="135" font-size="12" text-anchor="start" fill="#e0e0e0">builds a</text>
+<text x="140" y="149" font-size="12" text-anchor="start" fill="#e0e0e0">Command</text>
+<rect x="305" y="40" width="190" height="160" rx="4" fill="#183020" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="400" y="61" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">Command</text>
+<text x="315" y="78" font-size="12" text-anchor="start" fill="#e0e0e0">Op:    set</text>
+<text x="315" y="92" font-size="12" text-anchor="start" fill="#e0e0e0">Key:   name</text>
+<text x="315" y="106" font-size="12" text-anchor="start" fill="#e0e0e0">Value: ashutosh</text>
+<text x="315" y="134" font-size="12" text-anchor="start" fill="#e0e0e0">plain data. It can</text>
+<text x="315" y="148" font-size="12" text-anchor="start" fill="#e0e0e0">be sent, stored</text>
+<text x="315" y="162" font-size="12" text-anchor="start" fill="#e0e0e0">and replayed.</text>
+<rect x="530" y="75" width="120" height="90" rx="4" fill="#3a2f12" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="590" y="96" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">store</text>
+<text x="540" y="113" font-size="12" text-anchor="start" fill="#e0e0e0">Apply(cmd)</text>
+<text x="540" y="127" font-size="12" text-anchor="start" fill="#e0e0e0">set / delete</text>
+<path d="M100,120 L130,120" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s2)"/>
+<path d="M270,120 L305,120" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s2)"/>
+<path d="M495,120 L530,120" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s2)"/>
+<path d="M200,55 L200,22 L590,22 L590,75" fill="none" stroke="#9aa0a6" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-s2)"/>
+<text x="210" y="16" font-size="12" text-anchor="start" fill="#9aa0a6">GET: store.Get (no command)</text>
+<text x="330" y="250" font-size="12" text-anchor="middle" fill="#b0b0b0">GET is a read: it goes straight to the store and never enters the log.</text>
 </svg>
 <figcaption>Figure 3: Writes become a Command before they reach the store. Reads call store.Get directly. A function call can't be replicated, but data can.</figcaption>
 </figure>
@@ -349,36 +351,36 @@
 <title id="fig-s3-t">A client that finds the leader</title>
 <desc id="fig-s3-d">At stage 3 there is one node, and it reports itself as leader. The client asks each address for its status and sends the operation to the leader. The same loop is ready for the cluster in stage 6.</desc>
 <defs>
-<marker id="a0-fig-s3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
-<marker id="a1-fig-s3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker>
-<marker id="a2-fig-s3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker>
-<marker id="a3-fig-s3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker>
+<marker id="a0-fig-s3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e0e0e0"/></marker>
+<marker id="a1-fig-s3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa0a6"/></marker>
+<marker id="a2-fig-s3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+<marker id="a3-fig-s3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6ea8fe"/></marker>
 </defs>
-<rect x="10" y="55" width="170" height="190" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5"/>
-<text x="95" y="76" font-size="13" text-anchor="middle" fill="#333" font-weight="700">client</text>
-<text x="20" y="98" font-size="12" text-anchor="start" fill="#333">1. GET /status on</text>
-<text x="20" y="112" font-size="12" text-anchor="start" fill="#333">   each address</text>
-<text x="20" y="126" font-size="12" text-anchor="start" fill="#333">2. pick the one</text>
-<text x="20" y="140" font-size="12" text-anchor="start" fill="#333">   that says leader</text>
-<text x="20" y="154" font-size="12" text-anchor="start" fill="#333">3. send set, get,</text>
-<text x="20" y="168" font-size="12" text-anchor="start" fill="#333">   or delete there</text>
-<text x="20" y="196" font-size="12" text-anchor="start" fill="#333">With one address</text>
-<text x="20" y="210" font-size="12" text-anchor="start" fill="#333">the loop is trivial.</text>
-<rect x="340" y="50" width="180" height="100" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/>
-<text x="430" y="71" font-size="13" text-anchor="middle" fill="#333" font-weight="700">node1</text>
-<text x="350" y="90" font-size="12" text-anchor="start" fill="#333">state: leader</text>
-<text x="350" y="106" font-size="12" text-anchor="start" fill="#333">the only node</text>
-<text x="350" y="120" font-size="12" text-anchor="start" fill="#333">at stage 3</text>
-<rect x="340" y="190" width="180" height="80" rx="4" fill="#f1f3f5" stroke="#1971c2" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="430" y="211" font-size="12" text-anchor="middle" fill="#1971c2" font-weight="700">node2, node3</text>
-<text x="350" y="228" font-size="12" text-anchor="start" fill="#333">join in stage 6</text>
-<text x="350" y="242" font-size="12" text-anchor="start" fill="#333">same discovery loop</text>
-<path d="M180,95 L340,95" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s3)"/>
-<text x="188" y="88" font-size="12" text-anchor="start" fill="#555">status, then op</text>
-<path d="M180,225 L340,225" fill="none" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-s3)"/>
-<text x="188" y="218" font-size="12" text-anchor="start" fill="#868e96">later</text>
-<text x="10" y="285" font-size="12" text-anchor="start" fill="#333">At stage 3 every node reports leader, because there is only one.</text>
-<text x="10" y="301" font-size="12" text-anchor="start" fill="#555">The client already loops over a list of addresses, so the shape is right for a cluster.</text>
+<rect x="10" y="55" width="170" height="190" rx="4" fill="#1e2124" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="95" y="76" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">client</text>
+<text x="20" y="98" font-size="12" text-anchor="start" fill="#e0e0e0">1. GET /status on</text>
+<text x="20" y="112" font-size="12" text-anchor="start" fill="#e0e0e0">   each address</text>
+<text x="20" y="126" font-size="12" text-anchor="start" fill="#e0e0e0">2. pick the one</text>
+<text x="20" y="140" font-size="12" text-anchor="start" fill="#e0e0e0">   that says leader</text>
+<text x="20" y="154" font-size="12" text-anchor="start" fill="#e0e0e0">3. send set, get,</text>
+<text x="20" y="168" font-size="12" text-anchor="start" fill="#e0e0e0">   or delete there</text>
+<text x="20" y="196" font-size="12" text-anchor="start" fill="#e0e0e0">With one address</text>
+<text x="20" y="210" font-size="12" text-anchor="start" fill="#e0e0e0">the loop is trivial.</text>
+<rect x="340" y="50" width="180" height="100" rx="4" fill="#183020" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="430" y="71" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">node1</text>
+<text x="350" y="90" font-size="12" text-anchor="start" fill="#e0e0e0">state: leader</text>
+<text x="350" y="106" font-size="12" text-anchor="start" fill="#e0e0e0">the only node</text>
+<text x="350" y="120" font-size="12" text-anchor="start" fill="#e0e0e0">at stage 3</text>
+<rect x="340" y="190" width="180" height="80" rx="4" fill="#1e2124" stroke="#6ea8fe" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="430" y="211" font-size="12" text-anchor="middle" fill="#6ea8fe" font-weight="700">node2, node3</text>
+<text x="350" y="228" font-size="12" text-anchor="start" fill="#e0e0e0">join in stage 6</text>
+<text x="350" y="242" font-size="12" text-anchor="start" fill="#e0e0e0">same discovery loop</text>
+<path d="M180,95 L340,95" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s3)"/>
+<text x="188" y="88" font-size="12" text-anchor="start" fill="#b0b0b0">status, then op</text>
+<path d="M180,225 L340,225" fill="none" stroke="#9aa0a6" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-s3)"/>
+<text x="188" y="218" font-size="12" text-anchor="start" fill="#9aa0a6">later</text>
+<text x="10" y="285" font-size="12" text-anchor="start" fill="#e0e0e0">At stage 3 every node reports leader, because there is only one.</text>
+<text x="10" y="301" font-size="12" text-anchor="start" fill="#b0b0b0">The client already loops over a list of addresses, so the shape is right for a cluster.</text>
 </svg>
 <figcaption>Figure 4: Leader discovery at stage 3. The client asks each address for /status and sends the operation to the leader. With one node the list has one address; the same loop is ready for stage 6.</figcaption>
 </figure>
@@ -427,39 +429,39 @@
 <title id="fig-s4-t">From Dockerfile to a running container</title>
 <desc id="fig-s4-d">A Dockerfile is built into an image, the image is run as a container, and a host port is mapped to the container port. At this stage there is no data volume, so the in-memory store is lost on restart.</desc>
 <defs>
-<marker id="a0-fig-s4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
-<marker id="a1-fig-s4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker>
-<marker id="a2-fig-s4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker>
-<marker id="a3-fig-s4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker>
+<marker id="a0-fig-s4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e0e0e0"/></marker>
+<marker id="a1-fig-s4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa0a6"/></marker>
+<marker id="a2-fig-s4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+<marker id="a3-fig-s4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6ea8fe"/></marker>
 </defs>
-<rect x="10" y="20" width="190" height="130" rx="4" fill="#ffe3e3" stroke="#333" stroke-width="1.5"/>
-<text x="105" y="41" font-size="13" text-anchor="middle" fill="#333" font-weight="700">Dockerfile</text>
-<text x="20" y="58" font-size="12" text-anchor="start" fill="#333">stage 1: golang</text>
-<text x="20" y="72" font-size="12" text-anchor="start" fill="#333">  go build -&gt; binary</text>
-<text x="20" y="86" font-size="12" text-anchor="start" fill="#333">stage 2: small base</text>
-<text x="20" y="100" font-size="12" text-anchor="start" fill="#333">  copy the binary</text>
-<rect x="250" y="35" width="150" height="100" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/>
-<text x="325" y="56" font-size="13" text-anchor="middle" fill="#333" font-weight="700">image</text>
-<text x="260" y="73" font-size="12" text-anchor="start" fill="#333">small: only the</text>
-<text x="260" y="87" font-size="12" text-anchor="start" fill="#333">binary, no</text>
-<text x="260" y="101" font-size="12" text-anchor="start" fill="#333">compiler</text>
-<path d="M200,85 L250,85" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s4)"/>
-<text x="207" y="72" font-size="12" text-anchor="start" fill="#555">build</text>
-<rect x="450" y="20" width="200" height="150" rx="4" fill="#d0ebff" stroke="#1971c2" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="550" y="40" font-size="13" text-anchor="middle" fill="#1971c2" font-weight="700">container</text>
-<text x="460" y="68" font-size="12" text-anchor="start" fill="#333">listens on :8080</text>
-<text x="460" y="100" font-size="12" text-anchor="start" fill="#e03131">data lives in memory,</text>
-<text x="460" y="115" font-size="12" text-anchor="start" fill="#e03131">lost on restart</text>
-<text x="460" y="138" font-size="12" text-anchor="start" fill="#333">no /data volume yet</text>
-<path d="M400,85 L450,85" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s4)"/>
-<text x="407" y="72" font-size="12" text-anchor="start" fill="#555">run</text>
-<rect x="10" y="230" width="190" height="60" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5"/>
-<text x="105" y="251" font-size="13" text-anchor="middle" fill="#333" font-weight="700">your laptop</text>
-<text x="20" y="268" font-size="12" text-anchor="start" fill="#333">localhost:8080</text>
-<path d="M200,260 L430,260 L430,150 L450,150" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s4)"/>
-<text x="215" y="248" font-size="12" text-anchor="start" fill="#555">-p 8080:8080</text>
-<text x="450" y="250" font-size="12" text-anchor="start" fill="#555">No volume is added here.</text>
-<text x="450" y="266" font-size="12" text-anchor="start" fill="#555">Persistence comes later.</text>
+<rect x="10" y="20" width="190" height="130" rx="4" fill="#3a1f1e" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="105" y="41" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">Dockerfile</text>
+<text x="20" y="58" font-size="12" text-anchor="start" fill="#e0e0e0">stage 1: golang</text>
+<text x="20" y="72" font-size="12" text-anchor="start" fill="#e0e0e0">  go build -&gt; binary</text>
+<text x="20" y="86" font-size="12" text-anchor="start" fill="#e0e0e0">stage 2: small base</text>
+<text x="20" y="100" font-size="12" text-anchor="start" fill="#e0e0e0">  copy the binary</text>
+<rect x="250" y="35" width="150" height="100" rx="4" fill="#183020" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="325" y="56" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">image</text>
+<text x="260" y="73" font-size="12" text-anchor="start" fill="#e0e0e0">small: only the</text>
+<text x="260" y="87" font-size="12" text-anchor="start" fill="#e0e0e0">binary, no</text>
+<text x="260" y="101" font-size="12" text-anchor="start" fill="#e0e0e0">compiler</text>
+<path d="M200,85 L250,85" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s4)"/>
+<text x="207" y="72" font-size="12" text-anchor="start" fill="#b0b0b0">build</text>
+<rect x="450" y="20" width="200" height="150" rx="4" fill="#1b2a3d" stroke="#6ea8fe" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="550" y="40" font-size="13" text-anchor="middle" fill="#6ea8fe" font-weight="700">container</text>
+<text x="460" y="68" font-size="12" text-anchor="start" fill="#e0e0e0">listens on :8080</text>
+<text x="460" y="100" font-size="12" text-anchor="start" fill="#ff6b6b">data lives in memory,</text>
+<text x="460" y="115" font-size="12" text-anchor="start" fill="#ff6b6b">lost on restart</text>
+<text x="460" y="138" font-size="12" text-anchor="start" fill="#e0e0e0">no /data volume yet</text>
+<path d="M400,85 L450,85" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s4)"/>
+<text x="407" y="72" font-size="12" text-anchor="start" fill="#b0b0b0">run</text>
+<rect x="10" y="230" width="190" height="60" rx="4" fill="#1e2124" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="105" y="251" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">your laptop</text>
+<text x="20" y="268" font-size="12" text-anchor="start" fill="#e0e0e0">localhost:8080</text>
+<path d="M200,260 L430,260 L430,150 L450,150" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s4)"/>
+<text x="215" y="248" font-size="12" text-anchor="start" fill="#b0b0b0">-p 8080:8080</text>
+<text x="450" y="250" font-size="12" text-anchor="start" fill="#b0b0b0">No volume is added here.</text>
+<text x="450" y="266" font-size="12" text-anchor="start" fill="#b0b0b0">Persistence comes later.</text>
 </svg>
 <figcaption>Figure 5: An image is the package, a container is a running copy of it. The port mapping is host:container. There is no data volume yet, so a restart loses the in-memory store.</figcaption>
 </figure>
@@ -522,49 +524,49 @@
 <title id="fig-s5-t">The write path through Raft</title>
 <desc id="fig-s5-d">A write goes from the server to raft.Apply, is committed by a majority, and applied by the FSM to the store. Raft keeps its log and snapshots on a volume. Reads go straight to the store, on the leader only.</desc>
 <defs>
-<marker id="a0-fig-s5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
-<marker id="a1-fig-s5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker>
-<marker id="a2-fig-s5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker>
-<marker id="a3-fig-s5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker>
+<marker id="a0-fig-s5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e0e0e0"/></marker>
+<marker id="a1-fig-s5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa0a6"/></marker>
+<marker id="a2-fig-s5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+<marker id="a3-fig-s5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6ea8fe"/></marker>
 </defs>
-<rect x="10" y="60" width="135" height="100" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/>
-<text x="77" y="81" font-size="13" text-anchor="middle" fill="#333" font-weight="700">server</text>
-<text x="20" y="98" font-size="12" text-anchor="start" fill="#333">PUT / DELETE</text>
-<text x="20" y="112" font-size="12" text-anchor="start" fill="#333">-&gt; Command</text>
-<text x="20" y="126" font-size="12" text-anchor="start" fill="#333">-&gt; JSON bytes</text>
-<rect x="190" y="60" width="155" height="100" rx="4" fill="#e5dbff" stroke="#333" stroke-width="1.5"/>
-<text x="267" y="81" font-size="13" text-anchor="middle" fill="#333" font-weight="700">Raft</text>
-<text x="200" y="98" font-size="12" text-anchor="start" fill="#333">append to the log</text>
-<text x="200" y="112" font-size="12" text-anchor="start" fill="#333">majority has it:</text>
-<text x="200" y="126" font-size="12" text-anchor="start" fill="#333">COMMITTED</text>
-<rect x="390" y="60" width="120" height="100" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/>
-<text x="450" y="81" font-size="13" text-anchor="middle" fill="#333" font-weight="700">FSM</text>
-<text x="400" y="98" font-size="12" text-anchor="start" fill="#333">Apply:</text>
-<text x="400" y="112" font-size="12" text-anchor="start" fill="#333">bytes -&gt;</text>
-<text x="400" y="126" font-size="12" text-anchor="start" fill="#333">Command</text>
-<rect x="550" y="60" width="100" height="100" rx="4" fill="#fff3bf" stroke="#333" stroke-width="1.5"/>
-<text x="600" y="81" font-size="13" text-anchor="middle" fill="#333" font-weight="700">store</text>
-<text x="560" y="98" font-size="12" text-anchor="start" fill="#333">map + mutex</text>
-<text x="560" y="112" font-size="12" text-anchor="start" fill="#333">changed</text>
-<path d="M145,110 L190,110" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s5)"/>
-<path d="M345,110 L390,110" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s5)"/>
-<path d="M510,110 L550,110" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s5)"/>
-<text x="167" y="104" font-size="13" text-anchor="middle" fill="#333" font-weight="700">1</text>
-<text x="367" y="104" font-size="13" text-anchor="middle" fill="#333" font-weight="700">2</text>
-<text x="530" y="104" font-size="13" text-anchor="middle" fill="#333" font-weight="700">3</text>
-<path d="M77,60 L77,28 L600,28 L600,60" fill="none" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-s5)"/>
-<text x="210" y="20" font-size="12" text-anchor="start" fill="#868e96">reads: store.Get (on the leader only)</text>
-<rect x="165" y="230" width="205" height="70" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="267" y="251" font-size="13" text-anchor="middle" fill="#333" font-weight="700">/data volume</text>
-<text x="175" y="268" font-size="12" text-anchor="start" fill="#333">raft.db: log, term, vote</text>
-<text x="175" y="282" font-size="12" text-anchor="start" fill="#333">snapshots/</text>
-<path d="M267,160 L267,230" fill="none" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-s5)"/>
-<text x="277" y="205" font-size="12" text-anchor="start" fill="#868e96">writes</text>
-<text x="10" y="318" font-size="12" text-anchor="start" fill="#e03131">If this node is not the leader, the write stops here with 503.</text>
-<text x="10" y="338" font-size="12" text-anchor="start" fill="#333">1  the handler gives the bytes to raft.Apply</text>
-<text x="10" y="355" font-size="12" text-anchor="start" fill="#333">2  once a majority has the entry it is committed, and Raft calls FSM.Apply</text>
-<text x="10" y="372" font-size="12" text-anchor="start" fill="#333">3  the FSM turns the bytes into a Command and changes the store</text>
-<text x="10" y="392" font-size="12" text-anchor="start" fill="#555">the HTTP reply only goes out after step 3.</text>
+<rect x="10" y="60" width="135" height="100" rx="4" fill="#1b2a3d" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="77" y="81" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">server</text>
+<text x="20" y="98" font-size="12" text-anchor="start" fill="#e0e0e0">PUT / DELETE</text>
+<text x="20" y="112" font-size="12" text-anchor="start" fill="#e0e0e0">-&gt; Command</text>
+<text x="20" y="126" font-size="12" text-anchor="start" fill="#e0e0e0">-&gt; JSON bytes</text>
+<rect x="190" y="60" width="155" height="100" rx="4" fill="#2a2140" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="267" y="81" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">Raft</text>
+<text x="200" y="98" font-size="12" text-anchor="start" fill="#e0e0e0">append to the log</text>
+<text x="200" y="112" font-size="12" text-anchor="start" fill="#e0e0e0">majority has it:</text>
+<text x="200" y="126" font-size="12" text-anchor="start" fill="#e0e0e0">COMMITTED</text>
+<rect x="390" y="60" width="120" height="100" rx="4" fill="#183020" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="450" y="81" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">FSM</text>
+<text x="400" y="98" font-size="12" text-anchor="start" fill="#e0e0e0">Apply:</text>
+<text x="400" y="112" font-size="12" text-anchor="start" fill="#e0e0e0">bytes -&gt;</text>
+<text x="400" y="126" font-size="12" text-anchor="start" fill="#e0e0e0">Command</text>
+<rect x="550" y="60" width="100" height="100" rx="4" fill="#3a2f12" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="600" y="81" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">store</text>
+<text x="560" y="98" font-size="12" text-anchor="start" fill="#e0e0e0">map + mutex</text>
+<text x="560" y="112" font-size="12" text-anchor="start" fill="#e0e0e0">changed</text>
+<path d="M145,110 L190,110" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s5)"/>
+<path d="M345,110 L390,110" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s5)"/>
+<path d="M510,110 L550,110" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s5)"/>
+<text x="167" y="104" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">1</text>
+<text x="367" y="104" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">2</text>
+<text x="530" y="104" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">3</text>
+<path d="M77,60 L77,28 L600,28 L600,60" fill="none" stroke="#9aa0a6" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-s5)"/>
+<text x="210" y="20" font-size="12" text-anchor="start" fill="#9aa0a6">reads: store.Get (on the leader only)</text>
+<rect x="165" y="230" width="205" height="70" rx="4" fill="#1e2124" stroke="#e0e0e0" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="267" y="251" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">/data volume</text>
+<text x="175" y="268" font-size="12" text-anchor="start" fill="#e0e0e0">raft.db: log, term, vote</text>
+<text x="175" y="282" font-size="12" text-anchor="start" fill="#e0e0e0">snapshots/</text>
+<path d="M267,160 L267,230" fill="none" stroke="#9aa0a6" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-s5)"/>
+<text x="277" y="205" font-size="12" text-anchor="start" fill="#9aa0a6">writes</text>
+<text x="10" y="318" font-size="12" text-anchor="start" fill="#ff6b6b">If this node is not the leader, the write stops here with 503.</text>
+<text x="10" y="338" font-size="12" text-anchor="start" fill="#e0e0e0">1  the handler gives the bytes to raft.Apply</text>
+<text x="10" y="355" font-size="12" text-anchor="start" fill="#e0e0e0">2  once a majority has the entry it is committed, and Raft calls FSM.Apply</text>
+<text x="10" y="372" font-size="12" text-anchor="start" fill="#e0e0e0">3  the FSM turns the bytes into a Command and changes the store</text>
+<text x="10" y="392" font-size="12" text-anchor="start" fill="#b0b0b0">the HTTP reply only goes out after step 3.</text>
 </svg>
 <figcaption>Figure 6: The write path with Raft in the middle. The handler waits for all three steps before it answers.</figcaption>
 </figure>
@@ -630,38 +632,38 @@
 <title id="fig-s6a-t">A node joins the cluster</title>
 <desc id="fig-s6a-d">A new node sends a join request to the leader. The leader appends a membership change to its log. The entry goes to the new node; once a majority of the new cluster has it, the node is a member and catches up.</desc>
 <defs>
-<marker id="a0-fig-s6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
-<marker id="a1-fig-s6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker>
-<marker id="a2-fig-s6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker>
-<marker id="a3-fig-s6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker>
+<marker id="a0-fig-s6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e0e0e0"/></marker>
+<marker id="a1-fig-s6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa0a6"/></marker>
+<marker id="a2-fig-s6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+<marker id="a3-fig-s6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6ea8fe"/></marker>
 </defs>
-<rect x="10" y="20" width="150" height="90" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/>
-<text x="85" y="41" font-size="13" text-anchor="middle" fill="#333" font-weight="700">node2</text>
-<text x="20" y="58" font-size="12" text-anchor="start" fill="#333">starts empty</text>
-<text x="20" y="72" font-size="12" text-anchor="start" fill="#333">id + Raft address</text>
-<text x="20" y="86" font-size="12" text-anchor="start" fill="#333">-join node1:8080</text>
-<rect x="300" y="20" width="180" height="90" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/>
-<text x="390" y="41" font-size="13" text-anchor="middle" fill="#333" font-weight="700">node1 (leader)</text>
-<text x="310" y="58" font-size="12" text-anchor="start" fill="#333">bootstrapped:</text>
-<text x="310" y="72" font-size="12" text-anchor="start" fill="#333">a cluster of one</text>
-<path d="M160,50 L300,50" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s6a)"/>
-<text x="170" y="42" font-size="12" text-anchor="start" fill="#555">1 POST /join</text>
-<path d="M300,80 L160,80" fill="none" stroke="#868e96" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-s6a)"/>
-<text x="200" y="73" font-size="12" text-anchor="start" fill="#868e96">4 ok</text>
-<rect x="300" y="150" width="180" height="70" rx="4" fill="#e5dbff" stroke="#333" stroke-width="1.5"/>
-<text x="390" y="170" font-size="12" text-anchor="middle" fill="#333" font-weight="700">AddVoter(node2)</text>
-<text x="310" y="187" font-size="12" text-anchor="start" fill="#333">a membership</text>
-<text x="310" y="201" font-size="12" text-anchor="start" fill="#333">change in the log</text>
-<path d="M390,110 L390,150" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s6a)"/>
-<text x="400" y="135" font-size="12" text-anchor="start" fill="#555">2</text>
-<path d="M300,185 L80,185 L80,110" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s6a)"/>
-<text x="110" y="178" font-size="12" text-anchor="start" fill="#555">3 the membership entry</text>
-<text x="10" y="270" font-size="12" text-anchor="start" fill="#333">1  node2 sends its id and its Raft address</text>
-<text x="10" y="287" font-size="12" text-anchor="start" fill="#333">2  the leader appends AddVoter to its log</text>
-<text x="10" y="304" font-size="12" text-anchor="start" fill="#333">3  the entry goes to node2; a majority of the new cluster must have it</text>
-<text x="10" y="321" font-size="12" text-anchor="start" fill="#333">4  once committed, the leader replies ok. node2 is a member, and it</text>
-<text x="10" y="338" font-size="12" text-anchor="start" fill="#333">   catches up from the leader's log</text>
-<text x="10" y="360" font-size="12" text-anchor="start" fill="#555">node3 does exactly the same.</text>
+<rect x="10" y="20" width="150" height="90" rx="4" fill="#1b2a3d" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="85" y="41" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">node2</text>
+<text x="20" y="58" font-size="12" text-anchor="start" fill="#e0e0e0">starts empty</text>
+<text x="20" y="72" font-size="12" text-anchor="start" fill="#e0e0e0">id + Raft address</text>
+<text x="20" y="86" font-size="12" text-anchor="start" fill="#e0e0e0">-join node1:8080</text>
+<rect x="300" y="20" width="180" height="90" rx="4" fill="#183020" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="390" y="41" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">node1 (leader)</text>
+<text x="310" y="58" font-size="12" text-anchor="start" fill="#e0e0e0">bootstrapped:</text>
+<text x="310" y="72" font-size="12" text-anchor="start" fill="#e0e0e0">a cluster of one</text>
+<path d="M160,50 L300,50" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s6a)"/>
+<text x="170" y="42" font-size="12" text-anchor="start" fill="#b0b0b0">1 POST /join</text>
+<path d="M300,80 L160,80" fill="none" stroke="#9aa0a6" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1-fig-s6a)"/>
+<text x="200" y="73" font-size="12" text-anchor="start" fill="#9aa0a6">4 ok</text>
+<rect x="300" y="150" width="180" height="70" rx="4" fill="#2a2140" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="390" y="170" font-size="12" text-anchor="middle" fill="#e0e0e0" font-weight="700">AddVoter(node2)</text>
+<text x="310" y="187" font-size="12" text-anchor="start" fill="#e0e0e0">a membership</text>
+<text x="310" y="201" font-size="12" text-anchor="start" fill="#e0e0e0">change in the log</text>
+<path d="M390,110 L390,150" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s6a)"/>
+<text x="400" y="135" font-size="12" text-anchor="start" fill="#b0b0b0">2</text>
+<path d="M300,185 L80,185 L80,110" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s6a)"/>
+<text x="110" y="178" font-size="12" text-anchor="start" fill="#b0b0b0">3 the membership entry</text>
+<text x="10" y="270" font-size="12" text-anchor="start" fill="#e0e0e0">1  node2 sends its id and its Raft address</text>
+<text x="10" y="287" font-size="12" text-anchor="start" fill="#e0e0e0">2  the leader appends AddVoter to its log</text>
+<text x="10" y="304" font-size="12" text-anchor="start" fill="#e0e0e0">3  the entry goes to node2; a majority of the new cluster must have it</text>
+<text x="10" y="321" font-size="12" text-anchor="start" fill="#e0e0e0">4  once committed, the leader replies ok. node2 is a member, and it</text>
+<text x="10" y="338" font-size="12" text-anchor="start" fill="#e0e0e0">   catches up from the leader's log</text>
+<text x="10" y="360" font-size="12" text-anchor="start" fill="#b0b0b0">node3 does exactly the same.</text>
 </svg>
 <figcaption>Figure 7: The join flow. A new node is not a member until the leader has committed the membership change. Then it catches up from the leader's log.</figcaption>
 </figure>
@@ -683,34 +685,34 @@
 <title id="fig-s6b-t">Three nodes in Compose</title>
 <desc id="fig-s6b-d">One leader and two followers. The leader sends every log entry to both followers. A write needs two of three nodes. Reads are leader-only unless the client asks for stale data.</desc>
 <defs>
-<marker id="a0-fig-s6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
-<marker id="a1-fig-s6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker>
-<marker id="a2-fig-s6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker>
-<marker id="a3-fig-s6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker>
+<marker id="a0-fig-s6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e0e0e0"/></marker>
+<marker id="a1-fig-s6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa0a6"/></marker>
+<marker id="a2-fig-s6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+<marker id="a3-fig-s6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6ea8fe"/></marker>
 </defs>
-<text x="330" y="22" font-size="12" text-anchor="middle" fill="#1971c2">docker compose: 3 containers, fixed addresses, one network</text>
-<rect x="10" y="40" width="190" height="90" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/>
-<text x="105" y="61" font-size="13" text-anchor="middle" fill="#333" font-weight="700">node1 (leader)</text>
-<text x="20" y="78" font-size="12" text-anchor="start" fill="#333">HTTP :8080 (host 8081)</text>
-<text x="20" y="92" font-size="12" text-anchor="start" fill="#333">Raft  :7000</text>
-<text x="20" y="106" font-size="12" text-anchor="start" fill="#333">volume: data1</text>
-<rect x="235" y="40" width="190" height="90" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/>
-<text x="330" y="61" font-size="13" text-anchor="middle" fill="#333" font-weight="700">node2 (follower)</text>
-<text x="245" y="78" font-size="12" text-anchor="start" fill="#333">HTTP :8080 (host 8082)</text>
-<text x="245" y="92" font-size="12" text-anchor="start" fill="#333">Raft  :7000</text>
-<text x="245" y="106" font-size="12" text-anchor="start" fill="#333">volume: data2</text>
-<rect x="460" y="40" width="190" height="90" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/>
-<text x="555" y="61" font-size="13" text-anchor="middle" fill="#333" font-weight="700">node3 (follower)</text>
-<text x="470" y="78" font-size="12" text-anchor="start" fill="#333">HTTP :8080 (host 8083)</text>
-<text x="470" y="92" font-size="12" text-anchor="start" fill="#333">Raft  :7000</text>
-<text x="470" y="106" font-size="12" text-anchor="start" fill="#333">volume: data3</text>
-<path d="M105,130 L105,190 L555,190 L555,130" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s6b)"/>
-<path d="M330,190 L330,130" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s6b)"/>
-<text x="330" y="216" font-size="12" text-anchor="middle" fill="#333">AppendEntries: the leader sends each entry to both followers</text>
-<rect x="10" y="250" width="640" height="75" rx="4" fill="#fff9db" stroke="#333" stroke-width="1.5"/>
-<text x="22" y="272" font-size="12" text-anchor="start" fill="#333">A write is committed when 2 of the 3 nodes have it.</text>
-<text x="22" y="292" font-size="12" text-anchor="start" fill="#333">A follower answers 503 "not the leader" to writes.</text>
-<text x="22" y="312" font-size="12" text-anchor="start" fill="#333">Reads are leader-only unless the client asks for stale data.</text>
+<text x="330" y="22" font-size="12" text-anchor="middle" fill="#6ea8fe">docker compose: 3 containers, fixed addresses, one network</text>
+<rect x="10" y="40" width="190" height="90" rx="4" fill="#183020" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="105" y="61" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">node1 (leader)</text>
+<text x="20" y="78" font-size="12" text-anchor="start" fill="#e0e0e0">HTTP :8080 (host 8081)</text>
+<text x="20" y="92" font-size="12" text-anchor="start" fill="#e0e0e0">Raft  :7000</text>
+<text x="20" y="106" font-size="12" text-anchor="start" fill="#e0e0e0">volume: data1</text>
+<rect x="235" y="40" width="190" height="90" rx="4" fill="#1b2a3d" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="330" y="61" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">node2 (follower)</text>
+<text x="245" y="78" font-size="12" text-anchor="start" fill="#e0e0e0">HTTP :8080 (host 8082)</text>
+<text x="245" y="92" font-size="12" text-anchor="start" fill="#e0e0e0">Raft  :7000</text>
+<text x="245" y="106" font-size="12" text-anchor="start" fill="#e0e0e0">volume: data2</text>
+<rect x="460" y="40" width="190" height="90" rx="4" fill="#1b2a3d" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="555" y="61" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">node3 (follower)</text>
+<text x="470" y="78" font-size="12" text-anchor="start" fill="#e0e0e0">HTTP :8080 (host 8083)</text>
+<text x="470" y="92" font-size="12" text-anchor="start" fill="#e0e0e0">Raft  :7000</text>
+<text x="470" y="106" font-size="12" text-anchor="start" fill="#e0e0e0">volume: data3</text>
+<path d="M105,130 L105,190 L555,190 L555,130" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s6b)"/>
+<path d="M330,190 L330,130" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s6b)"/>
+<text x="330" y="216" font-size="12" text-anchor="middle" fill="#e0e0e0">AppendEntries: the leader sends each entry to both followers</text>
+<rect x="10" y="250" width="640" height="75" rx="4" fill="#332c12" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="22" y="272" font-size="12" text-anchor="start" fill="#e0e0e0">A write is committed when 2 of the 3 nodes have it.</text>
+<text x="22" y="292" font-size="12" text-anchor="start" fill="#e0e0e0">A follower answers 503 "not the leader" to writes.</text>
+<text x="22" y="312" font-size="12" text-anchor="start" fill="#e0e0e0">Reads are leader-only unless the client asks for stale data.</text>
 </svg>
 <figcaption>Figure 8: The cluster. Followers copy the leader's log and apply the same commands in the same order. Reads are leader-only unless staleness is requested explicitly.</figcaption>
 </figure>
@@ -780,48 +782,48 @@
 <title id="fig-s7a-t">What happens when the leader dies</title>
 <desc id="fig-s7a-d">Before: node1 leads. After the leader stops, one follower is elected leader in a new term and the other follows it. The old leader later restarts as a follower and catches up.</desc>
 <defs>
-<marker id="a0-fig-s7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
-<marker id="a1-fig-s7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker>
-<marker id="a2-fig-s7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker>
-<marker id="a3-fig-s7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker>
+<marker id="a0-fig-s7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e0e0e0"/></marker>
+<marker id="a1-fig-s7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa0a6"/></marker>
+<marker id="a2-fig-s7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+<marker id="a3-fig-s7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6ea8fe"/></marker>
 </defs>
-<rect x="10" y="20" width="300" height="140" rx="4" fill="none" stroke="#1971c2" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="20" y="38" font-size="12" text-anchor="start" fill="#1971c2">before</text>
-<rect x="22" y="55" width="86" height="80" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/>
-<text x="65" y="75" font-size="12" text-anchor="middle" fill="#333" font-weight="700">node1</text>
-<text x="32" y="92" font-size="12" text-anchor="start" fill="#333">LEADER</text>
-<text x="32" y="106" font-size="12" text-anchor="start" fill="#333">term N</text>
-<rect x="113" y="55" width="86" height="80" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/>
-<text x="156" y="75" font-size="12" text-anchor="middle" fill="#333" font-weight="700">node2</text>
-<text x="123" y="92" font-size="12" text-anchor="start" fill="#333">follower</text>
-<text x="123" y="106" font-size="12" text-anchor="start" fill="#333">term N</text>
-<rect x="204" y="55" width="96" height="80" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/>
-<text x="252" y="75" font-size="12" text-anchor="middle" fill="#333" font-weight="700">node3</text>
-<text x="214" y="92" font-size="12" text-anchor="start" fill="#333">follower</text>
-<text x="214" y="106" font-size="12" text-anchor="start" fill="#333">term N</text>
-<path d="M310,90 L350,90" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s7a)"/>
-<rect x="350" y="20" width="300" height="140" rx="4" fill="none" stroke="#e03131" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="360" y="38" font-size="12" text-anchor="start" fill="#e03131">after: the leader stops</text>
-<rect x="362" y="55" width="86" height="80" rx="4" fill="#dee2e6" stroke="#333" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="405" y="75" font-size="12" text-anchor="middle" fill="#333" font-weight="700">node1</text>
-<text x="372" y="92" font-size="12" text-anchor="start" fill="#333">DEAD</text>
-<path d="M392,99 L418,125 M418,99 L392,125" stroke="#e03131" stroke-width="3" fill="none" stroke-linecap="round"/>
-<rect x="453" y="55" width="86" height="80" rx="4" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>
-<text x="496" y="75" font-size="12" text-anchor="middle" fill="#333" font-weight="700">node2</text>
-<text x="463" y="92" font-size="12" text-anchor="start" fill="#333">LEADER</text>
-<text x="463" y="106" font-size="12" text-anchor="start" fill="#333">term N+1</text>
-<rect x="544" y="55" width="96" height="80" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/>
-<text x="592" y="75" font-size="12" text-anchor="middle" fill="#333" font-weight="700">node3</text>
-<text x="554" y="92" font-size="12" text-anchor="start" fill="#333">follower</text>
-<text x="554" y="106" font-size="12" text-anchor="start" fill="#333">term N+1</text>
-<text x="10" y="195" font-size="12" text-anchor="start" fill="#333">1  the leader stops sending heartbeats</text>
-<text x="10" y="215" font-size="12" text-anchor="start" fill="#333">2  a follower's election timeout fires: it becomes a candidate</text>
-<text x="10" y="235" font-size="12" text-anchor="start" fill="#333">3  the other follower votes for it: 2 of 3 is a majority</text>
-<text x="10" y="255" font-size="12" text-anchor="start" fill="#333">4  it is the new leader. Everything committed is still there</text>
-<text x="10" y="275" font-size="12" text-anchor="start" fill="#333">5  the client asks /status again and finds the new leader</text>
-<text x="10" y="295" font-size="12" text-anchor="start" fill="#333">6  the old node restarts, sees the higher term, becomes a</text>
-<text x="10" y="315" font-size="12" text-anchor="start" fill="#333">   follower and catches up</text>
-<text x="10" y="350" font-size="12" text-anchor="start" fill="#555">The figure shows node2 winning; either follower can win the election.</text>
+<rect x="10" y="20" width="300" height="140" rx="4" fill="none" stroke="#6ea8fe" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="20" y="38" font-size="12" text-anchor="start" fill="#6ea8fe">before</text>
+<rect x="22" y="55" width="86" height="80" rx="4" fill="#183020" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="65" y="75" font-size="12" text-anchor="middle" fill="#e0e0e0" font-weight="700">node1</text>
+<text x="32" y="92" font-size="12" text-anchor="start" fill="#e0e0e0">LEADER</text>
+<text x="32" y="106" font-size="12" text-anchor="start" fill="#e0e0e0">term N</text>
+<rect x="113" y="55" width="86" height="80" rx="4" fill="#1b2a3d" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="156" y="75" font-size="12" text-anchor="middle" fill="#e0e0e0" font-weight="700">node2</text>
+<text x="123" y="92" font-size="12" text-anchor="start" fill="#e0e0e0">follower</text>
+<text x="123" y="106" font-size="12" text-anchor="start" fill="#e0e0e0">term N</text>
+<rect x="204" y="55" width="96" height="80" rx="4" fill="#1b2a3d" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="252" y="75" font-size="12" text-anchor="middle" fill="#e0e0e0" font-weight="700">node3</text>
+<text x="214" y="92" font-size="12" text-anchor="start" fill="#e0e0e0">follower</text>
+<text x="214" y="106" font-size="12" text-anchor="start" fill="#e0e0e0">term N</text>
+<path d="M310,90 L350,90" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s7a)"/>
+<rect x="350" y="20" width="300" height="140" rx="4" fill="none" stroke="#ff6b6b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="360" y="38" font-size="12" text-anchor="start" fill="#ff6b6b">after: the leader stops</text>
+<rect x="362" y="55" width="86" height="80" rx="4" fill="#2a2d31" stroke="#e0e0e0" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="405" y="75" font-size="12" text-anchor="middle" fill="#e0e0e0" font-weight="700">node1</text>
+<text x="372" y="92" font-size="12" text-anchor="start" fill="#e0e0e0">DEAD</text>
+<path d="M392,99 L418,125 M418,99 L392,125" stroke="#ff6b6b" stroke-width="3" fill="none" stroke-linecap="round"/>
+<rect x="453" y="55" width="86" height="80" rx="4" fill="#183020" stroke="#40c057" stroke-width="1.5"/>
+<text x="496" y="75" font-size="12" text-anchor="middle" fill="#e0e0e0" font-weight="700">node2</text>
+<text x="463" y="92" font-size="12" text-anchor="start" fill="#e0e0e0">LEADER</text>
+<text x="463" y="106" font-size="12" text-anchor="start" fill="#e0e0e0">term N+1</text>
+<rect x="544" y="55" width="96" height="80" rx="4" fill="#1b2a3d" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="592" y="75" font-size="12" text-anchor="middle" fill="#e0e0e0" font-weight="700">node3</text>
+<text x="554" y="92" font-size="12" text-anchor="start" fill="#e0e0e0">follower</text>
+<text x="554" y="106" font-size="12" text-anchor="start" fill="#e0e0e0">term N+1</text>
+<text x="10" y="195" font-size="12" text-anchor="start" fill="#e0e0e0">1  the leader stops sending heartbeats</text>
+<text x="10" y="215" font-size="12" text-anchor="start" fill="#e0e0e0">2  a follower's election timeout fires: it becomes a candidate</text>
+<text x="10" y="235" font-size="12" text-anchor="start" fill="#e0e0e0">3  the other follower votes for it: 2 of 3 is a majority</text>
+<text x="10" y="255" font-size="12" text-anchor="start" fill="#e0e0e0">4  it is the new leader. Everything committed is still there</text>
+<text x="10" y="275" font-size="12" text-anchor="start" fill="#e0e0e0">5  the client asks /status again and finds the new leader</text>
+<text x="10" y="295" font-size="12" text-anchor="start" fill="#e0e0e0">6  the old node restarts, sees the higher term, becomes a</text>
+<text x="10" y="315" font-size="12" text-anchor="start" fill="#e0e0e0">   follower and catches up</text>
+<text x="10" y="350" font-size="12" text-anchor="start" fill="#b0b0b0">The figure shows node2 winning; either follower can win the election.</text>
 </svg>
 <figcaption>Figure 9: A leader failure, step by step. The figure shows node2 winning; either follower can win.</figcaption>
 </figure>
@@ -1128,51 +1130,51 @@
 <title id="fig-s8a-t">A snapshot covers the start of the log</title>
 <desc id="fig-s8a-d">Twelve log entries. A snapshot at index 8 holds the state after entries 1 to 8, so Raft can delete those entries. Entries 9 to 12 are the trailing logs it keeps.</desc>
 <defs>
-<marker id="a0-fig-s8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
-<marker id="a1-fig-s8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker>
-<marker id="a2-fig-s8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker>
-<marker id="a3-fig-s8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker>
+<marker id="a0-fig-s8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e0e0e0"/></marker>
+<marker id="a1-fig-s8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa0a6"/></marker>
+<marker id="a2-fig-s8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+<marker id="a3-fig-s8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6ea8fe"/></marker>
 </defs>
-<text x="10" y="20" font-size="12" text-anchor="start" fill="#555">the Raft log grows with every write:</text>
-<rect x="10" y="32" width="44" height="38" rx="4" fill="#dee2e6" stroke="#333" stroke-width="1.5"/>
-<text x="32" y="56" font-size="13" text-anchor="middle" fill="#333">1</text>
-<rect x="60" y="32" width="44" height="38" rx="4" fill="#dee2e6" stroke="#333" stroke-width="1.5"/>
-<text x="82" y="56" font-size="13" text-anchor="middle" fill="#333">2</text>
-<rect x="110" y="32" width="44" height="38" rx="4" fill="#dee2e6" stroke="#333" stroke-width="1.5"/>
-<text x="132" y="56" font-size="13" text-anchor="middle" fill="#333">3</text>
-<rect x="160" y="32" width="44" height="38" rx="4" fill="#dee2e6" stroke="#333" stroke-width="1.5"/>
-<text x="182" y="56" font-size="13" text-anchor="middle" fill="#333">4</text>
-<rect x="210" y="32" width="44" height="38" rx="4" fill="#dee2e6" stroke="#333" stroke-width="1.5"/>
-<text x="232" y="56" font-size="13" text-anchor="middle" fill="#333">5</text>
-<rect x="260" y="32" width="44" height="38" rx="4" fill="#dee2e6" stroke="#333" stroke-width="1.5"/>
-<text x="282" y="56" font-size="13" text-anchor="middle" fill="#333">6</text>
-<rect x="310" y="32" width="44" height="38" rx="4" fill="#dee2e6" stroke="#333" stroke-width="1.5"/>
-<text x="332" y="56" font-size="13" text-anchor="middle" fill="#333">7</text>
-<rect x="360" y="32" width="44" height="38" rx="4" fill="#dee2e6" stroke="#333" stroke-width="1.5"/>
-<text x="382" y="56" font-size="13" text-anchor="middle" fill="#333">8</text>
-<rect x="410" y="32" width="44" height="38" rx="4" fill="#fff3bf" stroke="#333" stroke-width="1.5"/>
-<text x="432" y="56" font-size="13" text-anchor="middle" fill="#333">9</text>
-<rect x="460" y="32" width="44" height="38" rx="4" fill="#fff3bf" stroke="#333" stroke-width="1.5"/>
-<text x="482" y="56" font-size="13" text-anchor="middle" fill="#333">10</text>
-<rect x="510" y="32" width="44" height="38" rx="4" fill="#fff3bf" stroke="#333" stroke-width="1.5"/>
-<text x="532" y="56" font-size="13" text-anchor="middle" fill="#333">11</text>
-<rect x="560" y="32" width="44" height="38" rx="4" fill="#fff3bf" stroke="#333" stroke-width="1.5"/>
-<text x="582" y="56" font-size="13" text-anchor="middle" fill="#333">12</text>
-<text x="10" y="88" font-size="12" text-anchor="start" fill="#868e96">1 to 8: covered by the snapshot</text>
-<text x="650" y="88" font-size="12" text-anchor="end" fill="#555">9 to 12: trailing logs, still kept</text>
-<rect x="10" y="130" width="250" height="80" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/>
-<text x="135" y="150" font-size="12" text-anchor="middle" fill="#333" font-weight="700">snapshot @ index 8</text>
-<text x="20" y="167" font-size="12" text-anchor="start" fill="#333">a copy of the whole store</text>
-<text x="20" y="181" font-size="12" text-anchor="start" fill="#333">in /data/snapshots</text>
-<path d="M382,70 L382,110 L135,110 L135,130" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s8a)"/>
-<text x="290" y="150" font-size="12" text-anchor="start" fill="#333">FSM.Snapshot copies the map: fast, under the lock</text>
-<text x="290" y="170" font-size="12" text-anchor="start" fill="#333">Persist writes it out: slow, no lock held</text>
-<text x="290" y="195" font-size="12" text-anchor="start" fill="#333">then entries 1 to 8 can be deleted</text>
-<text x="290" y="211" font-size="12" text-anchor="start" fill="#555">(9 to 12 stay for a follower slightly behind)</text>
-<rect x="10" y="235" width="640" height="80" rx="4" fill="#fff9db" stroke="#333" stroke-width="1.5"/>
-<text x="22" y="258" font-size="12" text-anchor="start" fill="#333">Raft's defaults:  snapshot after 8192 new entries, checked every 2 minutes,</text>
-<text x="22" y="276" font-size="12" text-anchor="start" fill="#333">keeping 10240 trailing entries.</text>
-<text x="22" y="298" font-size="12" text-anchor="start" fill="#333">My compose file uses 20, 10 seconds and 10, so it is easy to watch.</text>
+<text x="10" y="20" font-size="12" text-anchor="start" fill="#b0b0b0">the Raft log grows with every write:</text>
+<rect x="10" y="32" width="44" height="38" rx="4" fill="#2a2d31" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="32" y="56" font-size="13" text-anchor="middle" fill="#e0e0e0">1</text>
+<rect x="60" y="32" width="44" height="38" rx="4" fill="#2a2d31" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="82" y="56" font-size="13" text-anchor="middle" fill="#e0e0e0">2</text>
+<rect x="110" y="32" width="44" height="38" rx="4" fill="#2a2d31" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="132" y="56" font-size="13" text-anchor="middle" fill="#e0e0e0">3</text>
+<rect x="160" y="32" width="44" height="38" rx="4" fill="#2a2d31" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="182" y="56" font-size="13" text-anchor="middle" fill="#e0e0e0">4</text>
+<rect x="210" y="32" width="44" height="38" rx="4" fill="#2a2d31" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="232" y="56" font-size="13" text-anchor="middle" fill="#e0e0e0">5</text>
+<rect x="260" y="32" width="44" height="38" rx="4" fill="#2a2d31" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="282" y="56" font-size="13" text-anchor="middle" fill="#e0e0e0">6</text>
+<rect x="310" y="32" width="44" height="38" rx="4" fill="#2a2d31" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="332" y="56" font-size="13" text-anchor="middle" fill="#e0e0e0">7</text>
+<rect x="360" y="32" width="44" height="38" rx="4" fill="#2a2d31" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="382" y="56" font-size="13" text-anchor="middle" fill="#e0e0e0">8</text>
+<rect x="410" y="32" width="44" height="38" rx="4" fill="#3a2f12" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="432" y="56" font-size="13" text-anchor="middle" fill="#e0e0e0">9</text>
+<rect x="460" y="32" width="44" height="38" rx="4" fill="#3a2f12" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="482" y="56" font-size="13" text-anchor="middle" fill="#e0e0e0">10</text>
+<rect x="510" y="32" width="44" height="38" rx="4" fill="#3a2f12" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="532" y="56" font-size="13" text-anchor="middle" fill="#e0e0e0">11</text>
+<rect x="560" y="32" width="44" height="38" rx="4" fill="#3a2f12" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="582" y="56" font-size="13" text-anchor="middle" fill="#e0e0e0">12</text>
+<text x="10" y="88" font-size="12" text-anchor="start" fill="#9aa0a6">1 to 8: covered by the snapshot</text>
+<text x="650" y="88" font-size="12" text-anchor="end" fill="#b0b0b0">9 to 12: trailing logs, still kept</text>
+<rect x="10" y="130" width="250" height="80" rx="4" fill="#183020" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="135" y="150" font-size="12" text-anchor="middle" fill="#e0e0e0" font-weight="700">snapshot @ index 8</text>
+<text x="20" y="167" font-size="12" text-anchor="start" fill="#e0e0e0">a copy of the whole store</text>
+<text x="20" y="181" font-size="12" text-anchor="start" fill="#e0e0e0">in /data/snapshots</text>
+<path d="M382,70 L382,110 L135,110 L135,130" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s8a)"/>
+<text x="290" y="150" font-size="12" text-anchor="start" fill="#e0e0e0">FSM.Snapshot copies the map: fast, under the lock</text>
+<text x="290" y="170" font-size="12" text-anchor="start" fill="#e0e0e0">Persist writes it out: slow, no lock held</text>
+<text x="290" y="195" font-size="12" text-anchor="start" fill="#e0e0e0">then entries 1 to 8 can be deleted</text>
+<text x="290" y="211" font-size="12" text-anchor="start" fill="#b0b0b0">(9 to 12 stay for a follower slightly behind)</text>
+<rect x="10" y="235" width="640" height="80" rx="4" fill="#332c12" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="22" y="258" font-size="12" text-anchor="start" fill="#e0e0e0">Raft's defaults:  snapshot after 8192 new entries, checked every 2 minutes,</text>
+<text x="22" y="276" font-size="12" text-anchor="start" fill="#e0e0e0">keeping 10240 trailing entries.</text>
+<text x="22" y="298" font-size="12" text-anchor="start" fill="#e0e0e0">My compose file uses 20, 10 seconds and 10, so it is easy to watch.</text>
 </svg>
 <figcaption>Figure 11: A snapshot lets Raft forget old log entries without forgetting the data. It keeps a trailing window of newer entries for followers that are only slightly behind.</figcaption>
 </figure>
@@ -1210,49 +1212,49 @@
 <title id="fig-s8b-t">Two ways a node recovers</title>
 <desc id="fig-s8b-d">On restart a node loads its newest snapshot, replays the log after it, then rejoins the cluster and catches up. A follower that is too far behind is sent a snapshot by the leader, then applies the tail.</desc>
 <defs>
-<marker id="a0-fig-s8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
-<marker id="a1-fig-s8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker>
-<marker id="a2-fig-s8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker>
-<marker id="a3-fig-s8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971c2"/></marker>
+<marker id="a0-fig-s8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e0e0e0"/></marker>
+<marker id="a1-fig-s8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa0a6"/></marker>
+<marker id="a2-fig-s8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+<marker id="a3-fig-s8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6ea8fe"/></marker>
 </defs>
-<text x="10" y="18" font-size="12" text-anchor="start" fill="#1971c2">a node restarts: local recovery, then catch-up</text>
-<rect x="10" y="30" width="145" height="80" rx="4" fill="#f1f3f5" stroke="#333" stroke-width="1.5"/>
-<text x="82" y="51" font-size="13" text-anchor="middle" fill="#333" font-weight="700">restart</text>
-<text x="20" y="68" font-size="12" text-anchor="start" fill="#333">same /data</text>
-<text x="20" y="82" font-size="12" text-anchor="start" fill="#333">volume</text>
-<rect x="175" y="30" width="145" height="80" rx="4" fill="#e5dbff" stroke="#333" stroke-width="1.5"/>
-<text x="247" y="51" font-size="13" text-anchor="middle" fill="#333" font-weight="700">Restore</text>
-<text x="185" y="68" font-size="12" text-anchor="start" fill="#333">load the newest</text>
-<text x="185" y="82" font-size="12" text-anchor="start" fill="#333">snapshot</text>
-<rect x="340" y="30" width="145" height="80" rx="4" fill="#e5dbff" stroke="#333" stroke-width="1.5"/>
-<text x="412" y="51" font-size="13" text-anchor="middle" fill="#333" font-weight="700">Replay</text>
-<text x="350" y="68" font-size="12" text-anchor="start" fill="#333">log entries after</text>
-<text x="350" y="82" font-size="12" text-anchor="start" fill="#333">the snapshot</text>
-<rect x="505" y="30" width="145" height="80" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/>
-<text x="577" y="51" font-size="13" text-anchor="middle" fill="#333" font-weight="700">Catch up</text>
-<text x="515" y="68" font-size="12" text-anchor="start" fill="#333">rejoin the cluster,</text>
-<text x="515" y="82" font-size="12" text-anchor="start" fill="#333">then apply anything</text>
-<text x="515" y="96" font-size="12" text-anchor="start" fill="#333">newer</text>
-<path d="M155,70 L175,70" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s8b)"/>
-<path d="M320,70 L340,70" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s8b)"/>
-<path d="M485,70 L505,70" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s8b)"/>
-<text x="10" y="158" font-size="12" text-anchor="start" fill="#1971c2">a follower that fell far behind</text>
-<rect x="10" y="170" width="190" height="90" rx="4" fill="#d3f9d8" stroke="#333" stroke-width="1.5"/>
-<text x="105" y="191" font-size="13" text-anchor="middle" fill="#333" font-weight="700">leader</text>
-<text x="20" y="208" font-size="12" text-anchor="start" fill="#333">old log entries are</text>
-<text x="20" y="222" font-size="12" text-anchor="start" fill="#333">already deleted</text>
-<rect x="245" y="185" width="170" height="60" rx="4" fill="#e5dbff" stroke="#333" stroke-width="1.5"/>
-<text x="330" y="205" font-size="12" text-anchor="middle" fill="#333" font-weight="700">InstallSnapshot</text>
-<text x="255" y="222" font-size="12" text-anchor="start" fill="#333">send the whole</text>
-<text x="255" y="236" font-size="12" text-anchor="start" fill="#333">snapshot</text>
-<rect x="460" y="170" width="190" height="90" rx="4" fill="#d0ebff" stroke="#333" stroke-width="1.5"/>
-<text x="555" y="190" font-size="12" text-anchor="middle" fill="#333" font-weight="700">follower (was down)</text>
-<text x="470" y="207" font-size="12" text-anchor="start" fill="#333">needs entries the</text>
-<text x="470" y="221" font-size="12" text-anchor="start" fill="#333">leader no longer has</text>
-<text x="470" y="235" font-size="12" text-anchor="start" fill="#333">then applies the tail</text>
-<path d="M200,215 L245,215" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s8b)"/>
-<path d="M415,215 L460,215" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a0-fig-s8b)"/>
-<text x="10" y="295" font-size="12" text-anchor="start" fill="#555">Without snapshots a node that was down long enough could never catch up.</text>
+<text x="10" y="18" font-size="12" text-anchor="start" fill="#6ea8fe">a node restarts: local recovery, then catch-up</text>
+<rect x="10" y="30" width="145" height="80" rx="4" fill="#1e2124" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="82" y="51" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">restart</text>
+<text x="20" y="68" font-size="12" text-anchor="start" fill="#e0e0e0">same /data</text>
+<text x="20" y="82" font-size="12" text-anchor="start" fill="#e0e0e0">volume</text>
+<rect x="175" y="30" width="145" height="80" rx="4" fill="#2a2140" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="247" y="51" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">Restore</text>
+<text x="185" y="68" font-size="12" text-anchor="start" fill="#e0e0e0">load the newest</text>
+<text x="185" y="82" font-size="12" text-anchor="start" fill="#e0e0e0">snapshot</text>
+<rect x="340" y="30" width="145" height="80" rx="4" fill="#2a2140" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="412" y="51" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">Replay</text>
+<text x="350" y="68" font-size="12" text-anchor="start" fill="#e0e0e0">log entries after</text>
+<text x="350" y="82" font-size="12" text-anchor="start" fill="#e0e0e0">the snapshot</text>
+<rect x="505" y="30" width="145" height="80" rx="4" fill="#183020" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="577" y="51" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">Catch up</text>
+<text x="515" y="68" font-size="12" text-anchor="start" fill="#e0e0e0">rejoin the cluster,</text>
+<text x="515" y="82" font-size="12" text-anchor="start" fill="#e0e0e0">then apply anything</text>
+<text x="515" y="96" font-size="12" text-anchor="start" fill="#e0e0e0">newer</text>
+<path d="M155,70 L175,70" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s8b)"/>
+<path d="M320,70 L340,70" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s8b)"/>
+<path d="M485,70 L505,70" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s8b)"/>
+<text x="10" y="158" font-size="12" text-anchor="start" fill="#6ea8fe">a follower that fell far behind</text>
+<rect x="10" y="170" width="190" height="90" rx="4" fill="#183020" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="105" y="191" font-size="13" text-anchor="middle" fill="#e0e0e0" font-weight="700">leader</text>
+<text x="20" y="208" font-size="12" text-anchor="start" fill="#e0e0e0">old log entries are</text>
+<text x="20" y="222" font-size="12" text-anchor="start" fill="#e0e0e0">already deleted</text>
+<rect x="245" y="185" width="170" height="60" rx="4" fill="#2a2140" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="330" y="205" font-size="12" text-anchor="middle" fill="#e0e0e0" font-weight="700">InstallSnapshot</text>
+<text x="255" y="222" font-size="12" text-anchor="start" fill="#e0e0e0">send the whole</text>
+<text x="255" y="236" font-size="12" text-anchor="start" fill="#e0e0e0">snapshot</text>
+<rect x="460" y="170" width="190" height="90" rx="4" fill="#1b2a3d" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="555" y="190" font-size="12" text-anchor="middle" fill="#e0e0e0" font-weight="700">follower (was down)</text>
+<text x="470" y="207" font-size="12" text-anchor="start" fill="#e0e0e0">needs entries the</text>
+<text x="470" y="221" font-size="12" text-anchor="start" fill="#e0e0e0">leader no longer has</text>
+<text x="470" y="235" font-size="12" text-anchor="start" fill="#e0e0e0">then applies the tail</text>
+<path d="M200,215 L245,215" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s8b)"/>
+<path d="M415,215 L460,215" fill="none" stroke="#e0e0e0" stroke-width="1.5" marker-end="url(#a0-fig-s8b)"/>
+<text x="10" y="295" font-size="12" text-anchor="start" fill="#b0b0b0">Without snapshots a node that was down long enough could never catch up.</text>
 </svg>
 <figcaption>Figure 12: Restart recovery, and catching up a node that is too far behind. Local recovery is only the first half; the node still has to catch up with the leader.</figcaption>
 </figure>

@@ -7,12 +7,14 @@
 <style>
     * { box-sizing: border-box; }
     :root {
-        --ink: #333; --muted: #777; --rule: #ddd; --link: #2f5fe3; --accent: #f59e0b;
+        --ink: #e6e6e6; --muted: #a0a0a0; --rule: #333333; --link: #7aa2f7; --accent: #f59e0b;
+        --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         --mono: "Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace;
+        color-scheme: dark;
     }
-    body { max-width: 690px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: var(--mono); font-size: 14px; line-height: 1.6; color: var(--ink); background: #fff; -webkit-text-size-adjust: 100%; }
+    body { max-width: 690px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: var(--sans); font-size: 14px; line-height: 1.6; color: var(--ink); background: #121212; -webkit-text-size-adjust: 100%; }
     header { margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
-    h1, h2, h3, h4 { font-family: var(--mono); font-weight: 700; letter-spacing: 0; text-wrap: balance; }
+    h1, h2, h3, h4 { font-family: var(--sans); font-weight: 700; letter-spacing: 0; text-wrap: balance; }
     h1 { margin: 0 0 1.25rem; font-size: clamp(1.35rem, 4vw, 1.65rem); line-height: 1.25; }
     h2 { font-size: 1.4rem; line-height: 1.3; margin: 2rem 0 0.7rem; }
     h3 { font-size: 1.1rem; line-height: 1.4; margin: 1.6rem 0 0.5rem; }
@@ -25,48 +27,48 @@
     a::after { content: "]"; color: #888; }
     a:hover { text-decoration: underline; }
     a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
-    blockquote { margin: 1.75rem 0; padding-left: 1.25rem; border-left: 3px solid var(--rule); color: #555; font-style: italic; }
+    blockquote { margin: 1.75rem 0; padding-left: 1.25rem; border-left: 3px solid var(--rule); color: #b0b0b0; font-style: italic; }
     blockquote p { margin: 0; }
-    code { font-family: var(--mono); font-size: 0.9em; padding: 0.15em 0.35em; background: #f3f3f3; border-radius: 3px; }
-    pre { margin: 1.5rem 0; padding: 1rem 1.1rem; overflow-x: auto; background: #f7f7f7; border: 1px solid #e3e3e3; border-radius: 4px; line-height: 1.5; }
+    code { font-family: var(--mono); font-size: 0.9em; padding: 0.15em 0.35em; background: #242424; border-radius: 3px; }
+    pre { margin: 1.5rem 0; padding: 1rem 1.1rem; overflow-x: auto; background: #181818; border: 1px solid #2e2e2e; border-radius: 4px; line-height: 1.5; }
     pre code { padding: 0; background: none; font-size: 0.875rem; }
     table { margin: 1.5rem 0; border-collapse: collapse; width: 100%; font-size: 0.95rem; }
     th, td { padding: 0.45rem 0.8rem; border: 1px solid var(--rule); text-align: left; vertical-align: top; }
-    th { background: #f6f6f6; font-weight: 700; }
+    th { background: #1e1e1e; font-weight: 700; }
 
     /* ---------- diagrams ---------- */
     figure.dg { margin: 2rem 0; }
     figure.dg figcaption { margin-top: 0.5rem; font-size: 12px; color: var(--muted); text-align: center; }
     .dg svg { display: block; width: 100%; height: auto; overflow: visible; }
-    .dg text { font-family: var(--mono); font-size: 12px; fill: #333; }
-    .dg .t-sm { font-size: 10.5px; fill: #777; }
+    .dg text { font-family: var(--sans); font-size: 12px; fill: #e0e0e0; }
+    .dg .t-sm { font-size: 10.5px; fill: #9a9a9a; }
     .dg .t-lg { font-size: 16px; }
     .dg .t-b { font-weight: 700; }
     .dg .t-c { text-anchor: middle; }
     .dg .t-r { text-anchor: end; }
-    .dg .t-ok { fill: #2e9d5b; }
-    .dg .t-bad { fill: #d9534f; }
+    .dg .t-ok { fill: #4ade80; }
+    .dg .t-bad { fill: #f87171; }
     .dg .t-w { fill: #fff; }
-    .dg .box { fill: #fff; stroke: #333; stroke-width: 1.2; }
-    .dg .c-l1 { fill: #fff6df; stroke: #f59e0b; stroke-width: 1.4; }
-    .dg .c-l2 { fill: #fdeceb; stroke: #d9534f; stroke-width: 1.4; }
-    .dg .c-db { fill: #e9effd; stroke: #2f5fe3; stroke-width: 1.4; }
-    .dg .c-ok { fill: #e6f5ec; stroke: #2e9d5b; stroke-width: 1.4; }
-    .dg .c-bad { fill: #f1f1f1; stroke: #888; stroke-width: 1.4; }
-    .dg .c-el { fill: #555; stroke: #333; stroke-width: 1.2; }
-    .dg .zone { fill: none; stroke: #bbb; stroke-width: 1.2; stroke-dasharray: 6 5; }
-    .dg .ar { stroke: #555; stroke-width: 1.5; fill: none; marker-end: url(#ah); }
-    .dg .ar-ok { stroke: #2e9d5b; }
+    .dg .box { fill: #1e1e1e; stroke: #c9c9c9; stroke-width: 1.2; }
+    .dg .c-l1 { fill: #33280f; stroke: #f59e0b; stroke-width: 1.4; }
+    .dg .c-l2 { fill: #3a1f1e; stroke: #f87171; stroke-width: 1.4; }
+    .dg .c-db { fill: #1a2942; stroke: #6ea8fe; stroke-width: 1.4; }
+    .dg .c-ok { fill: #16301f; stroke: #4ade80; stroke-width: 1.4; }
+    .dg .c-bad { fill: #2a2a2a; stroke: #9a9a9a; stroke-width: 1.4; }
+    .dg .c-el { fill: #3a3a3a; stroke: #c9c9c9; stroke-width: 1.2; }
+    .dg .zone { fill: none; stroke: #666; stroke-width: 1.2; stroke-dasharray: 6 5; }
+    .dg .ar { stroke: #a0a0a0; stroke-width: 1.5; fill: none; marker-end: url(#ah); }
+    .dg .ar-ok { stroke: #4ade80; }
     .dg .flow { stroke-dasharray: 5 4; animation: dash 1s linear infinite; }
     @keyframes dash { to { stroke-dashoffset: -18; } }
 
     /* log cells: colour = term */
-    .dg .lc { stroke: #333; stroke-width: 1.2; }
-    .dg .t1 { fill: #e9effd; } .dg .t2 { fill: #fff6df; } .dg .t3 { fill: #e6f5ec; } .dg .t4 { fill: #fdeceb; }
-    .dg .lc.g { fill: #fff; stroke: #aaa; stroke-dasharray: 4 3; }
-    .dg .lc.x { stroke: #d9534f; stroke-width: 2.6; }
-    .dg .lc.h { stroke: #2f5fe3; stroke-width: 2.8; }
-    .dg .cmbar { fill: #2e9d5b; }
+    .dg .lc { stroke: #c9c9c9; stroke-width: 1.2; }
+    .dg .t1 { fill: #1a2942; } .dg .t2 { fill: #33280f; } .dg .t3 { fill: #16301f; } .dg .t4 { fill: #3a1f1e; }
+    .dg .lc.g { fill: #1e1e1e; stroke: #666; stroke-dasharray: 4 3; }
+    .dg .lc.x { stroke: #f87171; stroke-width: 2.6; }
+    .dg .lc.h { stroke: #6ea8fe; stroke-width: 2.8; }
+    .dg .cmbar { fill: #4ade80; }
     .dg .dn { opacity: .38; }
 
     /* controls */
@@ -75,20 +77,20 @@
     .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 0.75rem; }
     .seg button, .ctl button {
         font: inherit; font-size: 12px; padding: 5px 10px; cursor: pointer;
-        color: var(--ink); background: #fff; border: 1px solid #999; border-radius: 3px;
+        color: var(--ink); background: #1e1e1e; border: 1px solid #555; border-radius: 3px;
     }
-    .seg button:hover, .ctl button:hover { background: #f6f6f6; }
-    .seg button[aria-pressed="true"], .ctl button[aria-pressed="true"] { background: #333; color: #fff; border-color: #333; }
+    .seg button:hover, .ctl button:hover { background: #2a2a2a; }
+    .seg button[aria-pressed="true"], .ctl button[aria-pressed="true"] { background: #e6e6e6; color: #121212; border-color: #e6e6e6; }
     .seg button:focus-visible, .ctl button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
     .seg button:disabled, .ctl button:disabled { opacity: .4; cursor: default; }
-    .readout .t-ok { color: #2e9d5b; } .readout .t-bad { color: #d9534f; } .readout .t-sm { color: #777; }
-    .readout { min-height: 3.2em; margin: 0.6rem 0 0; padding: 0.5rem 0.75rem; background: #f7f7f7; border-left: 3px solid var(--accent); font-size: 12.5px; }
+    .readout .t-ok { color: #4ade80; } .readout .t-bad { color: #f87171; } .readout .t-sm { color: #9a9a9a; }
+    .readout { min-height: 3.2em; margin: 0.6rem 0 0; padding: 0.5rem 0.75rem; background: #1a1a1a; border-left: 3px solid var(--accent); font-size: 12.5px; }
 
     /* server-state diagram */
-    .sm .node { fill: #fff; stroke: #333; stroke-width: 1.2; transition: fill .25s, stroke .25s; }
-    .sm[data-state="F"] .nF { fill: #e9effd; stroke: #2f5fe3; stroke-width: 3; }
-    .sm[data-state="C"] .nC { fill: #fff6df; stroke: #f59e0b; stroke-width: 3; }
-    .sm[data-state="L"] .nL { fill: #e6f5ec; stroke: #2e9d5b; stroke-width: 3; }
+    .sm .node { fill: #1e1e1e; stroke: #c9c9c9; stroke-width: 1.2; transition: fill .25s, stroke .25s; }
+    .sm[data-state="F"] .nF { fill: #1a2942; stroke: #6ea8fe; stroke-width: 3; }
+    .sm[data-state="C"] .nC { fill: #33280f; stroke: #f59e0b; stroke-width: 3; }
+    .sm[data-state="L"] .nL { fill: #16301f; stroke: #4ade80; stroke-width: 3; }
     .sm .e, .sm .el { transition: opacity .25s; opacity: .22; }
     .sm[data-state="F"] .from-F, .sm[data-state="C"] .from-C, .sm[data-state="L"] .from-L { opacity: 1; stroke-dasharray: 5 4; animation: dash 1s linear infinite; }
 
@@ -108,7 +110,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 0L10 5L0 10z" fill="#555"/>
+      <path d="M0 0L10 5L0 10z" fill="#a0a0a0"/>
     </marker>
   </defs>
 </svg>
@@ -793,7 +795,7 @@ S3 (Follower):  A | B | C | D | E</code></pre>
         var ld = lead.slice(); if (q === 6) ld.push({ c: '', t: 3, g: 1 });
         var mx = 100 + (q - 1) * P + 28;
         svg = '<svg viewBox="0 0 690 190" role="img" aria-label="Leader log, follower log and the current nextIndex marker.">' + row(4, 'Leader', ld, { hl: [p] }) +
-          '<polygon fill="#2f5fe3" points="' + mx + ',66 ' + (mx - 6) + ',76 ' + (mx + 6) + ',76"/><text class="t-sm t-c" x="' + mx + '" y="90">nextIndex = ' + q + '</text>' +
+          '<polygon fill="#6ea8fe" points="' + mx + ',66 ' + (mx - 6) + ',76 ' + (mx + 6) + ',76"/><text class="t-sm t-c" x="' + mx + '" y="90">nextIndex = ' + q + '</text>' +
           row(104, 'Follower', fol, { hl: [p] }) + '</svg>';
         msg = '<b>nextIndex = ' + q + ':</b> prevLogIndex = ' + p + ', prevLogTerm = ' + lead[p - 1].t + '. The follower has term ' + fol[p - 1].t + ' at index ' + p + '. ' +
           (ok ? '<span class="t-ok">&#10003; Match. The leader sends its entries from index ' + q + '.</span>' : '<span class="t-bad">&#10007; Rejected. The leader decrements nextIndex to ' + (q - 1) + '.</span>');
