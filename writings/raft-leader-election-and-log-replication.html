@@ -7,12 +7,12 @@
 <style>
     * { box-sizing: border-box; }
     :root {
-        --ink: #e6e6e6; --muted: #a0a0a0; --rule: #333333; --link: #7aa2f7; --accent: #f59e0b;
+        --ink: #1a1a1a; --muted: #5f5f5f; --rule: #d6d6d6; --link: #1a56db; --accent: #b45309;
         --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         --mono: "Courier New", Courier, "Liberation Mono", "DejaVu Sans Mono", monospace;
         color-scheme: dark;
     }
-    body { max-width: 690px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: var(--sans); font-size: 14px; line-height: 1.6; color: var(--ink); background: #121212; -webkit-text-size-adjust: 100%; }
+    body { max-width: 690px; margin: 0 auto; padding: 2rem 1.25rem 4rem; font-family: var(--sans); font-size: 14px; line-height: 1.6; color: var(--ink); background: #faf9f6; -webkit-text-size-adjust: 100%; }
     header { margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
     h1, h2, h3, h4 { font-family: var(--sans); font-weight: 700; letter-spacing: 0; text-wrap: balance; }
     h1 { margin: 0 0 1.25rem; font-size: clamp(1.35rem, 4vw, 1.65rem); line-height: 1.25; }
@@ -23,52 +23,52 @@
     ul, ol { margin: 0 0 1.25rem; padding-left: 1.5rem; }
     li { margin: 0.25rem 0; }
     a { font-family: inherit; font-size: inherit; color: var(--link); text-decoration: none; text-underline-offset: 2px; }
-    a::before { content: "["; color: #888; }
-    a::after { content: "]"; color: #888; }
+    a::before { content: "["; color: #8a8a8a; }
+    a::after { content: "]"; color: #8a8a8a; }
     a:hover { text-decoration: underline; }
     a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
-    blockquote { margin: 1.75rem 0; padding-left: 1.25rem; border-left: 3px solid var(--rule); color: #b0b0b0; font-style: italic; }
+    blockquote { margin: 1.75rem 0; padding-left: 1.25rem; border-left: 3px solid var(--rule); color: #575757; font-style: italic; }
     blockquote p { margin: 0; }
-    code { font-family: var(--mono); font-size: 0.9em; padding: 0.15em 0.35em; background: #242424; border-radius: 3px; }
-    pre { margin: 1.5rem 0; padding: 1rem 1.1rem; overflow-x: auto; background: #181818; border: 1px solid #2e2e2e; border-radius: 4px; line-height: 1.5; }
+    code { font-family: var(--mono); font-size: 0.9em; padding: 0.15em 0.35em; background: #f0efec; border-radius: 3px; }
+    pre { margin: 1.5rem 0; padding: 1rem 1.1rem; overflow-x: auto; background: #f4f3f0; border: 1px solid #dcdad5; border-radius: 4px; line-height: 1.5; }
     pre code { padding: 0; background: none; font-size: 0.875rem; }
     table { margin: 1.5rem 0; border-collapse: collapse; width: 100%; font-size: 0.95rem; }
     th, td { padding: 0.45rem 0.8rem; border: 1px solid var(--rule); text-align: left; vertical-align: top; }
-    th { background: #1e1e1e; font-weight: 700; }
+    th { background: #f1f3f5; font-weight: 700; }
 
     /* ---------- diagrams ---------- */
     figure.dg { margin: 2rem 0; }
     figure.dg figcaption { margin-top: 0.5rem; font-size: 12px; color: var(--muted); text-align: center; }
     .dg svg { display: block; width: 100%; height: auto; overflow: visible; }
-    .dg text { font-family: var(--sans); font-size: 12px; fill: #e0e0e0; }
-    .dg .t-sm { font-size: 10.5px; fill: #9a9a9a; }
+    .dg text { font-family: var(--sans); font-size: 12px; fill: #1f2328; }
+    .dg .t-sm { font-size: 10.5px; fill: #5f6368; }
     .dg .t-lg { font-size: 16px; }
     .dg .t-b { font-weight: 700; }
     .dg .t-c { text-anchor: middle; }
     .dg .t-r { text-anchor: end; }
-    .dg .t-ok { fill: #4ade80; }
-    .dg .t-bad { fill: #f87171; }
-    .dg .t-w { fill: #fff; }
-    .dg .box { fill: #1e1e1e; stroke: #c9c9c9; stroke-width: 1.2; }
-    .dg .c-l1 { fill: #33280f; stroke: #f59e0b; stroke-width: 1.4; }
-    .dg .c-l2 { fill: #3a1f1e; stroke: #f87171; stroke-width: 1.4; }
-    .dg .c-db { fill: #1a2942; stroke: #6ea8fe; stroke-width: 1.4; }
-    .dg .c-ok { fill: #16301f; stroke: #4ade80; stroke-width: 1.4; }
-    .dg .c-bad { fill: #2a2a2a; stroke: #9a9a9a; stroke-width: 1.4; }
-    .dg .c-el { fill: #3a3a3a; stroke: #c9c9c9; stroke-width: 1.2; }
-    .dg .zone { fill: none; stroke: #666; stroke-width: 1.2; stroke-dasharray: 6 5; }
-    .dg .ar { stroke: #a0a0a0; stroke-width: 1.5; fill: none; marker-end: url(#ah); }
-    .dg .ar-ok { stroke: #4ade80; }
+    .dg .t-ok { fill: #15803d; }
+    .dg .t-bad { fill: #b91c1c; }
+    .dg .t-w { fill: #1a1a1a; }
+    .dg .box { fill: #f1f3f5; stroke: #6b7280; stroke-width: 1.2; }
+    .dg .c-l1 { fill: #fef3c7; stroke: #b45309; stroke-width: 1.4; }
+    .dg .c-l2 { fill: #fee2e2; stroke: #b91c1c; stroke-width: 1.4; }
+    .dg .c-db { fill: #e0edff; stroke: #1d4ed8; stroke-width: 1.4; }
+    .dg .c-ok { fill: #dcfce7; stroke: #15803d; stroke-width: 1.4; }
+    .dg .c-bad { fill: #e9e7e2; stroke: #5f6368; stroke-width: 1.4; }
+    .dg .c-el { fill: #e5e7eb; stroke: #6b7280; stroke-width: 1.2; }
+    .dg .zone { fill: none; stroke: #9ca3af; stroke-width: 1.2; stroke-dasharray: 6 5; }
+    .dg .ar { stroke: #5f5f5f; stroke-width: 1.5; fill: none; marker-end: url(#ah); }
+    .dg .ar-ok { stroke: #15803d; }
     .dg .flow { stroke-dasharray: 5 4; animation: dash 1s linear infinite; }
     @keyframes dash { to { stroke-dashoffset: -18; } }
 
     /* log cells: colour = term */
-    .dg .lc { stroke: #c9c9c9; stroke-width: 1.2; }
-    .dg .t1 { fill: #1a2942; } .dg .t2 { fill: #33280f; } .dg .t3 { fill: #16301f; } .dg .t4 { fill: #3a1f1e; }
-    .dg .lc.g { fill: #1e1e1e; stroke: #666; stroke-dasharray: 4 3; }
-    .dg .lc.x { stroke: #f87171; stroke-width: 2.6; }
-    .dg .lc.h { stroke: #6ea8fe; stroke-width: 2.8; }
-    .dg .cmbar { fill: #4ade80; }
+    .dg .lc { stroke: #6b7280; stroke-width: 1.2; }
+    .dg .t1 { fill: #e0edff; } .dg .t2 { fill: #fef3c7; } .dg .t3 { fill: #dcfce7; } .dg .t4 { fill: #fee2e2; }
+    .dg .lc.g { fill: #f1f3f5; stroke: #9ca3af; stroke-dasharray: 4 3; }
+    .dg .lc.x { stroke: #b91c1c; stroke-width: 2.6; }
+    .dg .lc.h { stroke: #1d4ed8; stroke-width: 2.8; }
+    .dg .cmbar { fill: #15803d; }
     .dg .dn { opacity: .38; }
 
     /* controls */
@@ -77,20 +77,20 @@
     .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 0.75rem; }
     .seg button, .ctl button {
         font: inherit; font-size: 12px; padding: 5px 10px; cursor: pointer;
-        color: var(--ink); background: #1e1e1e; border: 1px solid #555; border-radius: 3px;
+        color: var(--ink); background: #f1f3f5; border: 1px solid #a3a3a3; border-radius: 3px;
     }
-    .seg button:hover, .ctl button:hover { background: #2a2a2a; }
-    .seg button[aria-pressed="true"], .ctl button[aria-pressed="true"] { background: #e6e6e6; color: #121212; border-color: #e6e6e6; }
+    .seg button:hover, .ctl button:hover { background: #e9e7e2; }
+    .seg button[aria-pressed="true"], .ctl button[aria-pressed="true"] { background: #1a1a1a; color: #faf9f6; border-color: #1a1a1a; }
     .seg button:focus-visible, .ctl button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
     .seg button:disabled, .ctl button:disabled { opacity: .4; cursor: default; }
-    .readout .t-ok { color: #4ade80; } .readout .t-bad { color: #f87171; } .readout .t-sm { color: #9a9a9a; }
-    .readout { min-height: 3.2em; margin: 0.6rem 0 0; padding: 0.5rem 0.75rem; background: #1a1a1a; border-left: 3px solid var(--accent); font-size: 12.5px; }
+    .readout .t-ok { color: #15803d; } .readout .t-bad { color: #b91c1c; } .readout .t-sm { color: #5f6368; }
+    .readout { min-height: 3.2em; margin: 0.6rem 0 0; padding: 0.5rem 0.75rem; background: #f4f3f0; border-left: 3px solid var(--accent); font-size: 12.5px; }
 
     /* server-state diagram */
-    .sm .node { fill: #1e1e1e; stroke: #c9c9c9; stroke-width: 1.2; transition: fill .25s, stroke .25s; }
-    .sm[data-state="F"] .nF { fill: #1a2942; stroke: #6ea8fe; stroke-width: 3; }
-    .sm[data-state="C"] .nC { fill: #33280f; stroke: #f59e0b; stroke-width: 3; }
-    .sm[data-state="L"] .nL { fill: #16301f; stroke: #4ade80; stroke-width: 3; }
+    .sm .node { fill: #f1f3f5; stroke: #6b7280; stroke-width: 1.2; transition: fill .25s, stroke .25s; }
+    .sm[data-state="F"] .nF { fill: #e0edff; stroke: #1d4ed8; stroke-width: 3; }
+    .sm[data-state="C"] .nC { fill: #fef3c7; stroke: #b45309; stroke-width: 3; }
+    .sm[data-state="L"] .nL { fill: #dcfce7; stroke: #15803d; stroke-width: 3; }
     .sm .e, .sm .el { transition: opacity .25s; opacity: .22; }
     .sm[data-state="F"] .from-F, .sm[data-state="C"] .from-C, .sm[data-state="L"] .from-L { opacity: 1; stroke-dasharray: 5 4; animation: dash 1s linear infinite; }
 
@@ -110,7 +110,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 0L10 5L0 10z" fill="#a0a0a0"/>
+      <path d="M0 0L10 5L0 10z" fill="#5f5f5f"/>
     </marker>
   </defs>
 </svg>
@@ -572,7 +572,7 @@ nextIndex = 3  -&gt; Check index 2 -&gt; Success</code></pre>
 
 <h3>Optimization: skip an entire conflicting term</h3>
 
-<figure class="dg"><svg viewBox="0 0 690 190" role="img" aria-label="A follower log with nine entries. Entries 3 to 7 are term 2. The follower reports conflictTerm 2 and firstIndexOfConflictTerm 3 so the leader can skip the whole term."><text class="t-b" x="0" y="39">Follower</text><g transform="translate(100 6)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">1</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(164 6)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">2</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(228 6)"><rect class="lc t2 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">3</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(292 6)"><rect class="lc t2 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">4</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(356 6)"><rect class="lc t2 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">5</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(420 6)"><rect class="lc t2 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">6</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(484 6)"><rect class="lc t2 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">7</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(548 6)"><rect class="lc t3 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">8</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T3</text></g><g transform="translate(612 6)"><rect class="lc t3 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">9</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T3</text></g><path d="M228 72 v9 H540 v-9" fill="none" stroke="#f59e0b" stroke-width="2"/><text class="t-c t-b" x="384" y="102">conflictTerm = 2, firstIndexOfConflictTerm = 3</text><text class="t-b t-bad" x="0" y="140">without: one rejected RPC per conflicting entry (9, 8, 7, 6, 5, 4, 3 ...)</text><text class="t-b t-ok" x="0" y="162">with: one rejected RPC per conflicting term (jump straight to 3)</text></svg><figcaption>Fig. 10 &mdash; The follower tells the leader which term conflicts and where it starts, so the leader skips the whole term.</figcaption></figure>
+<figure class="dg"><svg viewBox="0 0 690 190" role="img" aria-label="A follower log with nine entries. Entries 3 to 7 are term 2. The follower reports conflictTerm 2 and firstIndexOfConflictTerm 3 so the leader can skip the whole term."><text class="t-b" x="0" y="39">Follower</text><g transform="translate(100 6)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">1</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(164 6)"><rect class="lc t1 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">2</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T1</text></g><g transform="translate(228 6)"><rect class="lc t2 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">3</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(292 6)"><rect class="lc t2 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">4</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(356 6)"><rect class="lc t2 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">5</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(420 6)"><rect class="lc t2 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">6</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(484 6)"><rect class="lc t2 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">7</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T2</text></g><g transform="translate(548 6)"><rect class="lc t3 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">8</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T3</text></g><g transform="translate(612 6)"><rect class="lc t3 " width="56" height="56" rx="4"/><text class="t-sm t-c" x="28" y="13">9</text><text class="t-c t-b t-lg" x="28" y="36"></text><text class="t-sm t-c" x="28" y="50">T3</text></g><path d="M228 72 v9 H540 v-9" fill="none" stroke="#b45309" stroke-width="2"/><text class="t-c t-b" x="384" y="102">conflictTerm = 2, firstIndexOfConflictTerm = 3</text><text class="t-b t-bad" x="0" y="140">without: one rejected RPC per conflicting entry (9, 8, 7, 6, 5, 4, 3 ...)</text><text class="t-b t-ok" x="0" y="162">with: one rejected RPC per conflicting term (jump straight to 3)</text></svg><figcaption>Fig. 10 &mdash; The follower tells the leader which term conflicts and where it starts, so the leader skips the whole term.</figcaption></figure>
 
 <p>Raft can optimize the process by allowing the follower to return additional information when rejecting an AppendEntries request. Instead of simply saying &ldquo;Request rejected&rdquo;, the follower can tell the leader:</p>
 <ul>
@@ -795,7 +795,7 @@ S3 (Follower):  A | B | C | D | E</code></pre>
         var ld = lead.slice(); if (q === 6) ld.push({ c: '', t: 3, g: 1 });
         var mx = 100 + (q - 1) * P + 28;
         svg = '<svg viewBox="0 0 690 190" role="img" aria-label="Leader log, follower log and the current nextIndex marker.">' + row(4, 'Leader', ld, { hl: [p] }) +
-          '<polygon fill="#6ea8fe" points="' + mx + ',66 ' + (mx - 6) + ',76 ' + (mx + 6) + ',76"/><text class="t-sm t-c" x="' + mx + '" y="90">nextIndex = ' + q + '</text>' +
+          '<polygon fill="#1d4ed8" points="' + mx + ',66 ' + (mx - 6) + ',76 ' + (mx + 6) + ',76"/><text class="t-sm t-c" x="' + mx + '" y="90">nextIndex = ' + q + '</text>' +
           row(104, 'Follower', fol, { hl: [p] }) + '</svg>';
         msg = '<b>nextIndex = ' + q + ':</b> prevLogIndex = ' + p + ', prevLogTerm = ' + lead[p - 1].t + '. The follower has term ' + fol[p - 1].t + ' at index ' + p + '. ' +
           (ok ? '<span class="t-ok">&#10003; Match. The leader sends its entries from index ' + q + '.</span>' : '<span class="t-bad">&#10007; Rejected. The leader decrements nextIndex to ' + (q - 1) + '.</span>');
