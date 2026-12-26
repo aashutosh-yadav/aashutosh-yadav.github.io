@@ -568,10 +568,12 @@
     th, td { border-color: var(--rule); }
     th { background: #f4f3f0; font-weight: 700; }
     footer { border-top-color: var(--rule); color: var(--muted); }
+    .back { margin: 0 0 1.25rem; font-size: 0.9rem; }
 </style>
 </head>
 <body>
 <main>
+<p class="back"><a href="../blog.html" data-back>&larr; back</a></p>
 <article>
 
 <header>
@@ -1346,5 +1348,6 @@ function stDraw(){var s=$('st-in').value,ch=Array.from(s),n=new TextEncoder().en
 $('st-in').oninput=stDraw;stDraw();
 })();
 </script>
+<script src="../back.js" defer></script>
 </body>
 </html>
