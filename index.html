@@ -9,6 +9,7 @@
 
         <style>
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
 
     :root {
         --ink: #1a1a1a;
@@ -22,17 +23,9 @@
     }
 
     body {
-        width: fit-content;
-        max-width: calc(100% - 2.5rem);
-        min-height: 100vh;
-        min-height: 100dvh;
+        max-width: 690px;
         margin: 0 auto;
-        padding: 2rem 1.25rem;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: center;
-        text-align: left;
+        padding: 2rem 1.25rem 4rem;
         font-family: var(--sans);
         font-size: 14px;
         line-height: 1.6;
@@ -80,13 +73,17 @@
     th { background: #f0efec; font-weight: 700; }
     footer { border-top-color: var(--rule); color: var(--muted); }
 
-    header { margin-bottom: 1.5rem; padding-bottom: 0; border-bottom: 0; }
-    header p { margin-bottom: 0; }
+    header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 1.5rem; padding-bottom: 0; border-bottom: 0; }
+    header p { margin: 0 0 0 auto; text-align: right; }
+    .section-nav { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0; }
     p { margin: 0 0 1.1rem; }
     ul { margin: 0 0 1.25rem; padding-left: 1.5rem; }
     li { margin: 0.25rem 0; }
     h3 a { white-space: nowrap; }
     article h3 + p { color: var(--muted); font-size: 0.9rem; }
+    .post-meta { margin: 0 0 0.2rem; color: var(--muted); font-size: 0.85rem; }
+    .post-meta + h4 { margin-top: 0; }
+    article + article { margin-top: 1.5rem; }
     figure { margin: 2rem 0; }
     img { display: block; max-width: 100%; height: auto; }
     footer {
@@ -94,14 +91,24 @@
         padding-top: 1.25rem;
         border-top: 1px solid var(--rule);
         font-size: 0.85rem;
-        width: 100%;
     }
     footer p { margin: 0; }
+    section h2 { font-size: 1.15rem; font-weight: 600; margin: 0 0 0.5rem; }
+    section + section { margin-top: 2rem; }
+    .about p { color: #3f3f3f; }
+    @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+    }
         </style>
     </head>
 
     <body>
         <header>
+            <nav class="section-nav" aria-label="Sections">
+                <a href="#about">About</a>
+                <a href="#projects">Projects</a>
+                <a href="#writings">Writings</a>
+            </nav>
             <p>
                 Links/Contact:
                 <a href="mailto:yadavashutoshwork@gmail.com">Email</a>
@@ -111,24 +118,194 @@
         </header>
 
         <main>
-            <section>
+            <section class="about" id="about">
+                <h2>About</h2>
 
                 <p>
-                    Hi , I am Ashutosh - systems software engineer.
+                    hi, i'm ashutosh. i build systems software, mostly the parts
+                    that sit quietly behind an app.
                 </p>
 
+                <p>
+                    i'm curious about how databases store things and how
+                    machines agree with each other. when something finally
+                    clicks, <a href="#writings">i write it down</a>.
+                </p>
             </section>
 
-            <section>
+            <section class="projects" id="projects">
+                <h2>Projects</h2>
+
+                <article>
+                    <h4>
+                        infinity —
+                        <a
+                            href="https://infinity-vpko.onrender.com/"
+                            target="_blank"
+                            rel="noopener"
+                            >Live Demo</a
+                        >
+                        |
+                        <a href="writings/building-infinity-url-shortener.html"
+                            >Blog</a
+                        >
+                    </h4>
+
+                    <p>Python, FastAPI, PostgreSQL, Redis, asyncio</p>
+
+                    <ul>
+                        <li>
+                            A fully asynchronous URL shortener built with FastAPI,
+                            PostgreSQL, and Redis.
+                        </li>
+                        <li>
+                            An in-process LRU cache sits in front of Redis to absorb
+                            read traffic and reduce latency.
+                        </li>
+                        <li>
+                            Load testing exposed cache and thread-pool bottlenecks,
+                            which I fixed by optimizing the cache path and rewriting
+                            the service to be fully async.
+                        </li>
+                        <li>
+                            Benchmarked at ~20,400 req/s for cache hits and ~3,500
+                            req/s for cache misses locally.
+                        </li>
+                        <li>
+                            The live demo runs on free-tier infrastructure, so its
+                            numbers are much lower — run it locally to reproduce the
+                            benchmarks.
+                        </li>
+                    </ul>
+                </article>
+
+                <article>
+                    <h4>
+                        mini-key-value —
+                        <a href="https://github.com/aashutosh-yadav/mini-key-value"
+                            >GitHub</a
+                        >
+                        |
+                        <a href="writings/building-mini-key-value-with-raft.html"
+                            >Blog</a
+                        >
+                    </h4>
+
+                    <p>Go, Hashicorp Raft, BoltDB, Docker Compose</p>
+
+                    <ul>
+                        <li>
+                            A distributed key-value store written in Go, using
+                            Hashicorp Raft and BoltDB.
+                        </li>
+                        <li>
+                            A write is only confirmed after it passes through the
+                            Raft log, then every node applies it to its in-memory
+                            copy of the data.
+                        </li>
+                        <li>
+                            Runs as a three-node cluster. Nodes can start the
+                            cluster or join it, clients retry when the leader
+                            changes, and reads can be leader-only or explicitly
+                            stale.
+                        </li>
+                        <li>
+                            Snapshots keep the Raft log from growing forever,
+                            help nodes recover after a restart, and let slow
+                            followers catch up.
+                        </li>
+                        <li>
+                            Tested against leader crashes, loss of quorum, and
+                            restarts using Go tests and a Docker Compose script.
+                        </li>
+                    </ul>
+                </article>
+
+                <article>
+                    <h4>
+                        job queue —
+                        <a href="https://github.com/aashutosh-yadav/job-queue"
+                            >GitHub</a
+                        >
+                    </h4>
+
+                    <p>Go, Redis, goroutines</p>
+
+                    <ul>
+                        <li>Distributed job queue in Go, backed by Redis.</li>
+                        <li>
+                            API accepts send_email, resize_image, and generate_pdf jobs and
+                            replies immediately.
+                        </li>
+                        <li>Separate worker processes claim jobs into a processing list.</li>
+                        <li>Jobs are acknowledged when finished.</li>
+                        <li>
+                            Failures are retried once (two attempts total) before moving to
+                            a dead list.
+                        </li>
+                    </ul>
+                </article>
+            </section>
+
+            <section id="writings">
+                <h2>Writings</h2>
 
                 <p>
-                    <a href="projects.html">my personal projects</a>
+                    (I want to understand things clearly and explain them well.)
                 </p>
 
-                </section>
+                <article>
+                    <p class="post-meta">
+                        <time datetime="2026-12-13">December 13, 2026</time>
+                    </p>
+                    <h4>
+                        <a href="writings/building-mini-key-value-with-raft.html"
+                            >Building mini-key-value: A Distributed Key-Value Store
+                            with Raft</a
+                        >
+                    </h4>
+                </article>
 
-            <p><a href="blog.html">i have a poorly written blog</a></p>
+                <article>
+                    <p class="post-meta">
+                        <time datetime="2026-11-29">November 29, 2026</time>
+                    </p>
+                    <h4>
+                        <a href="writings/database-internals.html"
+                            >Database storage engine Part 1: How Databases Store
+                            Data</a
+                        >
+                    </h4>
+                </article>
 
+                <article>
+                    <p class="post-meta">
+                        <time datetime="2026-11-19">November 19, 2026</time>
+                    </p>
+                    <h4>
+                        <a href="writings/building-infinity-url-shortener.html"
+                            >Building &ldquo;Infinity&rdquo;: What a URL Shortener
+                            Taught Me About Real Backend Systems</a
+                        >
+                    </h4>
+                </article>
+
+                <article>
+                    <p class="post-meta">
+                        <time datetime="2026-11-13">November 13, 2026</time>
+                    </p>
+                    <h4>
+                        <a href="writings/raft-leader-election-and-log-replication.html"
+                            >Understanding Leader Election and Log Replication in
+                            Raft</a
+                        >
+                    </h4>
+                </article>
+            </section>
         </main>
+
+        <footer>
+            <p>© 2026 Ashutosh Yadav</p>
+        </footer>
     </body>
 </html>
